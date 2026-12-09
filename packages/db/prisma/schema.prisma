@@ -1,0 +1,1264 @@
+// Tawla — database schema (PostgreSQL 16).
+//
+// Conventions
+//   * Money is ALWAYS an Int in millimes (1 DT = 1000 millimes). Never Float/Decimal.
+//   * Timestamps are stored in UTC; opening-hours logic runs in Africa/Tunis (see @tawla/shared/time).
+//   * Translated text is Json `{ fr, ar?, en? }`; images are Json `{ thumb, card, full }`.
+//   * Enum values are the snake_case codes of @tawla/shared (a test keeps both in sync).
+//   * Catalog codes that the admin can extend (venue types, amenities, tags, allergens, governorates)
+//     are plain strings / string arrays validated by zod in @tawla/shared.
+
+generator client {
+  provider               = "prisma-client"
+  output                 = "../src/generated/prisma"
+  runtime                = "nodejs"
+  moduleFormat           = "esm"
+  generatedFileExtension = "ts"
+  importFileExtension    = ""
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Enums
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum StaffRole {
+  manager
+  waiter
+  editor
+}
+
+enum VenueStatus {
+  draft
+  published
+  suspended
+}
+
+enum ReviewStatus {
+  visible
+  hidden
+  flagged
+}
+
+enum EventStatus {
+  draft
+  published
+  cancelled
+  archived
+}
+
+enum EventCategory {
+  live_music
+  football_match
+  dj
+  quiz
+  workshop
+  special_menu
+  other
+}
+
+enum OrderType {
+  dine_in
+  pickup
+}
+
+enum OrderStatus {
+  pending
+  accepted
+  preparing
+  ready
+  served
+  cancelled
+  rejected
+}
+
+enum PaymentMethod {
+  cash
+  konnect
+}
+
+enum PaymentStatus {
+  pending
+  paid
+  failed
+  refunded
+  cancelled
+}
+
+enum PaymentPurpose {
+  order
+  boost
+  subscription
+  physical_menu
+  banner
+}
+
+enum PlanCode {
+  free
+  pro
+  premium
+}
+
+enum SubscriptionStatus {
+  active
+  past_due
+  cancelled
+  expired
+}
+
+enum BoostType {
+  featured_home
+  top_search
+  map_pin
+  event_highlight
+}
+
+enum BoostStatus {
+  pending_payment
+  active
+  ended
+  cancelled
+}
+
+enum AreaScopeKind {
+  governorate
+  neighborhood
+}
+
+enum BannerPlacement {
+  home_top
+  search_inline
+}
+
+enum BannerStatus {
+  pending_review
+  approved
+  rejected
+  active
+  ended
+  cancelled
+}
+
+enum PhysicalMenuFormat {
+  wall_board
+  table_stand
+  sticker
+  tent_card
+}
+
+enum PhysicalMenuStatus {
+  draft
+  proof_ready
+  approved
+  paid
+  in_production
+  shipped
+  delivered
+  cancelled
+}
+
+enum PhysicalMenuOrderKind {
+  menu
+  refill_kit
+}
+
+enum PriceSlotFormat {
+  full
+  short
+}
+
+enum PhysicalMenuLanguage {
+  fr
+  ar
+  fr_ar
+}
+
+enum AnalyticsEventType {
+  venue_view
+  menu_view
+  qr_scan
+  item_view
+  call_click
+  directions_click
+  whatsapp_click
+  boost_impression
+  boost_click
+  order_placed
+}
+
+enum AnalyticsSource {
+  app
+  web
+  qr
+}
+
+enum NotificationType {
+  order_status
+  order_new
+  event_new
+  promo_new
+  review_reply
+  review_new
+  staff_invite
+  boost_started
+  boost_ended
+  banner_reviewed
+  physical_menu_status
+  physical_menu_out_of_sync
+  venue_verified
+  system
+}
+
+enum PushPlatform {
+  ios
+  android
+  web
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Auth (Better Auth, Prisma adapter). Table + field names follow Better Auth's core schema;
+// extra columns come from its `admin` (role, banned…) and `phoneNumber` plugins and from
+// `user.additionalFields` (locale…).
+// ─────────────────────────────────────────────────────────────────────────────
+
+model User {
+  id                  String    @id @default(cuid())
+  name                String
+  email               String    @unique
+  emailVerified       Boolean   @default(false)
+  /// Avatar URL (the spec's `avatar`; Better Auth calls it `image`).
+  image               String?
+  /// `customer` | `admin` (kept as text because Better Auth's admin plugin writes it).
+  role                String    @default("customer")
+  /// E.164 `+216XXXXXXXX` (Better Auth phoneNumber plugin).
+  phoneNumber         String?   @unique
+  phoneNumberVerified Boolean   @default(false)
+  locale              String    @default("fr")
+  banned              Boolean   @default(false)
+  banReason           String?
+  banExpires          DateTime?
+  /// Per-type notification switches, e.g. `{ "push": true, "email": true, "events": false }`.
+  notificationPrefs   Json?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  sessions        Session[]
+  accounts        Account[]
+  businesses      Business[]
+  staffRoles      VenueStaff[]
+  staffInvitesSent StaffInvite[]  @relation("StaffInviteInviter")
+  reviews         Review[]
+  reviewReplies   ReviewReply[]
+  reviewReports   ReviewReport[]
+  reviewHelpfuls  ReviewHelpful[]
+  favorites       Favorite[]
+  follows         Follow[]
+  orders          Order[]
+  notifications   Notification[]
+  pushTokens      PushToken[]
+  priceChanges    PriceChange[]
+  payments        Payment[]
+  auditLogs       AuditLog[]
+
+  @@index([role])
+  @@index([createdAt])
+  @@map("user")
+}
+
+model Session {
+  id             String   @id @default(cuid())
+  expiresAt      DateTime
+  token          String   @unique
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  ipAddress      String?
+  userAgent      String?
+  userId         String
+  /// Admin "impersonate owner" (Better Auth admin plugin).
+  impersonatedBy String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  /// For `credential` accounts this is the user id; for OAuth the provider's account id.
+  accountId             String
+  /// `credential` | `google` | …
+  providerId            String
+  userId                String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  /// Password hash (Better Auth scrypt format `salt:key`), only for `credential`.
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+model PushToken {
+  id        String       @id @default(cuid())
+  userId    String
+  /// Expo push token (`ExponentPushToken[…]`).
+  token     String       @unique
+  platform  PushPlatform
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Plans, businesses, venues
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Plan {
+  id                   String   @id @default(cuid())
+  code                 PlanCode @unique
+  /// Translations `{ fr, ar, en }`.
+  name                 Json
+  priceMillimesMonthly Int
+  /// `PlanLimits` of @tawla/shared (read with `resolvePlanLimits`).
+  limits               Json
+  active               Boolean  @default(true)
+  sortOrder            Int      @default(0)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  businesses    Business[]
+  subscriptions Subscription[]
+}
+
+model Business {
+  id          String   @id @default(cuid())
+  ownerId     String
+  legalName   String
+  displayName String
+  taxId       String?
+  phone       String
+  email       String
+  /// Current plan (denormalized from the active subscription for cheap limit checks).
+  planId      String
+  verified    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  owner        User          @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  plan         Plan          @relation(fields: [planId], references: [id], onDelete: Restrict)
+  venues       Venue[]
+  subscription Subscription?
+  banners      Banner[]
+  payments     Payment[]
+
+  @@index([ownerId])
+  @@index([planId])
+}
+
+model Subscription {
+  id                 String             @id @default(cuid())
+  /// One current subscription row per business.
+  businessId         String             @unique
+  planId             String
+  status             SubscriptionStatus @default(active)
+  currentPeriodStart DateTime           @default(now())
+  currentPeriodEnd   DateTime
+  cancelAtPeriodEnd  Boolean            @default(false)
+  /// Premium perk: when the free monthly `featured_home` boost was last used.
+  freeBoostUsedAt    DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  plan     Plan     @relation(fields: [planId], references: [id], onDelete: Restrict)
+
+  @@index([status, currentPeriodEnd])
+}
+
+model Venue {
+  id                 String      @id @default(cuid())
+  businessId         String
+  slug               String      @unique
+  name               String
+  /// Venue type codes (`cafe`, `restaurant`, …).
+  types              String[]
+  /// Translations `{ fr, ar, en }`.
+  description        Json?
+  /// Governorate code (`tunis`, `ariana`, …).
+  governorate        String
+  city               String
+  neighborhood       String
+  address            String
+  lat                Float
+  lng                Float
+  phone              String?
+  whatsapp           String?
+  instagram          String?
+  facebook           String?
+  /// Image variants `{ thumb, card, full }`.
+  coverImage         Json?
+  logo               Json?
+  /// Amenity codes (`wifi`, `terrace`, …).
+  amenities          String[]
+  /// Derived from the menu (1–4); null until the venue has priced items.
+  priceLevel         Int?
+  priceLevelOverride Int?
+  status             VenueStatus @default(draft)
+  verified           Boolean     @default(false)
+  avgRating          Float       @default(0)
+  reviewCount        Int         @default(0)
+  followerCount      Int         @default(0)
+  /// General venue QR code (no table). Random 22-char URL-safe token.
+  qrToken            String      @unique
+
+  // Settings (§6.12) and order-board toggles (§6.6)
+  acceptOrders                Boolean  @default(false)
+  acceptDineIn                Boolean  @default(true)
+  acceptPickup                Boolean  @default(false)
+  minOrderMillimes            Int      @default(0)
+  pickupPrepMinutes           Int      @default(15)
+  taxServiceNote              String?
+  languages                   String[] @default(["fr", "ar", "en"])
+  themeColor                  String   @default("#0F766E")
+  resetAvailabilityAtMidnight Boolean  @default(false)
+
+  /// Normalized `name neighborhood city` for text search (see `venueSearchText` in @tawla/db).
+  searchText String @default("")
+
+  /// Last menu edit: "Menu last updated X days ago" + ranking recency.
+  menuUpdatedAt DateTime?
+  publishedAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  business           Business            @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  staff              VenueStaff[]
+  staffInvites       StaffInvite[]
+  photos             Photo[]
+  openingHours       OpeningHours[]
+  specialHours       SpecialHours[]
+  ramadanSchedules   RamadanSchedule[]
+  menus              Menu[]
+  tables             Table[]
+  events             Event[]
+  reviews            Review[]
+  favorites          Favorite[]
+  follows            Follow[]
+  orders             Order[]
+  boosts             Boost[]
+  banners            Banner[]            @relation("BannerVenue")
+  bannerTargets      Banner[]            @relation("BannerTargetVenue")
+  physicalMenuOrders PhysicalMenuOrder[]
+  priceChanges       PriceChange[]
+  analyticsEvents    AnalyticsEvent[]
+
+  @@index([businessId])
+  @@index([status])
+  @@index([status, governorate, neighborhood])
+  @@index([governorate, neighborhood])
+  @@index([lat, lng])
+  @@index([status, lat, lng])
+  @@index([status, avgRating])
+  @@index([status, createdAt])
+}
+
+model VenueStaff {
+  id        String    @id @default(cuid())
+  venueId   String
+  userId    String
+  role      StaffRole
+  createdAt DateTime  @default(now())
+
+  venue Venue @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([venueId, userId])
+  @@index([userId])
+}
+
+model StaffInvite {
+  id          String    @id @default(cuid())
+  venueId     String
+  email       String?
+  phone       String?
+  role        StaffRole
+  /// Random URL-safe token sent in the invitation link.
+  token       String    @unique
+  invitedById String?
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  revokedAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  venue     Venue @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  invitedBy User? @relation("StaffInviteInviter", fields: [invitedById], references: [id], onDelete: SetNull)
+
+  @@index([venueId])
+  @@index([email])
+  @@index([phone])
+}
+
+model Photo {
+  id        String   @id @default(cuid())
+  venueId   String
+  /// Image variants `{ thumb, card, full }`.
+  url       Json
+  caption   String?
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  venue Venue @relation(fields: [venueId], references: [id], onDelete: Cascade)
+
+  @@index([venueId, order])
+}
+
+model OpeningHours {
+  id            String  @id @default(cuid())
+  venueId       String
+  /// 0 = Sunday … 6 = Saturday.
+  weekday       Int
+  /// `HH:MM` local time (Africa/Tunis).
+  opens         String
+  closes        String
+  closesNextDay Boolean @default(false)
+
+  venue Venue @relation(fields: [venueId], references: [id], onDelete: Cascade)
+
+  @@index([venueId, weekday])
+}
+
+model SpecialHours {
+  id            String   @id @default(cuid())
+  venueId       String
+  /// Local calendar day (Africa/Tunis), stored as a DATE.
+  date          DateTime @db.Date
+  closed        Boolean  @default(false)
+  opens         String?
+  closes        String?
+  closesNextDay Boolean  @default(false)
+  note          String?
+
+  venue Venue @relation(fields: [venueId], references: [id], onDelete: Cascade)
+
+  @@unique([venueId, date])
+}
+
+model RamadanSchedule {
+  id            String  @id @default(cuid())
+  venueId       String
+  year          Int
+  opens         String
+  closes        String
+  closesNextDay Boolean @default(false)
+  note          String?
+
+  venue Venue @relation(fields: [venueId], references: [id], onDelete: Cascade)
+
+  @@unique([venueId, year])
+}
+
+/// Ramadan dates per Gregorian year (admin-editable, flagged approximate until confirmed).
+model RamadanPeriod {
+  id          String   @id @default(cuid())
+  year        Int      @unique
+  startsOn    DateTime @db.Date
+  endsOn      DateTime @db.Date
+  approximate Boolean  @default(true)
+  updatedAt   DateTime @updatedAt
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Menu
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Menu {
+  id         String   @id @default(cuid())
+  venueId    String
+  name       String
+  isDefault  Boolean  @default(false)
+  /// Optional daily time window `HH:MM` (e.g. Breakfast 07:00–11:00).
+  activeFrom String?
+  activeTo   String?
+  order      Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  venue    Venue         @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  sections MenuSection[]
+
+  @@index([venueId, order])
+}
+
+model MenuSection {
+  id     String @id @default(cuid())
+  menuId String
+  /// Translations `{ fr, ar, en }`.
+  name   Json
+  order  Int    @default(0)
+
+  menu  Menu       @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  items MenuItem[]
+
+  @@index([menuId, order])
+}
+
+model MenuItem {
+  id            String   @id @default(cuid())
+  sectionId     String
+  /// Translations `{ fr, ar, en }`.
+  name          Json
+  description   Json?
+  priceMillimes Int
+  /// Image variants `{ thumb, card, full }`.
+  photo         Json?
+  /// `vegetarian` | `spicy` | `new` | `popular` | `homemade`
+  tags          String[]
+  allergens     String[]
+  /// false = sold out today.
+  available     Boolean  @default(true)
+  order         Int      @default(0)
+  /// Normalized `fr ar en` names for item search (see `normalizeText` in @tawla/shared).
+  searchText    String   @default("")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  section       MenuSection        @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  variants      ItemVariant[]
+  options       ItemOption[]
+  priceChanges  PriceChange[]
+  orderItems    OrderItem[]
+  physicalSlots PhysicalMenuSlot[]
+
+  @@index([sectionId, order])
+  @@index([searchText])
+}
+
+model ItemVariant {
+  id            String  @id @default(cuid())
+  itemId        String
+  /// e.g. "Petit" / "Grand".
+  name          String
+  nameAr        String?
+  nameEn        String?
+  priceMillimes Int
+  order         Int     @default(0)
+
+  item          MenuItem           @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  priceChanges  PriceChange[]
+  orderItems    OrderItem[]
+  physicalSlots PhysicalMenuSlot[]
+
+  @@index([itemId, order])
+}
+
+model ItemOption {
+  id            String  @id @default(cuid())
+  itemId        String
+  /// Option group, e.g. "Lait".
+  group         String
+  /// e.g. "Lait d'avoine".
+  name          String
+  nameAr        String?
+  nameEn        String?
+  extraMillimes Int     @default(0)
+  /// Max options selectable in this group.
+  maxSelectable Int     @default(1)
+  order         Int     @default(0)
+
+  item MenuItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@index([itemId, order])
+}
+
+/// Every price change is logged (item base price or one variant).
+model PriceChange {
+  id          String   @id @default(cuid())
+  venueId     String
+  itemId      String?
+  variantId   String?
+  oldMillimes Int
+  newMillimes Int
+  changedById String?
+  changedAt   DateTime @default(now())
+
+  venue     Venue        @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  item      MenuItem?    @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  variant   ItemVariant? @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  changedBy User?        @relation(fields: [changedById], references: [id], onDelete: SetNull)
+
+  @@index([venueId, changedAt])
+  @@index([itemId, changedAt])
+  @@index([variantId, changedAt])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Tables, events
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Table {
+  id        String   @id @default(cuid())
+  venueId   String
+  /// e.g. "T12".
+  label     String
+  /// e.g. "Terrasse".
+  zone      String?
+  /// Random 22-char URL-safe token (never sequential).
+  qrToken   String   @unique
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  venue           Venue            @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  orders          Order[]
+  analyticsEvents AnalyticsEvent[]
+
+  @@unique([venueId, label])
+  @@index([venueId, order])
+}
+
+model Event {
+  id            String        @id @default(cuid())
+  venueId       String
+  title         String
+  description   String?
+  /// Image variants `{ thumb, card, full }`.
+  coverImage    Json?
+  /// First occurrence.
+  startsAt      DateTime
+  endsAt        DateTime
+  /// Optional RFC 5545 RRULE (see @tawla/shared/rrule).
+  rrule         String?
+  category      EventCategory
+  priceMillimes Int?
+  bookingUrl    String?
+  status        EventStatus   @default(draft)
+  /// Set once followers were notified (publishing twice must not notify twice).
+  notifiedAt    DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  venue  Venue   @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  boosts Boost[]
+
+  @@index([startsAt])
+  @@index([status, startsAt])
+  @@index([venueId, startsAt])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Reviews, favorites, follows
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Review {
+  id             String       @id @default(cuid())
+  venueId        String
+  /// Null after account deletion: the review stays, shown as "Deleted user".
+  userId         String?
+  rating         Int
+  foodRating     Int?
+  serviceRating  Int?
+  ambianceRating Int?
+  valueRating    Int?
+  text           String?
+  /// Array of image variants `[{ thumb, card, full }]` (max 5).
+  photos         Json         @default("[]")
+  visitDate      DateTime?    @db.Date
+  status         ReviewStatus @default(visible)
+  /// Why it was auto-flagged / hidden (`profanity`, `burst`, moderator note).
+  moderationNote String?
+  helpfulCount   Int          @default(0)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  venue    Venue           @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  user     User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  reply    ReviewReply?
+  reports  ReviewReport[]
+  helpfuls ReviewHelpful[]
+
+  /// One review per user per venue (anonymized reviews have a NULL user and never collide).
+  @@unique([venueId, userId])
+  @@index([venueId, status, createdAt])
+  @@index([venueId, status, helpfulCount])
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}
+
+model ReviewReply {
+  id           String   @id @default(cuid())
+  /// One public reply per review (editable).
+  reviewId     String   @unique
+  authorUserId String?
+  text         String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  review Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  author User?  @relation(fields: [authorUserId], references: [id], onDelete: SetNull)
+}
+
+model ReviewReport {
+  id         String    @id @default(cuid())
+  reviewId   String
+  reporterId String?
+  reason     String
+  /// True when the venue (owner/manager) reported it from the dashboard.
+  byVenue    Boolean   @default(false)
+  resolvedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  review   Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  reporter User?  @relation(fields: [reporterId], references: [id], onDelete: SetNull)
+
+  @@unique([reviewId, reporterId])
+  @@index([resolvedAt, createdAt])
+}
+
+model ReviewHelpful {
+  reviewId  String
+  userId    String
+  createdAt DateTime @default(now())
+
+  review Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([reviewId, userId])
+  @@index([userId])
+}
+
+model Favorite {
+  userId    String
+  venueId   String
+  createdAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  venue Venue @relation(fields: [venueId], references: [id], onDelete: Cascade)
+
+  @@id([userId, venueId])
+  @@index([venueId])
+}
+
+model Follow {
+  userId    String
+  venueId   String
+  createdAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  venue Venue @relation(fields: [venueId], references: [id], onDelete: Cascade)
+
+  @@id([userId, venueId])
+  @@index([venueId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Orders & payments
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Order {
+  id             String        @id @default(cuid())
+  /// Short human number shown to guest and staff (e.g. "A27"), unique per venue per day in practice.
+  number         String
+  venueId        String
+  tableId        String?
+  userId         String?
+  type           OrderType
+  status         OrderStatus   @default(pending)
+  note           String?
+  totalMillimes  Int
+  paymentMethod  PaymentMethod
+  paymentStatus  PaymentStatus @default(pending)
+  /// Guests (no account) give a name + phone.
+  guestName      String?
+  guestPhone     String?
+  /// Requested pickup time (pickup only); null = as soon as possible.
+  pickupAt       DateTime?
+  rejectReason   String?
+  /// Secret that lets a guest read/stream their own order without an account.
+  accessToken    String        @unique
+  /// Client-generated key that makes `POST /orders` retries safe.
+  idempotencyKey String?       @unique
+  acceptedAt     DateTime?
+  readyAt        DateTime?
+  closedAt       DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  venue Venue       @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  table Table?      @relation(fields: [tableId], references: [id], onDelete: SetNull)
+  user  User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  items OrderItem[]
+
+  @@index([venueId, status, createdAt])
+  @@index([venueId, createdAt])
+  @@index([userId, createdAt])
+  @@index([tableId])
+}
+
+model OrderItem {
+  id           String  @id @default(cuid())
+  orderId      String
+  itemId       String?
+  variantId    String?
+  /// Snapshot `[{ group, name, extraMillimes }]`.
+  options      Json    @default("[]")
+  /// Item name (+ variant) at order time.
+  nameSnapshot String
+  /// Unit price including the variant and option extras.
+  unitMillimes Int
+  qty          Int
+  note         String?
+  /// Staff marked this line unavailable after the order was placed.
+  unavailable  Boolean @default(false)
+
+  order   Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  item    MenuItem?    @relation(fields: [itemId], references: [id], onDelete: SetNull)
+  variant ItemVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([itemId])
+}
+
+model Payment {
+  id             String         @id @default(cuid())
+  provider       PaymentMethod
+  purpose        PaymentPurpose
+  /// Id of the Order / Boost / Subscription / PhysicalMenuOrder / Banner being paid.
+  refId          String
+  amountMillimes Int
+  status         PaymentStatus  @default(pending)
+  /// Provider reference (Konnect `paymentRef`).
+  providerRef    String?        @unique
+  /// Hosted payment page (Konnect) the payer is redirected to.
+  paymentUrl     String?
+  userId         String?
+  businessId     String?
+  /// Extra data needed to fulfil the purchase (e.g. target plan code) + provider payloads.
+  meta           Json?
+  raw            Json?
+  paidAt         DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  user     User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  business Business? @relation(fields: [businessId], references: [id], onDelete: SetNull)
+
+  @@index([purpose, refId])
+  @@index([status, createdAt])
+  @@index([businessId, createdAt])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Monetization: boosts & banners
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Boost {
+  id             String        @id @default(cuid())
+  venueId        String
+  /// Required for `event_highlight`.
+  eventId        String?
+  type           BoostType
+  scopeKind      AreaScopeKind
+  governorate    String
+  neighborhood   String?
+  /// `areaScopeKey()` of @tawla/shared (`gov:tunis` / `hood:tunis:la marsa`): the cap bucket.
+  scopeKey       String
+  startsAt       DateTime
+  endsAt         DateTime
+  durationDays   Int
+  priceMillimes  Int
+  status         BoostStatus   @default(pending_payment)
+  /// Premium plan perk (free monthly featured boost): price is 0.
+  freePlanPerk   Boolean       @default(false)
+  impressions    Int           @default(0)
+  clicks         Int           @default(0)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  venue Venue  @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  event Event? @relation(fields: [eventId], references: [id], onDelete: SetNull)
+
+  @@index([venueId, createdAt])
+  @@index([type, scopeKey, status, startsAt, endsAt])
+  @@index([status, startsAt, endsAt])
+}
+
+model Banner {
+  id              String          @id @default(cuid())
+  /// Null for admin promos.
+  venueId         String?
+  businessId      String?
+  title           String?
+  /// Image variants `{ thumb, card, full }`.
+  image           Json
+  targetUrl       String?
+  targetVenueId   String?
+  placement       BannerPlacement
+  scopeKind       AreaScopeKind
+  governorate     String
+  neighborhood    String?
+  scopeKey        String
+  startsAt        DateTime
+  endsAt          DateTime
+  /// Set by the admin on approval.
+  priceMillimes   Int             @default(0)
+  status          BannerStatus    @default(pending_review)
+  rejectionReason String?
+  impressions     Int             @default(0)
+  clicks          Int             @default(0)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  venue       Venue?    @relation("BannerVenue", fields: [venueId], references: [id], onDelete: Cascade)
+  targetVenue Venue?    @relation("BannerTargetVenue", fields: [targetVenueId], references: [id], onDelete: SetNull)
+  business    Business? @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([status, placement, startsAt, endsAt])
+  @@index([venueId])
+  @@index([businessId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Physical menu shop
+// ─────────────────────────────────────────────────────────────────────────────
+
+model PhysicalMenuTemplate {
+  id                String             @id @default(cuid())
+  code              String             @unique
+  name              String
+  format            PhysicalMenuFormat
+  /// Size codes (`A1` … `A6`, `custom`).
+  sizes             String[]
+  /// Material codes (`pvc_forex`, `laminated_card`, `acrylic`, `vinyl_sticker`).
+  materials         String[]
+  basePriceMillimes Int
+  previewImage      String?
+  /// `TemplateLayout` of @tawla/shared: columns, capacity, orientation, tileMm, qr mode…
+  layout            Json
+  active            Boolean            @default(true)
+  sortOrder         Int                @default(0)
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  orders PhysicalMenuOrder[]
+}
+
+model PhysicalMenuOrder {
+  id              String                @id @default(cuid())
+  kind            PhysicalMenuOrderKind @default(menu)
+  /// Refill kits point at the menu they refill.
+  parentOrderId   String?
+  venueId         String
+  /// Null for refill kits.
+  templateId      String?
+  size            String
+  /// `{ width, height }` in mm when `size` = `custom`.
+  customSizeMm    Json?
+  material        String
+  colorTheme      String?
+  logoPlacement   String                @default("top_center")
+  fontPair        String                @default("cairo_inter")
+  quantity        Int                   @default(1)
+  menuId          String?
+  sectionsIncluded String[]
+  itemsIncluded   String[]
+  language        PhysicalMenuLanguage  @default(fr)
+  priceFormat     PriceSlotFormat       @default(full)
+  /// Dinar digits per slot (1–3), fixed at print time.
+  slotWidth       Int                   @default(2)
+  headroom        Boolean               @default(false)
+  /// Snapshot of the slots at order time: `[{ slotIndex, itemId, variantId, label, printedMillimes, tiles }]`.
+  digitSlots      Json                  @default("[]")
+  /// `DigitKit` of @tawla/shared (needed / spares / total) — for refill kits: the tiles ordered.
+  digitKit        Json?
+  /// Spare tiles the owner currently holds (`TileCounts`), decremented by "mark synced".
+  spareInventory  Json?
+  pdfUrl          String?
+  tileSheetPdfUrl String?
+  proofApprovedAt DateTime?
+  priceMillimes   Int
+  /// `computePhysicalMenuPrice()` breakdown.
+  priceBreakdown  Json?
+  /// `ShippingAddress` of @tawla/shared.
+  shippingAddress Json?
+  paymentMethod   PaymentMethod?
+  paymentStatus   PaymentStatus?
+  status          PhysicalMenuStatus    @default(draft)
+  trackingNote    String?
+  /// Cached number of slots whose tiles differ from the digital price (source of truth: slots).
+  outOfSyncCount  Int                   @default(0)
+  /// Items were added/removed since printing: "reorder or print an add-on sticker".
+  layoutChanged   Boolean               @default(false)
+  lastSyncedAt    DateTime?
+  paidAt          DateTime?
+  shippedAt       DateTime?
+  deliveredAt     DateTime?
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+
+  venue       Venue                 @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  template    PhysicalMenuTemplate? @relation(fields: [templateId], references: [id], onDelete: Restrict)
+  parentOrder PhysicalMenuOrder?    @relation("PhysicalMenuRefills", fields: [parentOrderId], references: [id], onDelete: SetNull)
+  refillKits  PhysicalMenuOrder[]   @relation("PhysicalMenuRefills")
+  slots       PhysicalMenuSlot[]
+
+  @@index([venueId, createdAt])
+  @@index([status, createdAt])
+  @@index([parentOrderId])
+}
+
+/// Source of truth for the Swap Guide: what each printed price slot currently shows.
+model PhysicalMenuSlot {
+  id                  String    @id @default(cuid())
+  physicalMenuOrderId String
+  /// Null once the item/variant was deleted from the digital menu (layout changed).
+  itemId              String?
+  variantId           String?
+  slotIndex           Int
+  /// Item (and variant) label at print time, translations `{ fr, ar, en }`.
+  label               Json
+  printedMillimes     Int
+  /// Tiles currently in the slot, e.g. `_4,500` (see @tawla/shared/physical-menu).
+  currentTiles        String
+  syncedAt            DateTime?
+
+  order   PhysicalMenuOrder @relation(fields: [physicalMenuOrderId], references: [id], onDelete: Cascade)
+  item    MenuItem?         @relation(fields: [itemId], references: [id], onDelete: SetNull)
+  variant ItemVariant?      @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  @@unique([physicalMenuOrderId, slotIndex])
+  @@index([itemId])
+  @@index([variantId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Notifications, analytics, audit, platform config
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  /// `{ title, body, ...ids }` — rendered by the clients.
+  payload   Json
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([userId, readAt])
+}
+
+/// Write-only, batched. No user id is ever stored (privacy §12).
+model AnalyticsEvent {
+  id        String             @id @default(cuid())
+  venueId   String
+  type      AnalyticsEventType
+  source    AnalyticsSource
+  tableId   String?
+  /// e.g. `{ itemId }`, `{ boostId }`.
+  meta      Json?
+  createdAt DateTime           @default(now())
+
+  venue Venue  @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  table Table? @relation(fields: [tableId], references: [id], onDelete: SetNull)
+
+  @@index([venueId, type, createdAt])
+  @@index([venueId, createdAt])
+  @@index([type, createdAt])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  /// Display label kept after the actor is deleted (e.g. email).
+  actorLabel String?
+  /// e.g. `venue.verify`, `menu_item.price_update`.
+  action     String
+  entity     String
+  entityId   String
+  diff       Json?
+  createdAt  DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([entity, entityId])
+  @@index([actorId, createdAt])
+}
+
+/// Admin-editable key/value configuration (see `PLATFORM_CONFIG_KEYS` in @tawla/db).
+model PlatformConfig {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+/// Admin-editable neighborhood suggestions (seeded from @tawla/shared `NEIGHBORHOODS`).
+model Neighborhood {
+  id          String  @id @default(cuid())
+  governorate String
+  city        String
+  name        String
+  nameAr      String?
+  slug        String  @unique
+  lat         Float
+  lng         Float
+  active      Boolean @default(true)
+
+  @@index([governorate, name])
+}
+
+/// Admin-editable catalog lists: governorates, amenities, venue types (kind + code).
+model ContentItem {
+  id        String  @id @default(cuid())
+  /// `governorate` | `amenity` | `venue_type`
+  kind      String
+  code      String
+  /// Translations `{ fr, ar, en }`.
+  label     Json
+  /// Extra data (e.g. governorate `{ slug, lat, lng }`).
+  data      Json?
+  sortOrder Int     @default(0)
+  active    Boolean @default(true)
+
+  @@unique([kind, code])
+  @@index([kind, sortOrder])
+}
+
+/// Postgres-backed rate limiter buckets (`RATE_LIMIT_DRIVER=postgres`).
+model RateLimitBucket {
+  key       String   @id
+  count     Int      @default(0)
+  resetAt   DateTime
+  updatedAt DateTime @updatedAt
+
+  @@index([resetAt])
+}
