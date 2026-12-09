@@ -1,0 +1,29 @@
+'use client';
+
+import { adminClient, inferAdditionalFields, phoneNumberClient } from 'better-auth/client/plugins';
+import { createAuthClient } from 'better-auth/react';
+
+/**
+ * Browser client of Better Auth (same origin, cookie session):
+ *
+ *   await authClient.signIn.email({ email, password });
+ *   await authClient.signUp.email({ name, email, password, locale });
+ *   await authClient.phoneNumber.sendOtp({ phoneNumber });  await authClient.phoneNumber.verify({ phoneNumber, code });
+ *   await authClient.signIn.social({ provider: 'google', callbackURL: '/' });
+ *   await authClient.signOut();
+ *   const { data: session } = authClient.useSession();
+ */
+export const authClient = createAuthClient({
+  basePath: '/api/v1/auth',
+  plugins: [
+    phoneNumberClient(),
+    adminClient(),
+    inferAdditionalFields({ user: { locale: { type: 'string', required: false } } }),
+  ],
+});
+
+/** Only same-origin paths are accepted as post-login destinations (no open redirects). */
+export function safeNextPath(next: string | null | undefined, fallback = '/'): string {
+  if (!next) return fallback;
+  return /^\/(?![/\\])/.test(next) ? next : fallback;
+}

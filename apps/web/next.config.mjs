@@ -1,0 +1,85 @@
+import { existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { config as loadEnv } from 'dotenv';
+import createNextIntlPlugin from 'next-intl/plugin';
+
+// Single `.env` at the repo root (see scripts/run.mjs). Loaded here too so `next` works when it is
+// started directly. Existing environment variables are never overridden.
+const here = dirname(fileURLToPath(import.meta.url));
+const root = join(here, '..', '..');
+for (const file of [join(root, '.env.local'), join(root, '.env')]) {
+  if (existsSync(file)) loadEnv({ path: file });
+}
+
+const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
+
+/** Hosts images may be served from: seed placeholders, S3/R2/MinIO public URL, local dev. */
+function remotePatterns() {
+  const patterns = [
+    { protocol: 'https', hostname: 'picsum.photos' },
+    { protocol: 'https', hostname: 'fastly.picsum.photos' },
+    { protocol: 'http', hostname: 'localhost' },
+    { protocol: 'http', hostname: '127.0.0.1' },
+  ];
+  for (const value of [process.env.S3_PUBLIC_URL, process.env.NEXT_PUBLIC_APP_URL]) {
+    if (!value) continue;
+    try {
+      const url = new URL(value);
+      patterns.push({ protocol: url.protocol.replace(':', ''), hostname: url.hostname });
+    } catch {
+      // ignore malformed URLs
+    }
+  }
+  return patterns;
+}
+
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  reactStrictMode: true,
+  poweredByHeader: false,
+  // Workspace packages are consumed as TypeScript source.
+  transpilePackages: ['@tawla/shared', '@tawla/db', '@tawla/ui', '@tawla/pdf'],
+  // Node-only packages that must stay out of the server bundle.
+  serverExternalPackages: [
+    'pg',
+    '@prisma/adapter-pg',
+    '@prisma/client',
+    'sharp',
+    'heic-convert',
+    '@react-pdf/renderer',
+    'pino',
+    'nodemailer',
+    '@aws-sdk/client-s3',
+  ],
+  // Lint and type checks run as their own scripts (`pnpm lint`, `pnpm typecheck`).
+  eslint: { ignoreDuringBuilds: true },
+  outputFileTracingRoot: root,
+  outputFileTracingIncludes: {
+    '/api/**': ['../../packages/pdf/fonts/**'],
+  },
+  images: {
+    remotePatterns: remotePatterns(),
+    formats: ['image/avif', 'image/webp'],
+    deviceSizes: [360, 480, 640, 828, 1080, 1400],
+    imageSizes: [64, 96, 200, 320],
+  },
+  experimental: {
+    optimizePackageImports: ['lucide-react', '@tawla/ui', '@tawla/shared'],
+  },
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Permissions-Policy', value: 'camera=(self), geolocation=(self), microphone=()' },
+        ],
+      },
+    ];
+  },
+};
+
+export default withNextIntl(nextConfig);

@@ -1,0 +1,142 @@
+/**
+ * Typed, lazy access to environment variables (read at call time so tests can change them).
+ * The single `.env` lives at the repo root; see `.env.example` for every variable.
+ */
+function str(name: string, fallback = ''): string {
+  const value = process.env[name];
+  return value === undefined || value === '' ? fallback : value;
+}
+
+function bool(name: string, fallback: boolean): boolean {
+  const value = process.env[name];
+  if (value === undefined || value === '') return fallback;
+  return value === 'true' || value === '1';
+}
+
+function trimSlash(url: string): string {
+  return url.replace(/\/+$/, '');
+}
+
+export const env = {
+  get isProduction(): boolean {
+    return process.env.NODE_ENV === 'production';
+  },
+  /** Set by the Playwright web server: enables dev-only helpers on a production build. */
+  get isE2E(): boolean {
+    return process.env.E2E === '1';
+  },
+  /** Dev tools (`/dev/mailbox`, `/dev/konnect/*`, time mocking) are available. */
+  get devToolsEnabled(): boolean {
+    return process.env.NODE_ENV !== 'production' || process.env.E2E === '1';
+  },
+  /** Public base URL of the web app, without a trailing slash. */
+  get appUrl(): string {
+    return trimSlash(str('NEXT_PUBLIC_APP_URL', 'http://localhost:3000'));
+  },
+  get authUrl(): string {
+    return trimSlash(str('BETTER_AUTH_URL', this.appUrl));
+  },
+  get authSecret(): string {
+    return str('BETTER_AUTH_SECRET', 'dev-only-secret-change-me-0123456789abcdef');
+  },
+  get googleClientId(): string {
+    return str('GOOGLE_CLIENT_ID');
+  },
+  get googleClientSecret(): string {
+    return str('GOOGLE_CLIENT_SECRET');
+  },
+  get googleEnabled(): boolean {
+    return Boolean(this.googleClientId && this.googleClientSecret);
+  },
+  /** Extra origins allowed to call the API with cookies (comma separated). */
+  get trustedOrigins(): string[] {
+    return str('TRUSTED_ORIGINS')
+      .split(',')
+      .map((s) => trimSlash(s.trim()))
+      .filter(Boolean);
+  },
+  get logLevel(): string {
+    return str('LOG_LEVEL', 'info');
+  },
+  get storageDriver(): 'local' | 's3' {
+    return str('STORAGE_DRIVER', 'local') === 's3' ? 's3' : 'local';
+  },
+  get storageLocalDir(): string {
+    return str('STORAGE_LOCAL_DIR', './storage');
+  },
+  get s3() {
+    return {
+      endpoint: str('S3_ENDPOINT'),
+      region: str('S3_REGION', 'auto'),
+      bucket: str('S3_BUCKET', 'tawla'),
+      accessKeyId: str('S3_ACCESS_KEY_ID'),
+      secretAccessKey: str('S3_SECRET_ACCESS_KEY'),
+      forcePathStyle: bool('S3_FORCE_PATH_STYLE', true),
+      publicUrl: trimSlash(str('S3_PUBLIC_URL')),
+    };
+  },
+  get paymentMock(): boolean {
+    return bool('PAYMENT_MOCK', true);
+  },
+  get konnect() {
+    return {
+      apiUrl: trimSlash(str('KONNECT_API_URL', 'https://api.sandbox.konnect.network/api/v2')),
+      apiKey: str('KONNECT_API_KEY'),
+      walletId: str('KONNECT_WALLET_ID'),
+      webhookSecret: str('KONNECT_WEBHOOK_SECRET', 'dev-konnect-webhook-secret'),
+    };
+  },
+  get emailDriver(): 'console' | 'smtp' | 'resend' {
+    const value = str('EMAIL_DRIVER', 'console');
+    return value === 'smtp' || value === 'resend' ? value : 'console';
+  },
+  get emailFrom(): string {
+    return str('EMAIL_FROM', 'Tawla <no-reply@tawla.local>');
+  },
+  get resendApiKey(): string {
+    return str('RESEND_API_KEY');
+  },
+  get smtp() {
+    return {
+      host: str('SMTP_HOST', 'localhost'),
+      port: Number(str('SMTP_PORT', '1025')) || 1025,
+      user: str('SMTP_USER'),
+      password: str('SMTP_PASSWORD'),
+      secure: bool('SMTP_SECURE', false),
+    };
+  },
+  get pushDriver(): 'console' | 'expo' {
+    return str('PUSH_DRIVER', 'console') === 'expo' ? 'expo' : 'console';
+  },
+  get expoAccessToken(): string {
+    return str('EXPO_ACCESS_TOKEN');
+  },
+  get rateLimitDriver(): 'memory' | 'postgres' | 'upstash' {
+    const value = str('RATE_LIMIT_DRIVER', 'memory');
+    return value === 'postgres' || value === 'upstash' ? value : 'memory';
+  },
+  /** `RATE_LIMIT_DISABLED=1` turns every limit off (load tests, e2e). */
+  get rateLimitDisabled(): boolean {
+    return bool('RATE_LIMIT_DISABLED', false);
+  },
+  get upstash() {
+    return { url: trimSlash(str('UPSTASH_REDIS_REST_URL')), token: str('UPSTASH_REDIS_REST_TOKEN') };
+  },
+  get otpDriver(): string {
+    return str('OTP_DRIVER', 'console');
+  },
+  get cronSecret(): string {
+    return str('CRON_SECRET');
+  },
+  get anthropicApiKey(): string {
+    return str('ANTHROPIC_API_KEY');
+  },
+  /** Time mocking (`x-tawla-now` header / `TEST_NOW`): never in production unless `E2E=1`. */
+  get timeMockAllowed(): boolean {
+    if (process.env.E2E === '1') return true;
+    if (process.env.NODE_ENV === 'production') return false;
+    return bool('ALLOW_TIME_MOCK', true);
+  },
+};
+
+export type Env = typeof env;

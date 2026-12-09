@@ -1,0 +1,38 @@
+/**
+ * next-intl request config (no locale-prefixed routing). The locale of a request is, in order:
+ *   1. the `/<locale>/…` path prefix of SEO listing pages (header set by the middleware);
+ *   2. the `tawla_locale` cookie (language switcher, sign-in);
+ *   3. the browser's `Accept-Language`;
+ *   4. French.
+ * Messages are the shared catalogs of `@tawla/shared/i18n/{fr,ar,en}.json`.
+ */
+import { TIME_ZONE } from '@tawla/shared/constants';
+import { getMessages, isLocale, localeFromAcceptLanguage, type Locale } from '@tawla/shared/i18n';
+import { getRequestConfig } from 'next-intl/server';
+import { cookies, headers } from 'next/headers';
+import { LOCALE_COOKIE, LOCALE_HEADER } from './config';
+
+export async function resolveRequestLocale(): Promise<Locale> {
+  const requestHeaders = await headers();
+  const fromPath = requestHeaders.get(LOCALE_HEADER);
+  if (isLocale(fromPath)) return fromPath;
+  const fromCookie = (await cookies()).get(LOCALE_COOKIE)?.value;
+  if (isLocale(fromCookie)) return fromCookie;
+  return localeFromAcceptLanguage(requestHeaders.get('accept-language'));
+}
+
+export default getRequestConfig(async () => {
+  const locale = await resolveRequestLocale();
+  return {
+    locale,
+    messages: getMessages(locale),
+    timeZone: TIME_ZONE,
+    onError(error) {
+      // A missing key must never crash a page; it is logged and the key is shown instead.
+      if (process.env.NODE_ENV !== 'production') console.warn(`[i18n] ${error.message}`);
+    },
+    getMessageFallback({ namespace, key }) {
+      return namespace ? `${namespace}.${key}` : key;
+    },
+  };
+});

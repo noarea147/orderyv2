@@ -1,0 +1,122 @@
+/**
+ * Better Auth instance (email + password, optional Google OAuth, phone OTP, bearer tokens for the
+ * mobile app, admin plugin for roles / bans / impersonation). Mounted at `/api/v1/auth/*`.
+ *
+ * Cookies on web (`tawla.session_token`), `Authorization: Bearer <token>` on mobile: the token is
+ * returned in the `set-auth-token` response header of every sign-in.
+ */
+import { prisma } from '@tawla/db';
+import { APP_NAME, createTranslator, formatTunisianPhone, toLocale } from '@tawla/shared';
+import { betterAuth } from 'better-auth';
+import { prismaAdapter } from 'better-auth/adapters/prisma';
+import { nextCookies } from 'better-auth/next-js';
+import { admin, bearer, phoneNumber } from 'better-auth/plugins';
+import { sendEmail } from '../email';
+import { renderEmail } from '../email/template';
+import { env } from '../env';
+import { logger } from '../logger';
+import { recordDevOtp } from './dev-otp';
+
+export const AUTH_BASE_PATH = '/api/v1/auth';
+export const AUTH_COOKIE_PREFIX = 'tawla';
+
+/** Dev OTP provider: the code is logged (and kept for `/dev/mailbox`), no SMS is sent. */
+async function sendOtp(phone: string, code: string, purpose: 'verify' | 'reset'): Promise<void> {
+  recordDevOtp(phone, code, purpose);
+  if (env.otpDriver !== 'console') {
+    logger.warn({ driver: env.otpDriver }, 'unknown OTP_DRIVER: falling back to the console provider');
+  }
+  // Intentionally visible in the server console: this is the dev "SMS".
+  console.info(`[otp] ${formatTunisianPhone(phone)} → ${code} (${purpose})`);
+}
+
+function createAuth() {
+  return betterAuth({
+    appName: APP_NAME,
+    baseURL: env.authUrl,
+    basePath: AUTH_BASE_PATH,
+    secret: env.authSecret,
+    database: prismaAdapter(prisma, { provider: 'postgresql' }),
+    trustedOrigins: [env.appUrl, ...env.trustedOrigins, 'tawla://', 'exp://'],
+    emailAndPassword: {
+      enabled: true,
+      minPasswordLength: 8,
+      maxPasswordLength: 128,
+      autoSignIn: true,
+      sendResetPassword: async ({ user, url }) => {
+        const locale = toLocale((user as { locale?: string }).locale);
+        const t = createTranslator(locale);
+        const subject = `${APP_NAME} — ${t('auth.forgotPassword')}`;
+        await sendEmail({
+          to: user.email,
+          subject,
+          ...renderEmail({
+            locale,
+            title: t('auth.forgotPassword'),
+            body: [user.name],
+            cta: { label: t('common.continue'), url },
+          }),
+        });
+      },
+    },
+    socialProviders: env.googleEnabled
+      ? { google: { clientId: env.googleClientId, clientSecret: env.googleClientSecret } }
+      : {},
+    account: {
+      accountLinking: { enabled: true, trustedProviders: ['google'] },
+    },
+    user: {
+      additionalFields: {
+        locale: { type: 'string', required: false, defaultValue: 'fr' },
+      },
+    },
+    session: {
+      expiresIn: 60 * 60 * 24 * 30,
+      updateAge: 60 * 60 * 24,
+    },
+    advanced: {
+      cookiePrefix: AUTH_COOKIE_PREFIX,
+      useSecureCookies: env.authUrl.startsWith('https://'),
+    },
+    rateLimit: {
+      // Better Auth's own limiter guards its endpoints in production (ours guards `route()` handlers).
+      enabled: env.isProduction && !env.isE2E && !env.rateLimitDisabled,
+      window: 60,
+      max: 60,
+      customRules: {
+        '/sign-in/email': { window: 60, max: 10 },
+        '/sign-up/email': { window: 60, max: 10 },
+        '/phone-number/send-otp': { window: 600, max: 5 },
+        '/phone-number/verify': { window: 600, max: 10 },
+      },
+    },
+    plugins: [
+      admin({ defaultRole: 'customer', adminRoles: ['admin'] }),
+      phoneNumber({
+        otpLength: 6,
+        expiresIn: 300,
+        sendOTP: ({ phoneNumber: phone, code }) => sendOtp(phone, code, 'verify'),
+        sendPasswordResetOTP: ({ phoneNumber: phone, code }) => sendOtp(phone, code, 'reset'),
+        // Phone-only accounts: verified numbers that have no user yet get one.
+        signUpOnVerification: {
+          getTempEmail: (phone) => `${phone.replace(/\D/g, '')}@phone.tawla.local`,
+          getTempName: (phone) => formatTunisianPhone(phone),
+        },
+      }),
+      bearer(),
+      // Must stay last: lets server actions / RSC helpers set cookies through next/headers.
+      nextCookies(),
+    ],
+  });
+}
+
+export type Auth = ReturnType<typeof createAuth>;
+
+const globalForAuth = globalThis as typeof globalThis & { __tawlaAuth?: Auth };
+
+/** Process-wide instance (cached across hot reloads). */
+export const auth: Auth = globalForAuth.__tawlaAuth ?? createAuth();
+if (!env.isProduction) globalForAuth.__tawlaAuth = auth;
+
+export type AuthSession = typeof auth.$Infer.Session;
+export type SessionUser = AuthSession['user'];

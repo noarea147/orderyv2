@@ -1,0 +1,100 @@
+/*
+ * Tawla design tokens. Import once, after the Tailwind directives:
+ *   @tailwind base; @tailwind components; @tailwind utilities;
+ *   @import '@tawla/ui/styles.css';
+ *
+ * Palette: terracotta (medina walls) · Sidi Bou Said blue · jasmine/sand · olive.
+ * All foreground/background pairs below meet WCAG AA (≥ 4.5:1 for text, ≥ 3:1 for control borders).
+ * Values are HSL channels so Tailwind can apply alpha: `bg-primary/10`.
+ */
+:root {
+  --background: 36 45% 97%;
+  --foreground: 20 25% 12%;
+  --card: 0 0% 100%;
+  --card-foreground: 20 25% 12%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 20 25% 12%;
+
+  --primary: 14 70% 38%; /* terracotta #A5411D — 6.3:1 with white */
+  --primary-foreground: 0 0% 100%;
+  --secondary: 208 62% 30%; /* Sidi Bou Said blue #1D507C — 8.4:1 with white */
+  --secondary-foreground: 0 0% 100%;
+  --accent: 40 72% 90%; /* jasmine / sand */
+  --accent-foreground: 24 45% 18%;
+  --muted: 34 32% 92%;
+  --muted-foreground: 22 12% 34%; /* 7:1 on background */
+
+  --destructive: 0 68% 40%;
+  --destructive-foreground: 0 0% 100%;
+  --success: 95 42% 28%; /* olive */
+  --success-foreground: 0 0% 100%;
+  --warning: 38 92% 50%; /* saffron — dark text on it */
+  --warning-foreground: 24 60% 12%;
+  --sponsored: 43 90% 88%;
+  --sponsored-foreground: 28 70% 22%;
+  --star: 38 95% 44%;
+
+  --border: 30 24% 85%;
+  --input: 28 14% 50%; /* 3.6:1 against background (WCAG 1.4.11) */
+  --ring: 208 80% 40%;
+
+  --sidebar: 212 38% 15%;
+  --sidebar-foreground: 36 40% 94%;
+  --sidebar-muted: 212 18% 68%;
+  --sidebar-accent: 212 34% 24%;
+
+  --radius: 0.75rem;
+}
+
+@layer base {
+  * {
+    border-color: hsl(var(--border));
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-family: var(--font-sans), var(--font-arabic), ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Arabic: Cairo first, slightly more line height for diacritics. */
+  [dir='rtl'] body,
+  [lang='ar'] {
+    font-family: var(--font-arabic), var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+    line-height: 1.7;
+  }
+  /* Prices, phone numbers and times stay left-to-right inside RTL text. */
+  .ltr-nums {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-variant-numeric: tabular-nums;
+  }
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer utilities {
+  /* Icons that point "forward" (chevrons, arrows) flip in RTL. */
+  [dir='rtl'] .rtl-flip {
+    transform: scaleX(-1);
+  }
+  .tap-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}

@@ -1,0 +1,39 @@
+/* postcss-import inlines these before Tailwind runs, so the @layer rules of the shared tokens work. */
+@import 'tailwindcss/base';
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';
+/* Design tokens (palette, radius, RTL helpers) shared with @tawla/ui. */
+@import '../../../../packages/ui/src/styles.css';
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display, var(--font-sans)), var(--font-arabic), ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.01em;
+  }
+  [dir='rtl'] h1,
+  [dir='rtl'] h2,
+  [dir='rtl'] h3 {
+    letter-spacing: 0;
+  }
+  ::selection {
+    background-color: hsl(var(--primary) / 0.2);
+  }
+}
+
+@layer components {
+  /* Skip link: first focusable element of every page (keyboard users, WCAG 2.4.1). */
+  .skip-link {
+    @apply sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[200] focus:rounded-lg focus:bg-card focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:shadow-lift;
+  }
+  .page-title {
+    @apply font-display text-2xl font-extrabold leading-tight sm:text-3xl;
+  }
+  .page-subtitle {
+    @apply mt-1 text-sm text-muted-foreground sm:text-base;
+  }
+}
