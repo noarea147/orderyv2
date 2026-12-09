@@ -1,0 +1,15 @@
+node_modules
+.next
+.turbo
+.expo
+.pgdata
+dist
+build
+coverage
+storage
+playwright-report
+test-results
+pnpm-lock.yaml
+**/generated/**
+**/migrations/**
+CLAUDE.md

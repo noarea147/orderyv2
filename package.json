@@ -1,0 +1,35 @@
+{
+  "name": "tawla",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "dev": "node scripts/task.mjs dev",
+    "build": "node scripts/task.mjs build",
+    "lint": "node scripts/task.mjs lint",
+    "typecheck": "node scripts/task.mjs typecheck",
+    "test": "node scripts/task.mjs test",
+    "e2e": "pnpm --filter @tawla/web e2e",
+    "db:local": "pnpm --filter @tawla/db db:local",
+    "db:migrate": "pnpm --filter @tawla/db db:migrate",
+    "db:seed": "pnpm --filter @tawla/db db:seed",
+    "db:reset": "pnpm --filter @tawla/db db:reset",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "ci": "pnpm lint && pnpm typecheck && pnpm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "eslint": "^9.17.0",
+    "eslint-config-prettier": "^9.1.0",
+    "globals": "^15.14.0",
+    "prettier": "^3.4.2",
+    "turbo": "^2.3.3",
+    "typescript": "~5.7.2",
+    "typescript-eslint": "^8.18.2"
+  }
+}
