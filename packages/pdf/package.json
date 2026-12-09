@@ -1,0 +1,44 @@
+{
+  "name": "@tawla/pdf",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "fonts"
+  ],
+  "scripts": {
+    "lint": "eslint src test scripts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "fonts:copy": "node scripts/copy-fonts.mjs",
+    "samples": "tsx scripts/samples.ts"
+  },
+  "dependencies": {
+    "@react-pdf/renderer": "^4.3.0",
+    "@tawla/shared": "workspace:*",
+    "qrcode": "^1.5.4",
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@expo-google-fonts/amiri": "^0.4.0",
+    "@expo-google-fonts/cairo": "^0.4.0",
+    "@expo-google-fonts/inter": "^0.4.0",
+    "@expo-google-fonts/playfair-display": "^0.4.0",
+    "@expo-google-fonts/tajawal": "^0.4.0",
+    "@types/node": "^22.10.2",
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^19.0.0",
+    "tsx": "^4.19.2",
+    "typescript": "~5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
