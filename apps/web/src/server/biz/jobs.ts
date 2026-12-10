@@ -4,6 +4,7 @@
  */
 import { prisma } from '@tawla/db';
 import { localDayBounds, toLocalDate } from '@tawla/shared';
+import { runGrowthJobs, type GrowthJobsResult } from '../billing/jobs';
 import { log } from '../logger';
 import { archivePastEvents } from './events';
 
@@ -40,12 +41,15 @@ export interface DailyJobsResult {
   at: string;
   availability: { venues: number; items: number };
   eventsArchived: number;
+  /** Boost / banner expiry and subscription renewals (growth area). */
+  growth: GrowthJobsResult;
 }
 
 export async function runDailyJobs(at: Date): Promise<DailyJobsResult> {
   const availability = await runDailyAvailabilityReset(at);
   const eventsArchived = await archivePastEvents(at);
-  const result = { at: at.toISOString(), availability, eventsArchived };
+  const growth = await runGrowthJobs(at);
+  const result = { at: at.toISOString(), availability, eventsArchived, growth };
   log().info(result, 'daily jobs done');
   return result;
 }

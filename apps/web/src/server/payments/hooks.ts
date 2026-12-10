@@ -9,9 +9,8 @@
  */
 
 import '@/server/orders/payment-hooks'; // purpose: order
-// import '@/server/boosts/payment-hooks';        // purpose: boost
-// import '@/server/billing/payment-hooks';       // purpose: subscription
+import '@/server/boosts/payment-hooks'; // purposes: boost, banner
+import '@/server/billing/payment-hooks'; // purpose: subscription
 import '@/server/physical-menu/payment-hooks'; // purpose: physical_menu
-// import '@/server/banners/payment-hooks';       // purpose: banner
 
 export {};

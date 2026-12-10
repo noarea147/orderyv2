@@ -76,7 +76,8 @@ async function liveBanner(area: Area, now: Date): Promise<BannerDto | null> {
   const rows = await prisma.banner.findMany({
     where: {
       placement: 'home_top',
-      status: { in: ['active', 'approved'] },
+      // `approved` = approved by the admin but not paid yet (growth area): never shown.
+      status: 'active',
       startsAt: { lte: now },
       endsAt: { gt: now },
     },

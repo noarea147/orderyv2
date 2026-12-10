@@ -404,6 +404,8 @@ model Subscription {
   cancelAtPeriodEnd  Boolean            @default(false)
   /// Premium perk: when the free monthly `featured_home` boost was last used.
   freeBoostUsedAt    DateTime?
+  /// Plan the business switches to at `currentPeriodEnd` (scheduled downgrade; `free` = cancellation).
+  pendingPlanCode    PlanCode?
   createdAt          DateTime           @default(now())
   updatedAt          DateTime           @updatedAt
 
