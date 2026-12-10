@@ -248,6 +248,28 @@ export const venueCardSchema = z.object({
   boostId: idSchema.nullish(),
   /** Highlighted pin on the map (`map_pin` boost). */
   highlightedPin: z.boolean().optional(),
+  /** Ready-to-translate status line ("Open · closes 01:00"): `t(statusLabel.key, statusLabel.params)`. */
+  statusLabel: z
+    .object({
+      key: z.string(),
+      params: z.object({ time: z.string().optional(), weekday: z.number().int().optional() }),
+    })
+    .optional(),
+  /** Menu items that matched the text query ("ojja · 6,500 DT"), best first, max 3. */
+  matchedItems: z
+    .array(
+      z.object({
+        id: idSchema,
+        name: z.string(),
+        /** Base price, or the cheapest variant ("from"). */
+        priceMillimes: z.number().int(),
+        hasVariants: z.boolean(),
+        available: z.boolean(),
+      }),
+    )
+    .optional(),
+  /** Menu last updated (trust signal on cards). */
+  menuUpdatedAt: isoDateTimeSchema.nullish(),
 });
 export type VenueCard = z.infer<typeof venueCardSchema>;
 

@@ -1,6 +1,8 @@
 import { prisma, type Prisma } from '@tawla/db';
 import { meSchema, meUpdateSchema, type Me } from '@tawla/shared';
+import { z } from 'zod';
 import { ApiError, loadMemberships, route, type AuthContext } from '@/server/api';
+import { deleteAccount } from '@/server/public/account';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -17,7 +19,10 @@ function readPrefs(json: unknown): Me['notificationPrefs'] {
 async function buildMe(auth: AuthContext): Promise<Me> {
   const user = auth.user;
   if (!user) throw new ApiError('UNAUTHORIZED');
-  const row = await prisma.user.findUnique({ where: { id: user.id }, select: { notificationPrefs: true } });
+  const row = await prisma.user.findUnique({
+    where: { id: user.id },
+    select: { notificationPrefs: true },
+  });
   return {
     id: user.id,
     name: user.name,
@@ -62,8 +67,14 @@ export const PATCH = route({
       data.phoneNumberVerified = false;
     }
     if (body.notificationPrefs) {
-      const current = await prisma.user.findUnique({ where: { id: user.id }, select: { notificationPrefs: true } });
-      data.notificationPrefs = { ...readPrefs(current?.notificationPrefs), ...body.notificationPrefs };
+      const current = await prisma.user.findUnique({
+        where: { id: user.id },
+        select: { notificationPrefs: true },
+      });
+      data.notificationPrefs = {
+        ...readPrefs(current?.notificationPrefs),
+        ...body.notificationPrefs,
+      };
     }
     const updated = await prisma.user.update({ where: { id: user.id }, data });
     return buildMe({
@@ -78,4 +89,16 @@ export const PATCH = route({
       memberships: await loadMemberships(user.id),
     });
   },
+});
+
+export const DELETE = route({
+  summary:
+    'Delete my account (reviews stay, anonymized as "Deleted user"; personal data is removed)',
+  description:
+    'Body `{ "confirm": true }`. 409 `CONFLICT` (details.reason `owns_business`) while the user still owns a business.',
+  tags: ['account'],
+  auth: 'user',
+  body: z.object({ confirm: z.literal(true) }),
+  rateLimit: { name: 'account-delete', limit: 5, windowSec: 3600, by: 'user' },
+  handler: ({ user, now }) => deleteAccount(user.id, now),
 });

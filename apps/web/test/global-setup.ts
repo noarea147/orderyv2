@@ -19,7 +19,8 @@ import {
 } from '../../../packages/db/scripts/pg-lib';
 import { createPrismaClient } from '../../../packages/db/src/client';
 
-export const TEST_DATABASE = 'tawla_web_test';
+/** Override with `WEB_TEST_DATABASE` so concurrent runs (several agents / CI jobs) do not share a database. */
+export const TEST_DATABASE = process.env.WEB_TEST_DATABASE || 'tawla_web_test';
 /** Fixed reference time so the seeded data is identical on every run. */
 export const SEED_NOW = new Date('2026-11-18T09:30:00.000Z');
 

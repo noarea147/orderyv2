@@ -1048,5 +1048,13 @@
     "welcomeSubject": "مرحبًا بك في طاولة",
     "greeting": "مرحبًا {name}،",
     "footer": "طاولة — مقاهي ومطاعم تونس"
+  },
+  "publicApi": {
+    "areaNearby": "بالقرب منك",
+    "areaAll": "كل تونس",
+    "matchedItem": "{item} · {price}",
+    "matchedItemFrom": "{item} · ابتداءً من {price}",
+    "accountHasBusiness": "يرجى حذف مؤسستك أو نقل ملكيتها قبل حذف حسابك.",
+    "exportReady": "بياناتك جاهزة"
   }
 }

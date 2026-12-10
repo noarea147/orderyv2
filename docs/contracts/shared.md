@@ -327,7 +327,7 @@ color, reset-at-midnight), `venuePublishSchema`, `venueSearchQuerySchema` (`GET 
 `openingRangeSchema`, `weeklyHoursSchema` (`{ ranges }`), `specialHoursSchema`, `ramadanScheduleSchema`,
 `tableCreateSchema`, `tableUpdateSchema`, `tableBulkCreateSchema`, `staffInviteSchema`, `staffUpdateSchema`,
 `staffAcceptSchema`, `photoCreateSchema`, `photoUpdateSchema`, `reorderSchema`; DTOs `openStatusDtoSchema`,
-`venueCardSchema`, `venueDetailSchema`, `openingRangeDtoSchema`, `specialHoursDtoSchema`, `photoDtoSchema`,
+`venueCardSchema` (optional `statusLabel`, `matchedItems`, `menuUpdatedAt` added by the public API — see public_api.md), `venueDetailSchema`, `openingRangeDtoSchema`, `specialHoursDtoSchema`, `photoDtoSchema`,
 `tableDtoSchema`.
 
 **menu** — `menuCreateSchema`, `menuUpdateSchema`, `sectionCreateSchema`, `sectionUpdateSchema`,

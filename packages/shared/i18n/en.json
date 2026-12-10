@@ -1036,5 +1036,13 @@
     "welcomeSubject": "Welcome to Tawla",
     "greeting": "Hello {name},",
     "footer": "Tawla — cafés and restaurants in Tunisia"
+  },
+  "publicApi": {
+    "areaNearby": "Around you",
+    "areaAll": "All of Tunisia",
+    "matchedItem": "{item} · {price}",
+    "matchedItemFrom": "{item} · from {price}",
+    "accountHasBusiness": "Delete or transfer your business before deleting your account.",
+    "exportReady": "Your data is ready"
   }
 }
