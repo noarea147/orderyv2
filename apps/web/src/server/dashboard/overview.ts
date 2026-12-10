@@ -13,6 +13,7 @@ import {
 } from '@tawla/shared';
 import { can } from '@tawla/shared';
 import { venueChecklist, type Checklist } from '@/server/biz/venues';
+import { ON_BOARD_WHERE } from '@/server/orders/dto';
 import { getBusinessPlan } from '@/server/plan';
 import { loadHours, openStatusOf } from '@/server/public/hours';
 
@@ -111,7 +112,8 @@ export async function dashboardOverview(
       getBusinessPlan(venue.businessId),
       loadHours([venueId], now),
       prisma.order.findMany({
-        where: { venueId, createdAt: { gte: start, lt: end } },
+        // Abandoned online checkouts (never paid, never on the board) are not orders.
+        where: { venueId, createdAt: { gte: start, lt: end }, ...ON_BOARD_WHERE },
         select: { status: true, totalMillimes: true },
       }),
       prisma.review.count({ where: { venueId, status: 'visible', reply: null } }),

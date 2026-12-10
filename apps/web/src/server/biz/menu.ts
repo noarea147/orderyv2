@@ -51,6 +51,8 @@ export function toOptionDto(o: ItemOption) {
   return {
     id: o.id,
     group: o.group,
+    groupAr: o.groupAr,
+    groupEn: o.groupEn,
     name: o.name,
     nameAr: o.nameAr,
     nameEn: o.nameEn,
@@ -185,6 +187,8 @@ function optionRows(itemId: string, options: readonly OptionInput[]) {
   return options.map((o, order) => ({
     itemId,
     group: o.group,
+    groupAr: o.groupAr ?? null,
+    groupEn: o.groupEn ?? null,
     name: o.name,
     nameAr: o.nameAr ?? null,
     nameEn: o.nameEn ?? null,
@@ -455,6 +459,8 @@ export async function updateOption(
     where: { id: optionId },
     data: {
       ...(input.group !== undefined ? { group: input.group } : {}),
+      ...(input.groupAr !== undefined ? { groupAr: input.groupAr ?? null } : {}),
+      ...(input.groupEn !== undefined ? { groupEn: input.groupEn ?? null } : {}),
       ...(input.name !== undefined ? { name: input.name } : {}),
       ...(input.nameAr !== undefined ? { nameAr: input.nameAr ?? null } : {}),
       ...(input.nameEn !== undefined ? { nameEn: input.nameEn ?? null } : {}),

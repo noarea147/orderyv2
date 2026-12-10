@@ -1,4 +1,4 @@
-import { ALLERGEN_LABELS, type Allergen, ORDER_MAX_QTY_PER_ITEM, labelOf, pickTranslation } from '@tawla/shared';
+import { ALLERGEN_LABELS, type Allergen, ORDER_MAX_QTY_PER_ITEM, labelOf, optionGroupName, pickTranslation } from '@tawla/shared';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
@@ -154,7 +154,7 @@ export default function ItemScreen() {
           return (
             <View key={group} style={styles.group}>
               <View style={styles.groupHead}>
-                <Text variant="subheading">{group}</Text>
+                <Text variant="subheading">{optionGroupName(opts[0] ?? { group }, locale)}</Text>
                 <Text variant="caption">{t('menu.chooseUpTo', { count: max })}</Text>
               </View>
               {opts.map((o) => {

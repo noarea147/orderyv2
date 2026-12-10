@@ -6,6 +6,7 @@ import {
   formatTND,
   labelOf,
   normalizeText,
+  optionGroupName,
   pickTranslation,
   type Locale,
   type MenuDto,
@@ -30,7 +31,7 @@ function ItemRow({ item, locale }: { item: Item; locale: Locale }) {
   const description = item.description ? pickTranslation(item.description, locale) : '';
   const prices = item.variants.length ? item.variants.map((v) => v.priceMillimes) : [item.priceMillimes];
   const minPrice = Math.min(...prices);
-  const optionGroups = [...new Set(item.options.map((o) => o.group))];
+  const optionGroups = [...new Map(item.options.map((o) => [o.group, optionGroupName(o, locale)])).values()];
   return (
     <li
       className={cn(

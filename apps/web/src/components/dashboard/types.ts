@@ -117,6 +117,8 @@ export interface VariantDto {
 export interface OptionDto {
   id: string;
   group: string;
+  groupAr: string | null;
+  groupEn: string | null;
   name: string;
   nameAr: string | null;
   nameEn: string | null;

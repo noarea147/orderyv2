@@ -227,6 +227,11 @@ export function OrderTracker({ initial, accessToken, qrToken, themeColor, paymen
             <Badge variant="neutral">{t(`ordering.paymentStatus.${order.paymentStatus}`)}</Badge>
           )}
         </div>
+        {(order.refundDueMillimes ?? 0) > 0 && order.paymentStatus === 'paid' ? (
+          <p className="ltr-nums text-sm text-muted-foreground" data-testid="order-refund-due">
+            {t('order.refundDue', { amount: money(order.refundDueMillimes ?? 0, locale) })}
+          </p>
+        ) : null}
         {order.paymentUrl && order.paymentStatus === 'pending' && !closed ? (
           <a href={order.paymentUrl} className={cn(buttonVariants({ size: 'lg' }), 'w-full')}>
             {t('ordering.status.payNow')}

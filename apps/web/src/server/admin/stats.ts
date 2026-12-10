@@ -83,16 +83,20 @@ export async function adminDashboard(now: Date): Promise<AdminDashboard> {
     prisma.boost.count({ where: { status: 'active', startsAt: { lte: now }, endsAt: { gt: now } } }),
     prisma.banner.count({ where: { status: 'active', startsAt: { lte: now }, endsAt: { gt: now } } }),
     prisma.physicalMenuOrder.groupBy({ by: ['status'], _count: { _all: true } }),
-    prisma.payment.groupBy({ by: ['purpose'], where: { status: 'paid' }, _sum: { amountMillimes: true } }),
+    prisma.payment.groupBy({
+      by: ['purpose'],
+      where: { status: 'paid' },
+      _sum: { amountMillimes: true, refundedMillimes: true },
+    }),
     prisma.payment.groupBy({ by: ['purpose'], where: { status: 'refunded' }, _sum: { amountMillimes: true } }),
     prisma.payment.groupBy({
       by: ['purpose'],
       where: { status: 'paid', paidAt: { gte: since30 } },
-      _sum: { amountMillimes: true },
+      _sum: { amountMillimes: true, refundedMillimes: true },
     }),
     prisma.payment.findMany({
       where: { status: 'paid', paidAt: { gte: firstMonth.start } },
-      select: { purpose: true, amountMillimes: true, paidAt: true },
+      select: { purpose: true, amountMillimes: true, refundedMillimes: true, paidAt: true },
     }),
     prisma.banner.count({ where: { status: 'pending_review' } }),
     prisma.review.count({ where: { reports: { some: { resolvedAt: null } } } }),
@@ -101,9 +105,17 @@ export async function adminDashboard(now: Date): Promise<AdminDashboard> {
   ]);
 
   const byStatus = Object.fromEntries(venueGroups.map((g) => [g.status, g._count._all])) as Record<string, number>;
-  const sumBy = (groups: { purpose: string; _sum: { amountMillimes: number | null } }[]) => {
+  // Paid payments count net of their partial refunds (lines dropped after payment).
+  const sumBy = (groups: { purpose: string; _sum: { amountMillimes: number | null; refundedMillimes?: number | null } }[]) => {
     const out = emptyByPurpose();
-    for (const g of groups) out[g.purpose as PaymentPurpose] = g._sum.amountMillimes ?? 0;
+    for (const g of groups) {
+      out[g.purpose as PaymentPurpose] = (g._sum.amountMillimes ?? 0) - (g._sum.refundedMillimes ?? 0);
+    }
+    return out;
+  };
+  const partialRefunds = (groups: { purpose: string; _sum: { refundedMillimes: number | null } }[]) => {
+    const out = emptyByPurpose();
+    for (const g of groups) out[g.purpose as PaymentPurpose] = g._sum.refundedMillimes ?? 0;
     return out;
   };
 
@@ -114,7 +126,7 @@ export async function adminDashboard(now: Date): Promise<AdminDashboard> {
     const parts = getZonedParts(p.paidAt);
     const key = `${parts.year}-${String(parts.month).padStart(2, '0')}`;
     const row = monthly.find((m) => m.month === key);
-    if (row) row[p.purpose as PaymentPurpose] += p.amountMillimes;
+    if (row) row[p.purpose as PaymentPurpose] += p.amountMillimes - p.refundedMillimes;
   }
 
   const physicalOrdersByStatus = Object.fromEntries(physical.map((g) => [g.status, g._count._all]));
@@ -143,7 +155,12 @@ export async function adminDashboard(now: Date): Promise<AdminDashboard> {
     activeBanners,
     physicalOrdersByStatus,
     revenueByPurpose: sumBy(paidGroups),
-    refundedByPurpose: sumBy(refundedGroups),
+    refundedByPurpose: (() => {
+      const out = sumBy(refundedGroups);
+      const partial = partialRefunds(paidGroups);
+      for (const key of Object.keys(out) as PaymentPurpose[]) out[key] += partial[key];
+      return out;
+    })(),
     revenueLast30Days: sumBy(paid30Groups),
     monthly,
     queues: {

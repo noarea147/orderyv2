@@ -115,6 +115,8 @@ export function historyWhere(venueId: string, query: Omit<OrderHistoryQuery, 'cu
   if (query.to) createdAt.lt = localDayBounds(query.to).end;
   return {
     venueId,
+    // Like the board: an online order whose payment never went through is not an order.
+    AND: [ON_BOARD_WHERE],
     ...(query.status && query.status.length > 0 ? { status: { in: query.status } } : {}),
     ...(query.type ? { type: query.type } : {}),
     ...(query.tableId ? { tableId: query.tableId } : {}),

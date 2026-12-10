@@ -54,3 +54,20 @@
   an unknown order under `/q/<token>/order/<id>` uses the generic 404 page.
 - **Smoke crawl**: `apps/web/scripts/smoke-crawl.mjs` (see the root contract) GETs every page and every GET
   operation of the OpenAPI document as guest / customer / owner / waiter / editor / admin, in fr and ar.
+
+## Security & API hardening pass
+
+- **Production fails closed.** `env.paymentMock` is `devToolsEnabled && PAYMENT_MOCK`: a production deploy never
+  settles mock Konnect payments, whatever the env says. `src/instrumentation.ts` calls `assertProductionConfig()`
+  at server start and refuses to boot in production (non-E2E) with a missing / short / dev `BETTER_AUTH_SECRET`,
+  `PAYMENT_MOCK=true`, or the dev `KONNECT_WEBHOOK_SECRET` / `CRON_SECRET`. A production build whose
+  `NEXT_PUBLIC_APP_URL` is explicitly localhost (local `next start`, smoke crawl) is exempt — mock payments stay off
+  there anyway.
+- **Client IP from trusted sources only.** `clientIp()` reads `CLIENT_IP_HEADER` when set (edge-set header), else
+  `X-Forwarded-For` from the right, skipping `TRUSTED_PROXY_HOPS` (default 1) of our own proxies. `x-real-ip` /
+  `fly-client-ip` are no longer trusted implicitly. The Better Auth route rewrites `x-tawla-client-ip` with that value
+  and Better Auth reads only that header (`advanced.ipAddress.ipAddressHeaders`).
+- **`/_next/image` loopback hosts** (`localhost`, `127.0.0.1`, any port) are allowed only outside production or with
+  `E2E=1`; the app / S3 public URLs are pinned to their port.
+- **Daily jobs are scheduled**: `apps/web/vercel.json` cron at 23:05 UTC (00:05 Africa/Tunis), or the in-process
+  timer `src/server/cron.ts` (`IN_PROCESS_CRON`, default on with `next dev`), or a crontab line (README).

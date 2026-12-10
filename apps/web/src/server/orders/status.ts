@@ -147,16 +147,32 @@ export async function markOrderItemUnavailable(
 
   const remaining = order.items.map((i) => (i.id === line.id ? { ...i, unavailable: true } : i));
   const total = totalOfLines(remaining);
+  let refundDueMillimes = order.refundDueMillimes;
   await prisma.$transaction(async (tx) => {
     await tx.orderItem.update({ where: { id: line.id }, data: { unavailable: true } });
-    await tx.order.update({ where: { id: order.id }, data: { totalMillimes: total, updatedAt: now } });
+    // Already paid (online or at the counter): what was paid beyond the new total is owed back.
+    // Recorded on the payment (revenue stats subtract it) and on the order (shown to staff + guest).
+    const paid = await tx.payment.findFirst({
+      where: { purpose: 'order', refId: order.id, status: 'paid' },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (paid) {
+      refundDueMillimes = Math.max(paid.refundedMillimes, paid.amountMillimes - total);
+      if (refundDueMillimes !== paid.refundedMillimes) {
+        await tx.payment.update({ where: { id: paid.id }, data: { refundedMillimes: refundDueMillimes } });
+      }
+    }
+    await tx.order.update({
+      where: { id: order.id },
+      data: { totalMillimes: total, refundDueMillimes, updatedAt: now },
+    });
     if (options.soldOut !== false && line.itemId) {
       await tx.menuItem.updateMany({
         where: { id: line.itemId, section: { menu: { venueId: venue.id } } },
         data: { available: false },
       });
     }
-    // Keep a pending payment in step with the new total (a paid one is refunded at the counter).
+    // Keep a pending payment in step with the new total.
     const payment = await tx.payment.findFirst({
       where: { purpose: 'order', refId: order.id, status: 'pending' },
       orderBy: { createdAt: 'desc' },
@@ -170,6 +186,9 @@ export async function markOrderItemUnavailable(
     orderItemId: line.id,
     item: line.nameSnapshot,
     total: { from: order.totalMillimes, to: total },
+    ...(refundDueMillimes !== order.refundDueMillimes
+      ? { refundDueMillimes: { from: order.refundDueMillimes, to: refundDueMillimes } }
+      : {}),
   });
 
   let fresh = (await loadOrder(order.id)) as OrderRow;

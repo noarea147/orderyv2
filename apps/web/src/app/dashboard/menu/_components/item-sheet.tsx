@@ -47,6 +47,8 @@ interface VariantRow {
 interface OptionRow {
   id?: string;
   group: string;
+  groupAr: string;
+  groupEn: string;
   name: string;
   nameAr: string;
   nameEn: string;
@@ -91,6 +93,8 @@ function initialState(item: ItemDto | null, sectionId: string): FormState {
     options: (item?.options ?? []).map((o) => ({
       id: o.id,
       group: o.group,
+      groupAr: o.groupAr ?? '',
+      groupEn: o.groupEn ?? '',
       name: o.name,
       nameAr: o.nameAr ?? '',
       nameEn: o.nameEn ?? '',
@@ -155,6 +159,12 @@ export function ItemSheet({ open, onOpenChange, item, sectionId, menu, canEdit, 
     // Options of one group share the group's max selectable (the API keeps the highest value).
     const groupMax = new Map<string, number>();
     for (const o of state.options) groupMax.set(o.group.trim(), Math.max(groupMax.get(o.group.trim()) ?? 1, o.maxSelectable));
+    const groupNames = new Map<string, { ar: string; en: string }>();
+    for (const o of state.options) {
+      const key = o.group.trim();
+      const known = groupNames.get(key);
+      groupNames.set(key, { ar: known?.ar || o.groupAr.trim(), en: known?.en || o.groupEn.trim() });
+    }
     const body = {
       sectionId: state.sectionId,
       name: { fr: state.name.fr.trim(), ar: orNull(state.name.ar), en: orNull(state.name.en) },
@@ -177,6 +187,9 @@ export function ItemSheet({ open, onOpenChange, item, sectionId, menu, canEdit, 
       options: state.options.map((o) => ({
         ...(o.id ? { id: o.id } : {}),
         group: o.group.trim(),
+        // Group translations are shared by the whole group (a new option joins its group's names).
+        groupAr: orNull(groupNames.get(o.group.trim())?.ar ?? ''),
+        groupEn: orNull(groupNames.get(o.group.trim())?.en ?? ''),
         name: o.name.trim(),
         nameAr: orNull(o.nameAr),
         nameEn: orNull(o.nameEn),
@@ -337,7 +350,7 @@ export function ItemSheet({ open, onOpenChange, item, sectionId, menu, canEdit, 
                   onClick={() =>
                     set('options', [
                       ...state.options,
-                      { group: groups[groups.length - 1] ?? '', name: '', nameAr: '', nameEn: '', extraMillimes: 0, maxSelectable: 1 },
+                      { group: groups[groups.length - 1] ?? '', groupAr: '', groupEn: '', name: '', nameAr: '', nameEn: '', extraMillimes: 0, maxSelectable: 1 },
                     ])
                   }
                 >

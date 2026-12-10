@@ -1,11 +1,13 @@
 /**
- * Daily maintenance jobs, run by `GET|POST /api/cron/daily` (any scheduler: Vercel Cron, a VPS
- * crontab with curl, GitHub Actions). Every job is idempotent: running it twice is harmless.
+ * Daily maintenance jobs, run by `GET|POST /api/cron/daily` (Vercel Cron via `apps/web/vercel.json`,
+ * a VPS crontab with curl) or by the in-process timer of `src/server/cron.ts` (`IN_PROCESS_CRON`).
+ * Every job is idempotent: running it twice is harmless.
  */
 import { prisma } from '@tawla/db';
 import { localDayBounds, toLocalDate } from '@tawla/shared';
 import { runGrowthJobs, type GrowthJobsResult } from '../billing/jobs';
 import { log } from '../logger';
+import { cancelAbandonedOnlineOrders } from '../orders/jobs';
 import { archivePastEvents } from './events';
 
 /**
@@ -41,6 +43,8 @@ export interface DailyJobsResult {
   at: string;
   availability: { venues: number; items: number };
   eventsArchived: number;
+  /** Konnect checkouts abandoned for over an hour, cancelled with their order. */
+  abandonedOrdersCancelled: number;
   /** Boost / banner expiry and subscription renewals (growth area). */
   growth: GrowthJobsResult;
 }
@@ -48,8 +52,9 @@ export interface DailyJobsResult {
 export async function runDailyJobs(at: Date): Promise<DailyJobsResult> {
   const availability = await runDailyAvailabilityReset(at);
   const eventsArchived = await archivePastEvents(at);
+  const abandonedOrdersCancelled = await cancelAbandonedOnlineOrders(at);
   const growth = await runGrowthJobs(at);
-  const result = { at: at.toISOString(), availability, eventsArchived, growth };
+  const result = { at: at.toISOString(), availability, eventsArchived, abandonedOrdersCancelled, growth };
   log().info(result, 'daily jobs done');
   return result;
 }

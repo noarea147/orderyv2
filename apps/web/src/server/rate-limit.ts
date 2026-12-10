@@ -167,11 +167,33 @@ export const RATE_LIMITS = {
   ai: { name: 'ai', limit: 10, windowSec: 3600, by: 'user' },
 } as const satisfies Record<string, RateLimitRule>;
 
-/** Best-effort client IP behind proxies (Vercel / Fly / nginx). */
-export function clientIp(headers: Headers): string {
-  const forwarded = headers.get('x-forwarded-for')?.split(',')[0]?.trim();
-  return forwarded || headers.get('x-real-ip') || headers.get('fly-client-ip') || 'unknown';
+/**
+ * Client IP for rate limiting, from headers the client cannot forge:
+ * - `CLIENT_IP_HEADER` (e.g. `fly-client-ip`, `cf-connecting-ip`, `x-real-ip` set by your nginx):
+ *   that header only;
+ * - otherwise `X-Forwarded-For`, read from the RIGHT: our own proxies append to it, so the entry
+ *   `TRUSTED_PROXY_HOPS` (default 1) from the right is the address our outermost proxy saw.
+ *   Entries to its left are whatever the client sent and are ignored.
+ */
+export function clientIp(
+  headers: Headers,
+  options: { header?: string; hops?: number } = {},
+): string {
+  const header = options.header ?? env.clientIpHeader;
+  if (header) return headers.get(header)?.split(',')[0]?.trim() || 'unknown';
+  const hops = options.hops ?? env.trustedProxyHops;
+  if (hops <= 0) return 'unknown';
+  const chain = (headers.get('x-forwarded-for') ?? '')
+    .split(',')
+    .map((part) => part.trim())
+    .filter(Boolean);
+  if (chain.length === 0) return 'unknown';
+  // Fewer entries than proxies: the leftmost one was still written by one of our proxies.
+  return chain[Math.max(0, chain.length - hops)] ?? 'unknown';
 }
+
+/** Request header carrying `clientIp()` to Better Auth (any client-sent value is overwritten). */
+export const CLIENT_IP_FORWARD_HEADER = 'x-tawla-client-ip';
 
 /**
  * Counts a hit and throws `ApiError('RATE_LIMITED')` (429 + `Retry-After`) when over the limit.
@@ -196,4 +218,16 @@ export async function enforceRateLimit(
     });
   }
   return state;
+}
+
+/**
+ * Copy of `request` whose `x-tawla-client-ip` is `clientIp()` (any client-sent value removed).
+ * Better Auth reads the IP for its rate limits and session records from that header only.
+ */
+export function withTrustedClientIp(request: Request): Request {
+  const headers = new Headers(request.headers);
+  headers.delete(CLIENT_IP_FORWARD_HEADER);
+  const ip = clientIp(request.headers);
+  if (ip !== 'unknown') headers.set(CLIENT_IP_FORWARD_HEADER, ip);
+  return new Request(request, { headers });
 }

@@ -15,6 +15,7 @@ import { sendEmail } from '../email';
 import { renderEmail } from '../email/template';
 import { env } from '../env';
 import { logger } from '../logger';
+import { CLIENT_IP_FORWARD_HEADER } from '../rate-limit';
 import { recordDevOtp } from './dev-otp';
 
 export const AUTH_BASE_PATH = '/api/v1/auth';
@@ -77,6 +78,9 @@ function createAuth() {
     advanced: {
       cookiePrefix: AUTH_COOKIE_PREFIX,
       useSecureCookies: env.authUrl.startsWith('https://'),
+      // The auth route handler overwrites this header with `clientIp()` (trusted proxy hops /
+      // CLIENT_IP_HEADER), so a client-sent X-Forwarded-For cannot dodge the limits below.
+      ipAddress: { ipAddressHeaders: [CLIENT_IP_FORWARD_HEADER] },
     },
     rateLimit: {
       // Better Auth's own limiter guards its endpoints in production (ours guards `route()` handlers).

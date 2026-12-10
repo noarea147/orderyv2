@@ -1,6 +1,6 @@
 'use client';
 
-import { ALLERGEN_LABELS, ITEM_TAG_LABELS, type Locale, type MenuItemDto } from '@tawla/shared';
+import { ALLERGEN_LABELS, ITEM_TAG_LABELS, optionGroupName, type Locale, type MenuItemDto } from '@tawla/shared';
 import {
   Badge,
   Button,
@@ -144,7 +144,7 @@ export function ItemSheet({ item, blockedReason, onClose, onAdd }: Props) {
             return (
               <fieldset key={group.group} className="space-y-2">
                 <legend className="mb-2 text-sm font-semibold">
-                  {group.group}{' '}
+                  {optionGroupName(group.options[0] ?? group, locale)}{' '}
                   <span className="text-xs font-normal text-muted-foreground">
                     · {t('menu.chooseUpTo', { count: group.max })}
                   </span>

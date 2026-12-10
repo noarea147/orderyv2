@@ -191,6 +191,9 @@ Pass `db: tx` inside `prisma.$transaction` for a consistent count + insert.
 `RATE_LIMIT_DRIVER=memory` (dev) | `postgres` (table `RateLimitBucket`, atomic upsert) | `upstash`.
 `enforceRateLimit(rule & { name }, identity, now?)` for manual use; `setRateLimiter(limiter | null)` in tests;
 `RATE_LIMIT_DISABLED=1` switches it off (e2e).
+`clientIp(headers, { header?, hops? })`: `CLIENT_IP_HEADER` only when set, else `X-Forwarded-For` read from the right
+skipping `TRUSTED_PROXY_HOPS` (default 1) — never the leftmost, client-controlled entry. `withTrustedClientIp(request)`
+sets `x-tawla-client-ip` for Better Auth (its only IP header).
 
 ### CSRF — `@/server/csrf`
 
@@ -473,7 +476,9 @@ Add Tailwind classes used by new shared components to `packages/ui/src` (already
 ## 8. Environment variables read by the core
 
 All documented in `.env.example`. Added by this package (the only change outside the owned
-paths): `TRUSTED_ORIGINS`, `RATE_LIMIT_DISABLED`, `E2E`. Also read when present: `TEST_NOW`,
+paths): `TRUSTED_ORIGINS`, `RATE_LIMIT_DISABLED`, `E2E`, `CLIENT_IP_HEADER`, `TRUSTED_PROXY_HOPS`, `IN_PROCESS_CRON`.
+`src/instrumentation.ts` runs `assertProductionConfig()` (`@/server/env`) at start-up and the optional in-process daily
+jobs timer (`@/server/cron`). `env.paymentMock` is false whenever dev tools are off. Also read when present: `TEST_NOW`,
 `APP_VERSION`. Dependency added to `apps/web`: `postcss-import` (lockfile updated).
 
 ## 9. Dev pages

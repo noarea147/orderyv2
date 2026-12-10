@@ -340,6 +340,7 @@
     "payAtCounter": "Paiement au comptoir",
     "paymentPending": "Paiement en attente",
     "paymentFailed": "Paiement échoué",
+    "refundDue": "À vous rembourser : {amount}",
     "type": { "dine_in": "Sur place", "pickup": "À emporter" },
     "placedAt": "Passée à {time}",
     "liveUpdates": "Cette page se met à jour automatiquement"
@@ -2412,6 +2413,7 @@
       "markPaid": "Marquer payée",
       "paid": "Payée",
       "paidOnline": "Payée en ligne",
+      "refundDue": "À rembourser : {amount}",
       "unpaid": "Paiement en attente",
       "cancelOrder": "Annuler la commande",
       "cancelTitle": "Annuler la commande {number} ?",

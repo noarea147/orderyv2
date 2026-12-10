@@ -58,7 +58,7 @@ import {
   SEED_STAFF,
   SEED_STAFF_INVITE,
 } from './constants';
-import { SECTIONS, SECTIONS_BY_TYPE, SECTION_ORDER, type ItemDef } from './menu-data';
+import { OPTION_GROUP_TRANSLATIONS, SECTIONS, SECTIONS_BY_TYPE, SECTION_ORDER, type ItemDef } from './menu-data';
 import { GUEST_NAMES, ORDER_NOTES, REPLY_TEXTS, REVIEW_TEXTS } from './texts';
 import { chunk, createClock, createRng, image, must, pad2, pad3, round100 } from './util';
 import { HOURS, VENUES, type VenueDef } from './venues-data';
@@ -559,6 +559,8 @@ export async function runSeed(
             id,
             itemId,
             group: option.group,
+            groupAr: OPTION_GROUP_TRANSLATIONS[option.group]?.ar ?? null,
+            groupEn: OPTION_GROUP_TRANSLATIONS[option.group]?.en ?? null,
             name: option.fr,
             nameAr: option.ar,
             nameEn: option.en,

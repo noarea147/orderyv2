@@ -37,3 +37,12 @@
 - **CSV export** is gated by plan feature `csvExport` (premium) and `order:export` (owner / manager); cells starting
   with `= + - @` are prefixed with `'` (formula injection).
 - `next.config.mjs` reads `NEXT_DIST_DIR` so parallel dev servers (several agents / worktrees) do not share `.next`.
+- **Abandoned online checkouts are not orders.** Analytics (KPIs, daily series, top items, order hours), the dashboard
+  home "today" numbers and the order history / CSV use the board's rule (`ON_BOARD_WHERE`: cash, or online payment
+  paid / refunded). The daily job `cancelAbandonedOnlineOrders` reconciles Konnect order payments still pending after
+  60 minutes with the provider and settles them `cancelled` (the order hook cancels the order).
+- **Partial refunds are recorded.** Marking a line unavailable on an already paid order (online or at the counter)
+  stores the amount owed back in `Order.refundDueMillimes` and `Payment.refundedMillimes` (audit entry
+  `refundDueMillimes`), shown on the board card, the QR tracking page and the app. Admin revenue by purpose is net of
+  `refundedMillimes`; `refundedByPurpose` includes it. The money itself goes back at the counter / via the Konnect
+  back-office (no refund API).

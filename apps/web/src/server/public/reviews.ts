@@ -11,6 +11,7 @@ import {
   REVIEW_BURST_LIMIT,
   REVIEW_BURST_WINDOW_MINUTES,
   containsProfanity,
+  toLocalDate,
   translate,
   type ImageVariants,
   type Locale,
@@ -230,6 +231,15 @@ function reviewData(input: ReviewUpsertInput) {
   };
 }
 
+/** A visit cannot be after today — today in Africa/Tunis, not in UTC (00:00–01:00 local). */
+export function assertVisitDateNotFuture(visitDate: string | null | undefined, now: Date): void {
+  if (visitDate && visitDate > toLocalDate(now)) {
+    throw new ApiError('VALIDATION_ERROR', 'Visit date is in the future', {
+      details: { fieldErrors: { visitDate: ['future_date'] } },
+    });
+  }
+}
+
 export async function createReview(
   auth: AuthContext,
   venueId: string,
@@ -248,11 +258,7 @@ export async function createReview(
   ) {
     throw new ApiError('FORBIDDEN', 'You cannot review a venue you manage');
   }
-  if (input.visitDate && input.visitDate > opts.now.toISOString().slice(0, 10)) {
-    throw new ApiError('VALIDATION_ERROR', 'Visit date is in the future', {
-      details: { fieldErrors: { visitDate: ['future_date'] } },
-    });
-  }
+  assertVisitDateNotFuture(input.visitDate, opts.now);
   assertUploadedPhotos(input.photos);
   const existing = await prisma.review.findUnique({
     where: { venueId_userId: { venueId, userId: user.id } },
@@ -325,6 +331,7 @@ export async function updateReview(
   opts: { now: Date; locale: Locale },
 ): Promise<ReviewWriteResult> {
   const current = await ownReview(auth, reviewId);
+  assertVisitDateNotFuture(input.visitDate, opts.now);
   assertUploadedPhotos(input.photos, readImageList(current.photos));
   // Hidden by a moderator stays hidden; burst flags stay until reviewed; profanity is re-checked.
   let status: ReviewStatus = current.status;

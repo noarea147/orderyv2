@@ -117,6 +117,13 @@ const n = (v: bigint | number | null | undefined): number => (v === null || v ==
 /** Statuses that never produced revenue. */
 const LOST_ORDER_STATUSES = ['cancelled', 'rejected'];
 
+/**
+ * SQL twin of `ON_BOARD_WHERE`: cash orders, or online orders whose payment went through. An
+ * abandoned Konnect checkout (payment still pending / failed) is not an order nor revenue.
+ */
+const COUNTED_ORDER = Prisma.sql`("paymentMethod"::text = 'cash' OR "paymentStatus"::text IN ('paid', 'refunded'))`;
+const COUNTED_ORDER_O = Prisma.sql`(o."paymentMethod"::text = 'cash' OR o."paymentStatus"::text IN ('paid', 'refunded'))`;
+
 async function eventCounts(venueId: string, w: AnalyticsWindow) {
   const rows = await prisma.$queryRaw<{ type: string; cur: bigint; prev: bigint }[]>`
     SELECT "type"::text AS type,
@@ -142,7 +149,7 @@ async function orderTotals(venueId: string, w: AnalyticsWindow) {
            sum("totalMillimes") FILTER (WHERE "createdAt" < ${w.previousTo}) AS prev_rev
     FROM "Order"
     WHERE "venueId" = ${venueId}
-      AND "status"::text NOT IN (${Prisma.join(LOST_ORDER_STATUSES)})
+      AND "status"::text NOT IN (${Prisma.join(LOST_ORDER_STATUSES)}) AND ${COUNTED_ORDER}
       AND (("createdAt" >= ${w.from} AND "createdAt" < ${w.to})
         OR ("createdAt" >= ${w.previousFrom} AND "createdAt" < ${w.previousTo}))`;
   return {
@@ -219,7 +226,7 @@ async function dailySeries(venueId: string, w: AnalyticsWindow): Promise<DailyPo
              count(*) AS c, sum("totalMillimes") AS rev
       FROM "Order"
       WHERE "venueId" = ${venueId} AND "createdAt" >= ${w.from} AND "createdAt" < ${w.to}
-        AND "status"::text NOT IN (${Prisma.join(LOST_ORDER_STATUSES)})
+        AND "status"::text NOT IN (${Prisma.join(LOST_ORDER_STATUSES)}) AND ${COUNTED_ORDER}
       GROUP BY 1`,
   ]);
   const byDate = new Map<string, DailyPoint>(
@@ -287,7 +294,7 @@ async function topOrderedItems(venueId: string, w: AnalyticsWindow, limit: numbe
            sum(oi."qty" * oi."unitMillimes") AS rev
     FROM "OrderItem" oi JOIN "Order" o ON o."id" = oi."orderId"
     WHERE o."venueId" = ${venueId} AND o."createdAt" >= ${w.from} AND o."createdAt" < ${w.to}
-      AND o."status"::text NOT IN (${Prisma.join(LOST_ORDER_STATUSES)}) AND NOT oi."unavailable"
+      AND o."status"::text NOT IN (${Prisma.join(LOST_ORDER_STATUSES)}) AND ${COUNTED_ORDER_O} AND NOT oi."unavailable"
     GROUP BY oi."itemId", CASE WHEN oi."itemId" IS NULL THEN oi."nameSnapshot" END
     ORDER BY qty DESC, rev DESC LIMIT ${limit}`;
   return rows.map((r) => ({ itemId: r.itemId, name: r.name, qty: n(r.qty), revenueMillimes: n(r.rev) }));
@@ -310,7 +317,7 @@ async function sourcesAndHours(venueId: string, w: AnalyticsWindow) {
       SELECT extract(hour FROM ("createdAt" AT TIME ZONE 'UTC') AT TIME ZONE ${TIME_ZONE})::int AS h, count(*) AS c
       FROM "Order"
       WHERE "venueId" = ${venueId} AND "createdAt" >= ${w.from} AND "createdAt" < ${w.to}
-        AND "status"::text NOT IN (${Prisma.join(LOST_ORDER_STATUSES)})
+        AND "status"::text NOT IN (${Prisma.join(LOST_ORDER_STATUSES)}) AND ${COUNTED_ORDER}
       GROUP BY 1`,
   ]);
   const src = { app: 0, web: 0, qr: 0 };

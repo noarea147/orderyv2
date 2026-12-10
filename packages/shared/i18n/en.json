@@ -340,6 +340,7 @@
     "payAtCounter": "Pay at the counter",
     "paymentPending": "Payment pending",
     "paymentFailed": "Payment failed",
+    "refundDue": "To be refunded to you: {amount}",
     "type": { "dine_in": "At the table", "pickup": "Pickup" },
     "placedAt": "Placed at {time}",
     "liveUpdates": "This page updates automatically"
@@ -2405,6 +2406,7 @@
       "markPaid": "Mark paid",
       "paid": "Paid",
       "paidOnline": "Paid online",
+      "refundDue": "Refund due: {amount}",
       "unpaid": "Payment pending",
       "cancelOrder": "Cancel order",
       "cancelTitle": "Cancel order {number}?",

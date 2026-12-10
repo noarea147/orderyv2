@@ -66,6 +66,7 @@ export function toOrderDto(order: OrderRow, options: DtoOptions = {}): OrderView
     totalMillimes: order.totalMillimes,
     paymentMethod: order.paymentMethod,
     paymentStatus: order.paymentStatus,
+    refundDueMillimes: order.refundDueMillimes,
     createdAt: order.createdAt.toISOString(),
     updatedAt: order.updatedAt.toISOString(),
   };

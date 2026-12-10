@@ -695,8 +695,11 @@ model ItemVariant {
 model ItemOption {
   id            String  @id @default(cuid())
   itemId        String
-  /// Option group, e.g. "Lait".
+  /// Option group, e.g. "Lait" (French, the default language).
   group         String
+  /// Translations of `group` ("حليب" / "Milk"); null = the French group name is shown.
+  groupAr       String?
+  groupEn       String?
   /// e.g. "Lait d'avoine".
   name          String
   nameAr        String?
@@ -908,6 +911,8 @@ model Order {
   totalMillimes  Int
   paymentMethod  PaymentMethod
   paymentStatus  PaymentStatus @default(pending)
+  /// Paid, then lines were dropped (item unavailable): amount owed back to the customer.
+  refundDueMillimes Int         @default(0)
   /// Guests (no account) give a name + phone.
   guestName      String?
   guestPhone     String?
@@ -987,6 +992,8 @@ model Payment {
   refId          String
   amountMillimes Int
   status         PaymentStatus  @default(pending)
+  /// Part of a paid amount owed back (partial refunds); status `refunded` = all of it.
+  refundedMillimes Int          @default(0)
   /// Provider reference (Konnect `paymentRef`).
   providerRef    String?        @unique
   /// Hosted payment page (Konnect) the payer is redirected to.

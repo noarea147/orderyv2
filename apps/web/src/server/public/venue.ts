@@ -280,6 +280,8 @@ export async function getVenueMenu(
           options: item.options.map((o) => ({
             id: o.id,
             group: o.group,
+            groupAr: o.groupAr,
+            groupEn: o.groupEn,
             name: o.name,
             nameAr: o.nameAr,
             nameEn: o.nameEn,

@@ -12,6 +12,15 @@ export interface VariantDef {
   add: number;
 }
 
+/** Arabic / English names of the (French) option groups used below. */
+export const OPTION_GROUP_TRANSLATIONS: Record<string, { ar: string; en: string }> = {
+  Lait: { ar: 'الحليب', en: 'Milk' },
+  Suppléments: { ar: 'إضافات', en: 'Extras' },
+  Piquant: { ar: 'مستوى الحرّ', en: 'Spiciness' },
+  Garnitures: { ar: 'الحشو', en: 'Toppings' },
+  Parfum: { ar: 'النكهة', en: 'Flavour' },
+};
+
 export interface OptionDef {
   group: string;
   fr: string;

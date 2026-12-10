@@ -59,3 +59,7 @@
   `GET /biz/ai/status` lets the UI hide the buttons. `translate-menu` fills only missing ar/en by default.
 - **Test isolation**: business-API tests create their own owner / business / venue (`newOwner`) instead of
   mutating the demo venues other test files rely on; jobs run at the seed's reference time.
+- **Option group names are translatable**: `ItemOption.groupAr` / `groupEn` (nullable; the French `group` stays the
+  grouping key and the order snapshot). They are shared by every option of the group: the item sheet copies the
+  group's names onto new options, the translation tab edits them for the whole group, and auto-translate fills
+  missing group, variant and option names. Clients show `optionGroupName(option, locale)` (`@tawla/shared`).

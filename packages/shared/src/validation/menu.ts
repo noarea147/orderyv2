@@ -59,8 +59,11 @@ export type VariantInput = z.infer<typeof variantInputSchema>;
 
 export const optionInputSchema = z.object({
   id: idSchema.optional(),
-  /** Option group, e.g. "Milk". */
+  /** Option group, e.g. "Lait" (French; also the key that groups the options). */
   group: z.string().trim().min(1).max(60),
+  /** Group name in Arabic / English (null = the French name is shown). */
+  groupAr: z.string().trim().max(60).nullish(),
+  groupEn: z.string().trim().max(60).nullish(),
   /** e.g. "Oat milk". */
   name: z.string().trim().min(1).max(60),
   nameAr: z.string().trim().max(60).nullish(),
@@ -235,6 +238,8 @@ export const variantDtoSchema = z.object({
 export const optionDtoSchema = z.object({
   id: idSchema,
   group: z.string(),
+  groupAr: z.string().nullish(),
+  groupEn: z.string().nullish(),
   name: z.string(),
   nameAr: z.string().nullish(),
   nameEn: z.string().nullish(),
@@ -279,6 +284,16 @@ export const venueMenuResponseSchema = z.object({
 });
 export type VariantDto = z.infer<typeof variantDtoSchema>;
 export type OptionDto = z.infer<typeof optionDtoSchema>;
+
+/** Option group label in a locale (falls back to the French `group`, which stays the grouping key). */
+export function optionGroupName(
+  option: { group: string; groupAr?: string | null; groupEn?: string | null },
+  locale: string,
+): string {
+  if (locale === 'ar' && option.groupAr) return option.groupAr;
+  if (locale === 'en' && option.groupEn) return option.groupEn;
+  return option.group;
+}
 export type MenuItemDto = z.infer<typeof menuItemDtoSchema>;
 export type MenuSectionDto = z.infer<typeof menuSectionDtoSchema>;
 export type MenuDto = z.infer<typeof menuDtoSchema>;

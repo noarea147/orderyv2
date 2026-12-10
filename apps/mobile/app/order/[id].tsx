@@ -227,6 +227,11 @@ export default function OrderScreen() {
                 ? t('order.payAtCounter')
                 : t('order.paymentPending')}
         </Text>
+        {(order.refundDueMillimes ?? 0) > 0 && order.paymentStatus === 'paid' ? (
+          <Text variant="caption" testID="order-refund-due">
+            {t('order.refundDue', { amount: money(order.refundDueMillimes ?? 0, locale) })}
+          </Text>
+        ) : null}
       </Card>
 
       {needsPayment ? <Button icon="card-outline" label={t('mobile.payNow')} onPress={() => void pay()} size="lg" /> : null}

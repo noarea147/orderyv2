@@ -348,6 +348,7 @@
     "payAtCounter": "الدفع عند الصندوق",
     "paymentPending": "الدفع قيد الانتظار",
     "paymentFailed": "فشل الدفع",
+    "refundDue": "مبلغ يُعاد إليك: {amount}",
     "type": { "dine_in": "على الطاولة", "pickup": "سفري" },
     "placedAt": "تمّ الطلب على {time}",
     "liveUpdates": "تتحدّث هذه الصفحة تلقائيًا"
@@ -2417,6 +2418,7 @@
       "markPaid": "تسجيل كمدفوع",
       "paid": "مدفوع",
       "paidOnline": "مدفوع عبر الإنترنت",
+      "refundDue": "مبلغ يجب إرجاعه: {amount}",
       "unpaid": "في انتظار الدفع",
       "cancelOrder": "إلغاء الطلب",
       "cancelTitle": "إلغاء الطلب {number}؟",

@@ -6,11 +6,32 @@ import { Languages } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { dashKeys, useErrorMessage } from '@/components/dashboard/hooks';
-import type { ItemDto, MenuDto, SectionDto } from '@/components/dashboard/types';
+import type { ItemDto, MenuDto, OptionDto, SectionDto, VariantDto } from '@/components/dashboard/types';
 import { api } from '@/lib/api-client';
 
 type Lang = 'fr' | 'ar' | 'en';
 const LANGS: Lang[] = ['fr', 'ar', 'en'];
+
+/** Name columns of variants / options (`name` = fr). */
+const NAME_FIELD = { fr: 'name', ar: 'nameAr', en: 'nameEn' } as const;
+const GROUP_FIELD = { fr: 'group', ar: 'groupAr', en: 'groupEn' } as const;
+
+function nameIn(row: { name: string; nameAr: string | null; nameEn: string | null }, lang: Lang): string {
+  return (lang === 'fr' ? row.name : lang === 'ar' ? row.nameAr : row.nameEn) ?? '';
+}
+
+/** Option groups of an item, in order, with the group's translations (shared by its options). */
+function groupsOf(item: ItemDto): { group: string; ar: string; en: string; options: OptionDto[] }[] {
+  const map = new Map<string, { group: string; ar: string; en: string; options: OptionDto[] }>();
+  for (const o of item.options) {
+    const g = map.get(o.group) ?? { group: o.group, ar: '', en: '', options: [] };
+    g.ar ||= o.groupAr ?? '';
+    g.en ||= o.groupEn ?? '';
+    g.options.push(o);
+    map.set(o.group, g);
+  }
+  return [...map.values()];
+}
 
 function Field({
   lang,
@@ -58,8 +79,9 @@ function Field({
 }
 
 /**
- * Translation grid (spec §6.2): FR / AR / EN side by side for section names, item names and
- * descriptions, saved on blur; missing translations highlighted; optional AI auto-translate.
+ * Translation grid (spec §6.2): FR / AR / EN side by side for section names, item names,
+ * descriptions, variant names, option group names and option names, saved on blur; missing
+ * translations highlighted; optional AI auto-translate.
  */
 export function TranslationsTab({
   venueId,
@@ -83,7 +105,14 @@ export function TranslationsTab({
     (n, s) =>
       n +
       (!s.name.ar || !s.name.en ? 1 : 0) +
-      s.items.filter((i) => !i.name.ar || !i.name.en || (i.description?.fr && (!i.description.ar || !i.description.en))).length,
+      s.items.filter(
+        (i) =>
+          !i.name.ar ||
+          !i.name.en ||
+          (i.description?.fr && (!i.description.ar || !i.description.en)) ||
+          i.variants.some((v) => !v.nameAr || !v.nameEn) ||
+          i.options.some((o) => !o.nameAr || !o.nameEn || !o.groupAr || !o.groupEn),
+      ).length,
     0,
   );
 
@@ -107,6 +136,39 @@ export function TranslationsTab({
           description: description.fr || description.ar || description.en ? description : null,
         });
       }
+      await refresh();
+    } catch (error) {
+      toast.error(errorMessage(error));
+      throw error;
+    }
+  }
+
+  async function saveVariant(variant: VariantDto, lang: Lang, value: string) {
+    try {
+      await api.patch(`/biz/variants/${variant.id}`, { [NAME_FIELD[lang]]: value || null });
+      await refresh();
+    } catch (error) {
+      toast.error(errorMessage(error));
+      throw error;
+    }
+  }
+
+  async function saveOption(option: OptionDto, lang: Lang, value: string) {
+    try {
+      await api.patch(`/biz/options/${option.id}`, { [NAME_FIELD[lang]]: value || null });
+      await refresh();
+    } catch (error) {
+      toast.error(errorMessage(error));
+      throw error;
+    }
+  }
+
+  /** A group name belongs to every option of the group: all of them are updated. */
+  async function saveGroup(options: OptionDto[], lang: Lang, value: string) {
+    try {
+      await Promise.all(
+        options.map((o) => api.patch(`/biz/options/${o.id}`, { [GROUP_FIELD[lang]]: value || null })),
+      );
       await refresh();
     } catch (error) {
       toast.error(errorMessage(error));
@@ -193,6 +255,53 @@ export function TranslationsTab({
                       ))}
                     </div>
                   ) : null}
+                  {item.variants.map((variant) => (
+                    <div key={variant.id} className="grid grid-cols-3 gap-2 ps-4">
+                      {LANGS.map((lang) => (
+                        <Field
+                          key={`${variant.id}-${lang}-${nameIn(variant, lang)}`}
+                          lang={lang}
+                          label={`${t('menuUi.variantName')} (${tc(`languages.${lang}`)})`}
+                          value={nameIn(variant, lang)}
+                          disabled={!canEdit}
+                          onSave={(v) => saveVariant(variant, lang, v)}
+                        />
+                      ))}
+                    </div>
+                  ))}
+                  {groupsOf(item).map((group) => (
+                    <div key={group.group} className="space-y-1 ps-4">
+                      <div className="grid grid-cols-3 gap-2">
+                        {LANGS.map((lang) => {
+                          const value = lang === 'fr' ? group.group : lang === 'ar' ? group.ar : group.en;
+                          return (
+                            <Field
+                              key={`${item.id}-g-${group.group}-${lang}-${value}`}
+                              lang={lang}
+                              label={`${t('menuEditor.optionGroup')} (${tc(`languages.${lang}`)})`}
+                              value={value}
+                              disabled={!canEdit}
+                              onSave={(v) => saveGroup(group.options, lang, v)}
+                            />
+                          );
+                        })}
+                      </div>
+                      {group.options.map((option) => (
+                        <div key={option.id} className="grid grid-cols-3 gap-2 ps-4">
+                          {LANGS.map((lang) => (
+                            <Field
+                              key={`${option.id}-${lang}-${nameIn(option, lang)}`}
+                              lang={lang}
+                              label={`${t('menuEditor.optionName')} (${tc(`languages.${lang}`)})`}
+                              value={nameIn(option, lang)}
+                              disabled={!canEdit}
+                              onSave={(v) => saveOption(option, lang, v)}
+                            />
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                  ))}
                 </div>
               ))}
             </div>

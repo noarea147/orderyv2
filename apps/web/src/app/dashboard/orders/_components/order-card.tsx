@@ -164,6 +164,11 @@ export function OrderCard({ order, nowMs, isNew, busy, onStatus, onReject, onUna
         ) : (
           <Badge variant="warning">{to('unpaid')}</Badge>
         )}
+        {(order.refundDueMillimes ?? 0) > 0 && order.paymentStatus === 'paid' ? (
+          <Badge variant="destructive" className="ltr-nums" data-testid="order-refund-due">
+            {to('refundDue', { amount: formatMoney(order.refundDueMillimes ?? 0, locale) })}
+          </Badge>
+        ) : null}
       </div>
 
       {next ? (

@@ -123,6 +123,8 @@ export const orderDtoSchema = z.object({
   totalMillimes: z.number().int(),
   paymentMethod: paymentMethodSchema,
   paymentStatus: paymentStatusSchema,
+  /** Paid, then lines were dropped (item unavailable): amount owed back to the customer. */
+  refundDueMillimes: z.number().int().nonnegative().optional(),
   /** Present after `POST /orders` with Konnect: where to send the customer to pay. */
   paymentUrl: z.string().nullish(),
   /** Secret that lets a guest read/stream their own order without an account. */
