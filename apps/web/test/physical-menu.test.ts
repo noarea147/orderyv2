@@ -90,7 +90,9 @@ interface Guide {
 }
 
 /** A fresh premium owner with a small menu: 3 drinks (one with Petit/Grand) and a 9,500 dish. */
-async function ownerWithMenu(): Promise<TestOwner & { items: Record<string, string>; sectionId: string }> {
+async function ownerWithMenu(): Promise<
+  TestOwner & { items: { express: string; citronnade: string; the: string; ojja: string }; sectionId: string }
+> {
   const owner = await newOwner('premium', 'Café Physique');
   const menu = await prisma.menu.create({ data: { venueId: owner.venueId, name: 'Carte', isDefault: true } });
   const section = await prisma.menuSection.create({

@@ -103,7 +103,7 @@ export function safeName(value: string): string {
 export async function partnerExport(order: OrderRow): Promise<{ zip: Buffer; filename: string }> {
   const kit = readKit(order.digitKit);
   if (!kit) throw new ApiError('CONFLICT', 'This order has no digit kit yet');
-  const ref = order.id.slice(-6).toUpperCase();
+  const ref = order.id.replace(/[^a-z0-9]/gi, '').slice(-6).toUpperCase();
   const base = `tawla-${safeName(order.venue.name)}-${ref}`;
   const address = (order.shippingAddress as ShippingAddress | null) ?? null;
   const tiles = await orderFile(order, 'tiles');
