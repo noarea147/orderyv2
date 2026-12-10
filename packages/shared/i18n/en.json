@@ -1,4 +1,33 @@
 {
+  "mobile": {
+    "later": "Later",
+    "areaSearch": "Search a neighborhood or city",
+    "leaveTable": "Leave the table",
+    "mapUnavailableWeb": "The map is available in the mobile app. Here are the places in this area:",
+    "viewPlace": "View place",
+    "rating": "Rating",
+    "explore": "Explore places",
+    "followers": "{count} followers",
+    "helpful": "Helpful",
+    "underReview": "Under review",
+    "hidden": "Hidden",
+    "noReviewsYet": "You have not written any review yet",
+    "orderFailed": "Order not sent",
+    "pickupTooEarly": "Choose a later pickup time",
+    "loginToTrack": "Log in to find your orders on any device",
+    "payNow": "Pay now",
+    "backToMenu": "Back to the menu",
+    "calendarDenied": "Cannot access your calendar. Allow access in the settings.",
+    "accountDeleted": "Your account was deleted",
+    "pushOff": "Notifications are off on this phone: you will not be told when your order is ready.",
+    "enablePush": "Turn on notifications",
+    "reportReasons": {
+      "spam": "Spam or advertising",
+      "offensive": "Offensive language",
+      "fake": "Fake review / no visit",
+      "other": "Other problem"
+    }
+  },
   "common": {
     "appName": "Tawla",
     "tagline": "Cafés and restaurants in Tunisia, with real menus and live prices",

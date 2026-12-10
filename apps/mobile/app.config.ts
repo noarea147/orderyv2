@@ -1,0 +1,111 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import type { ConfigContext, ExpoConfig } from 'expo/config';
+
+/** Read KEY=value pairs from the monorepo root `.env` (only keys not already set). */
+function loadRootEnv(): void {
+  const file = path.resolve(__dirname, '../../.env');
+  if (!fs.existsSync(file)) return;
+  for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
+    const match = /^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/.exec(line);
+    if (!match) continue;
+    const key = match[1] as string;
+    const value = (match[2] ?? '').replace(/^['"]|['"]$/g, '');
+    if (process.env[key] === undefined) process.env[key] = value;
+  }
+}
+loadRootEnv();
+
+const apiUrl = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000';
+/** Public web origin used for universal / app links (`/v/<slug>`, `/q/<token>`). */
+const appUrl = process.env.EXPO_PUBLIC_APP_URL || process.env.NEXT_PUBLIC_APP_URL || apiUrl;
+const appHost = new URL(appUrl).host;
+const scheme = process.env.EXPO_PUBLIC_APP_SCHEME || 'tawla';
+
+export default ({ config }: ConfigContext): ExpoConfig => ({
+  ...config,
+  name: 'Tawla',
+  slug: 'tawla',
+  scheme,
+  version: '1.0.0',
+  orientation: 'portrait',
+  icon: './assets/icon.png',
+  userInterfaceStyle: 'light',
+  backgroundColor: '#FBF7F1',
+  ios: {
+    bundleIdentifier: 'tn.tawla.app',
+    supportsTablet: true,
+    associatedDomains: [`applinks:${appHost}`],
+    infoPlist: {
+      NSLocationWhenInUseUsageDescription:
+        'Tawla uses your approximate location only on your phone to show nearby cafés and restaurants.',
+      NSCameraUsageDescription: 'Tawla uses the camera only to scan table QR codes.',
+      NSCalendarsUsageDescription: 'Tawla adds the events you choose to your calendar.',
+      NSPhotoLibraryUsageDescription: 'Choose photos to add to your review.',
+      ITSAppUsesNonExemptEncryption: false,
+    },
+  },
+  android: {
+    package: 'tn.tawla.app',
+    adaptiveIcon: { foregroundImage: './assets/adaptive-icon.png', backgroundColor: '#A5411D' },
+    permissions: [
+      'ACCESS_COARSE_LOCATION',
+      'CAMERA',
+      'READ_CALENDAR',
+      'WRITE_CALENDAR',
+      'POST_NOTIFICATIONS',
+    ],
+    blockedPermissions: ['ACCESS_FINE_LOCATION', 'RECORD_AUDIO'],
+    intentFilters: [
+      {
+        action: 'VIEW',
+        autoVerify: true,
+        data: [
+          { scheme: 'https', host: appHost, pathPrefix: '/v/' },
+          { scheme: 'https', host: appHost, pathPrefix: '/q/' },
+        ],
+        category: ['BROWSABLE', 'DEFAULT'],
+      },
+    ],
+  },
+  web: { bundler: 'metro', output: 'single', favicon: './assets/icon.png' },
+  plugins: [
+    'expo-router',
+    [
+      'expo-splash-screen',
+      { image: './assets/splash.png', imageWidth: 200, resizeMode: 'contain', backgroundColor: '#FBF7F1' },
+    ],
+    'expo-secure-store',
+    'expo-localization',
+    [
+      'expo-camera',
+      {
+        cameraPermission: 'Tawla uses the camera only to scan table QR codes.',
+        recordAudioAndroid: false,
+      },
+    ],
+    [
+      'expo-location',
+      {
+        locationWhenInUsePermission:
+          'Tawla uses your approximate location only on your phone to show nearby cafés and restaurants.',
+      },
+    ],
+    [
+      'expo-image-picker',
+      { photosPermission: 'Choose photos to add to your review.', cameraPermission: false },
+    ],
+    ['expo-calendar', { calendarPermission: 'Tawla adds the events you choose to your calendar.' }],
+    ['expo-notifications', { color: '#A5411D' }],
+  ],
+  experiments: {
+    typedRoutes: false,
+    // Host the web build under a sub-path (e.g. EXPO_BASE_URL=/app).
+    ...(process.env.EXPO_BASE_URL ? { baseUrl: process.env.EXPO_BASE_URL } : {}),
+  },
+  extra: {
+    apiUrl,
+    appUrl,
+    eas: process.env.EAS_PROJECT_ID ? { projectId: process.env.EAS_PROJECT_ID } : undefined,
+  },
+});

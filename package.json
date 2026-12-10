@@ -31,5 +31,11 @@
     "turbo": "^2.3.3",
     "typescript": "~5.7.2",
     "typescript-eslint": "^8.18.2"
+  },
+  "pnpm": {
+    "overrides": {
+      "react": "19.3.0",
+      "react-dom": "19.3.0"
+    }
   }
 }

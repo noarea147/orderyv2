@@ -1,4 +1,33 @@
 {
+  "mobile": {
+    "later": "Plus tard",
+    "areaSearch": "Chercher un quartier ou une ville",
+    "leaveTable": "Quitter la table",
+    "mapUnavailableWeb": "La carte est disponible dans l’application mobile. Voici les lieux de la zone :",
+    "viewPlace": "Voir le lieu",
+    "rating": "Note",
+    "explore": "Explorer les lieux",
+    "followers": "{count} abonnés",
+    "helpful": "Utile",
+    "underReview": "En vérification",
+    "hidden": "Masqué",
+    "noReviewsYet": "Vous n’avez pas encore écrit d’avis",
+    "orderFailed": "Commande non envoyée",
+    "pickupTooEarly": "Choisissez une heure de retrait plus tardive",
+    "loginToTrack": "Connectez-vous pour retrouver vos commandes partout",
+    "payNow": "Payer maintenant",
+    "backToMenu": "Retour au menu",
+    "calendarDenied": "Impossible d’accéder au calendrier. Autorisez l’accès dans les réglages.",
+    "accountDeleted": "Votre compte a été supprimé",
+    "pushOff": "Les notifications sont désactivées sur ce téléphone : vous ne serez pas prévenu quand votre commande est prête.",
+    "enablePush": "Activer les notifications",
+    "reportReasons": {
+      "spam": "Spam ou publicité",
+      "offensive": "Propos offensants",
+      "fake": "Faux avis / pas de visite",
+      "other": "Autre problème"
+    }
+  },
   "common": {
     "appName": "Tawla",
     "tagline": "Cafés et restaurants en Tunisie, avec les vrais menus et les prix à jour",
