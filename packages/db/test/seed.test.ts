@@ -175,6 +175,14 @@ describe('seed — counts (spec §13)', () => {
     expect(await prisma.contentItem.count({ where: { kind: 'governorate' } })).toBe(24);
     expect(await prisma.ramadanPeriod.count({ where: { approximate: true } })).toBe(2);
     expect(await prisma.order.count()).toBeGreaterThan(100);
+    expect(
+      await prisma.serviceRequest.count({ where: { venueId: 'seed_venue_01', status: 'open' } }),
+    ).toBe(2);
+    const subs = await prisma.subscription.findMany({
+      where: { status: 'active' },
+      select: { plan: { select: { code: true } } },
+    });
+    expect(new Set(subs.map((s) => s.plan.code))).toEqual(new Set(['free', 'pro', 'premium']));
     expect(await prisma.event.count({ where: { status: 'published' } })).toBeGreaterThanOrEqual(15);
     expect(await prisma.analyticsEvent.count()).toBeGreaterThan(5000);
     expect(await prisma.notification.count()).toBeGreaterThan(10);

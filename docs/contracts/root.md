@@ -21,6 +21,16 @@ Workspaces: `apps/*`, `packages/*` (pnpm 9, `node-linker=hoisted` for Expo/Metro
 | `pnpm db:migrate` / `db:seed` / `db:reset`   | `pnpm --filter @tawla/db <same>`                                  |
 | `pnpm format` / `format:check`               | Prettier                                                          |
 
+**Smoke crawl** (whole-system check against a running server, after `pnpm db:seed`):
+`NEXT_DIST_DIR=.next-smoke pnpm --filter @tawla/web build`, then `pnpm --filter @tawla/web start` (same env), then
+`node apps/web/scripts/smoke-crawl.mjs` (`SMOKE_BASE_URL`, `SMOKE_ROLES`, `SMOKE_VERBOSE=1`). It signs in every
+seeded role, GETs every page route (fr + `tawla_locale=ar`) and every GET operation of `/api/v1/openapi.json`, and
+exits 1 on 5xx, error overlays / "Application error", missing `dir="rtl"`, soft or unexpected 404s and RBAC
+surprises (non-admins on `/admin` must get a real 404). ≈ 1 450 checks in ≈ 45 s.
+
+`pnpm dev` on Windows: the fallback runs `pnpm -r --parallel run dev` → Next on :3000 and `expo start` (Metro on
+:8081) side by side; stop it with Ctrl+C (or `taskkill /T /F /PID <pid>` when started detached).
+
 `dev|build|lint|typecheck|test` go through `scripts/task.mjs <task>`: it runs `turbo run <task>` and falls back to
 `pnpm -r run <task>` when the turbo binary cannot start (see decisions). Force the fallback with `TAWLA_NO_TURBO=1`.
 

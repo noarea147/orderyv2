@@ -188,6 +188,9 @@ No seeded order uses tables T1/T2 of the demo venue (kept clean for e2e). The de
 - 4 physical menu templates (`wall_board_classic`, `table_stand_a5`, `tent_card`, `window_sticker`), the 2 orders
   above with slots, digit kits, spare inventory, price breakdown and payments.
 - ≈ 26 000 analytics events over 30 days, 15 notifications, 13 audit-log rows, 1 push token, 1 pending staff invite.
+- 3 table service requests on the demo venue board: `seed_service_request_1` call_waiter on T4 (open),
+  `_2` bill on T6 (open, note `card`), `_3` call_waiter on T5 (acknowledged by the waiter). One active
+  subscription per plan (owner1 premium, owner2 pro, owner3 free), none with a `pendingPlanCode`.
 
 ## Changes made outside `packages/db`
 

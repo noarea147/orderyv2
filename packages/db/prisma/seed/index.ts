@@ -1288,6 +1288,39 @@ export async function runSeed(
   for (const part of chunk(orderRows, 500)) await prisma.order.createMany({ data: part });
   for (const part of chunk(orderItemRows, 1000)) await prisma.orderItem.createMany({ data: part });
 
+  // Table service requests ("call waiter" / "bill") on the demo venue's board (never T1/T2).
+  await prisma.serviceRequest.createMany({
+    data: [
+      {
+        id: 'seed_service_request_1',
+        venueId: SEED_MAIN_VENUE.id,
+        tableId: 'seed_table_01_04',
+        type: 'call_waiter',
+        status: 'open',
+        createdAt: clock.minutesAgo(3),
+      },
+      {
+        id: 'seed_service_request_2',
+        venueId: SEED_MAIN_VENUE.id,
+        tableId: 'seed_table_01_06',
+        type: 'bill',
+        status: 'open',
+        note: 'card',
+        createdAt: clock.minutesAgo(1),
+      },
+      {
+        id: 'seed_service_request_3',
+        venueId: SEED_MAIN_VENUE.id,
+        tableId: 'seed_table_01_05',
+        type: 'call_waiter',
+        status: 'acknowledged',
+        acknowledgedAt: clock.minutesAgo(40),
+        acknowledgedById: SEED_STAFF[1].id,
+        createdAt: clock.minutesAgo(45),
+      },
+    ],
+  });
+
   // ── Boosts & banner ────────────────────────────────────────────────────────
   log('Creating boosts, banner and physical menus');
   interface BoostSpec {

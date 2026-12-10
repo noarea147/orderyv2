@@ -2,6 +2,7 @@ import { prisma, readImage } from '@tawla/db';
 import { describeOpenStatus, formatTimeHM, toLocale, type Locale } from '@tawla/shared';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { notFound } from 'next/navigation';
 import { trackEvent } from '@/server/analytics';
 import { getSession } from '@/server/auth/session';
 import { serverNow } from '@/server/clock';
@@ -9,7 +10,6 @@ import { isApiError } from '@/server/errors';
 import { getQrMenu } from '@/server/orders/cache';
 import { loadHours, openStatusOf } from '@/server/public/hours';
 import { resolveQrToken } from '@/server/public/qr';
-import { QrInvalid } from '../_components/qr-invalid';
 import { QrMenu, type QrMenuVenue } from '../_components/qr-menu';
 
 export const dynamic = 'force-dynamic';
@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function QrMenuPage({ params }: Props) {
   const { token } = await params;
   const ctx = await loadContext(token);
-  if (!ctx) return <QrInvalid />;
+  if (!ctx) notFound();
 
   const [now, auth, localeRaw] = await Promise.all([serverNow(), getSession(), getLocale()]);
   const locale: Locale = toLocale(localeRaw);

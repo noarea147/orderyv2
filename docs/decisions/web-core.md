@@ -46,3 +46,11 @@
   touch dev data or the `@tawla/db` test database.
 - **`/dev/*` is blocked in the middleware in production** (hard 404) in addition to the layout
   check, because a streamed not-found page answers 200.
+- **Loading boundaries live in `dashboard/loading.tsx` and `admin/loading.tsx` only** (integration
+  phase). A root `app/loading.tsx` wrapped every page and layout in Suspense, so `notFound()` (unknown
+  venue / legal doc / listing, non-admins on `/admin`) streamed a 200. Now public pages and the admin guard
+  answer real 404s; a `notFound()` from a dashboard/admin *page* (below those boundaries) is still a soft 404.
+- **Unknown QR tokens answer 404** with the friendly "invalid QR" screen (`(qr)/q/[token]/not-found.tsx`);
+  an unknown order under `/q/<token>/order/<id>` uses the generic 404 page.
+- **Smoke crawl**: `apps/web/scripts/smoke-crawl.mjs` (see the root contract) GETs every page and every GET
+  operation of the OpenAPI document as guest / customer / owner / waiter / editor / admin, in fr and ar.

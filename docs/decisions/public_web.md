@@ -19,9 +19,8 @@
 - **Unpublished venues**: 404 for the public, but the owner/staff/admin get a `noindex` preview (useful from the
   onboarding "Preview, then publish" step).
 - **Not-found status code**: pages call `notFound()`, which renders the 404 page with `<meta name="robots"
-  content="noindex">`. Because the root `app/loading.tsx` (web-core) streams a Suspense shell first, the HTTP
-  status is 200 (soft 404) rather than 404. Moving that loading boundary into `dashboard/` / `admin/` would give
-  real 404 statuses on public pages.
+  content="noindex">`. There is no root `app/loading.tsx` (moved to `dashboard/` and `admin/` in the
+  integration phase), so public pages answer a **real 404 status** (no streamed shell before `notFound()`).
 - **JSON-LD type** comes from the first venue type through the shared `SCHEMA_ORG_TYPE` (patisseries are `Bakery`,
   a `FoodEstablishment` subtype). Menu items are capped at 150 in `hasMenu`; prices use integer arithmetic only.
 - **Listing combinations** are derived from published venues (type × governorate × neighborhood); free-text

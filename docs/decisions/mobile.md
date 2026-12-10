@@ -38,3 +38,5 @@
   monorepo is pinned to TS 5.7; the config-schema check needs network access to the Expo API.
 - **Root `.env`**: `app.config.ts` loads it (Expo only reads `.env` from the project folder) and exposes the API /
   app URLs through `extra` as a fallback for `process.env.EXPO_PUBLIC_*`.
+- **No `expo-env.d.ts`**: `expo start` (SDK 58) deletes it and drops it from `tsconfig.json#include` on every
+  start, which dirtied the git tree after each `pnpm dev`. It is removed from the repo; `tsc` passes without it.
