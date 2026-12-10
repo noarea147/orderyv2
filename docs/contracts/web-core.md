@@ -32,7 +32,7 @@ to `apps/web/` unless they start with `packages/`. Import alias: `@/…` → `ap
 | `pnpm build` / `pnpm start` | production build / server (NODE_ENV forced to `production`) |
 | `pnpm lint` / `pnpm typecheck` | eslint (`src test e2e scripts`) / `tsc --noEmit` |
 | `pnpm test` | Vitest integration tests against a seeded `tawla_web_test` database (starts the embedded Postgres when none is running, and stops it afterwards) |
-| `pnpm e2e` | Playwright (`e2e/*.spec.ts`); global setup runs `db:migrate` + `db:seed`; web server = `next dev` with `E2E=1`. First time: `pnpm e2e:install` |
+| `pnpm e2e` | Playwright (`e2e/*.spec.ts`); global setup runs `db:migrate` + `db:seed` on `E2E_DATABASE_URL` (default db `tawla_e2e`); web server = production build (`next build` + `next start`, `E2E=1`) in `NEXT_DIST_DIR` (default `.next-e2e`) on `E2E_PORT` (default 3000). `E2E_SERVER=dev` uses `next dev`, `E2E_SKIP_BUILD=1` reuses the last build, `E2E_OUTPUT_DIR` moves the artifacts, `TEST_NOW` freezes the server clock. Decision: a production build (≈ 3 min) is used because `next dev` compiles each route on first hit (slow, flaky timeouts). First time: `pnpm e2e:install` |
 
 Test helpers for new Vitest files: `test/helpers.ts` → `call(handler, path, { method, as, body, params, headers })`
 (calls a `route()` handler like Next does; `as: 'admin' | 'owner1' | 'owner2' | 'owner3' | 'manager' | 'waiter' | 'editor' | 'customer'`
@@ -461,7 +461,7 @@ warm sand background; all text pairs ≥ 4.5:1).
 | `Card*`, `Badge` | Badge variants include `sponsored` — use it for every "Sponsorisé" label |
 | `Table*`, `Skeleton`, `Spinner`, `EmptyState`, `ErrorState` | `EmptyState { icon?, title, description?, action? }` |
 | `toast`, `dismissToast`, `Toaster` | |
-| `MoneyInput` | `value: number | null` (millimes), `onValueChange`, `onCommit`, `suffix`, `max`, `onValidityChange`; mask `4,500` |
+| `MoneyInput`, `MoneyLocaleProvider` | `value: number | null` (millimes), `onValueChange`, `onCommit`, `suffix` (default: currency of the `MoneyLocaleProvider` locale — `DT` / `د.ت`; mounted in `<Providers>`), `max`, `onValidityChange`; mask `4,500` |
 | `StarRating` | read-only (`value`) or input (`onChange`), keyboard accessible |
 | `Label`, `FormField`, `FormError`, `firstFieldErrors` | `FormField { label, hint?, error?, required?, children }` wires ids / aria |
 | `Pagination` | cursor prev / next |

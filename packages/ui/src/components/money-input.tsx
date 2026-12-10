@@ -1,6 +1,6 @@
 'use client';
 
-import { parseTND, toTNDInput } from '@tawla/shared/money';
+import { currencySymbol, parseTND, toTNDInput } from '@tawla/shared/money';
 import * as React from 'react';
 import { cn } from '../cn';
 import { inputClasses } from './input';
@@ -13,12 +13,22 @@ export interface MoneyInputProps
   onValueChange: (millimes: number | null) => void;
   /** Called on blur with the committed amount: handy for "save on blur" inline editing. */
   onCommit?: (millimes: number | null) => void;
-  /** Currency suffix; pass `currencySymbol(locale)` for Arabic. `null` hides it. */
+  /**
+   * Currency suffix. Default: the symbol of the `MoneyLocaleProvider` locale (`DT`, or `د.ت` in
+   * Arabic). `null` hides it.
+   */
   suffix?: string | null;
   /** Largest accepted amount in millimes. */
   max?: number;
   /** Set when the typed text is not a valid price. */
   onValidityChange?: (valid: boolean) => void;
+}
+
+const MoneyLocaleContext = React.createContext<string>('fr');
+
+/** UI locale for money fields below it (default currency suffix of `MoneyInput`). */
+export function MoneyLocaleProvider({ locale, children }: { locale: string; children: React.ReactNode }) {
+  return <MoneyLocaleContext.Provider value={locale}>{children}</MoneyLocaleContext.Provider>;
 }
 
 function display(value: number | null): string {
@@ -32,9 +42,11 @@ function display(value: number | null): string {
  */
 export const MoneyInput = React.forwardRef<HTMLInputElement, MoneyInputProps>(
   (
-    { value, onValueChange, onCommit, suffix = 'DT', max, onValidityChange, className, onBlur, onFocus, ...props },
+    { value, onValueChange, onCommit, suffix: suffixProp, max, onValidityChange, className, onBlur, onFocus, ...props },
     ref,
   ) => {
+    const locale = React.useContext(MoneyLocaleContext);
+    const suffix = suffixProp === undefined ? currencySymbol(locale) : suffixProp;
     const [text, setText] = React.useState(() => display(value));
     const [focused, setFocused] = React.useState(false);
     const [invalid, setInvalid] = React.useState(false);

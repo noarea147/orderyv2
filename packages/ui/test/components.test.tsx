@@ -9,6 +9,7 @@ import {
   FormField,
   Input,
   MoneyInput,
+  MoneyLocaleProvider,
   Pagination,
   StarRating,
   firstFieldErrors,
@@ -83,6 +84,24 @@ describe('MoneyInput', () => {
     fireEvent.change(input, { target: { value: '9,000' } });
     expect(onValueChange).not.toHaveBeenCalled();
     expect(input.getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('shows the currency of the UI locale (DT, or د.ت in Arabic) unless a suffix is given', () => {
+    const { container, rerender } = render(<MoneyInput aria-label="price" value={4500} onValueChange={() => {}} />);
+    expect(container.textContent).toContain('DT');
+    rerender(
+      <MoneyLocaleProvider locale="ar">
+        <MoneyInput aria-label="price" value={4500} onValueChange={() => {}} />
+      </MoneyLocaleProvider>,
+    );
+    expect(container.textContent).toContain('د.ت');
+    expect(container.textContent).not.toContain('DT');
+    rerender(
+      <MoneyLocaleProvider locale="ar">
+        <MoneyInput aria-label="price" value={4500} onValueChange={() => {}} suffix={null} />
+      </MoneyLocaleProvider>,
+    );
+    expect(container.textContent).toBe('');
   });
 });
 

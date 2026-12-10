@@ -84,7 +84,7 @@ export {
   type StateProps,
 } from './components/display';
 export { Toaster, toast, dismissToast, type ToastOptions, type ToastVariant } from './components/toast';
-export { MoneyInput, type MoneyInputProps } from './components/money-input';
+export { MoneyInput, MoneyLocaleProvider, type MoneyInputProps } from './components/money-input';
 export { StarRating, type StarRatingProps } from './components/star-rating';
 export {
   FormError,
