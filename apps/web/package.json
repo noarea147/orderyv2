@@ -15,6 +15,7 @@
     "e2e:install": "playwright install chromium"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.19.0",
     "@asteasolutions/zod-to-openapi": "^7.3.0",
     "@aws-sdk/client-s3": "^3.726.0",
     "@tanstack/react-query": "^5.62.11",

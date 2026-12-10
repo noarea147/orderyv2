@@ -1056,5 +1056,42 @@
     "matchedItemFrom": "{item} · ابتداءً من {price}",
     "accountHasBusiness": "يرجى حذف مؤسستك أو نقل ملكيتها قبل حذف حسابك.",
     "exportReady": "بياناتك جاهزة"
+  },
+  "bizApi": {
+    "checklist": {
+      "profile": "الاسم والنوع والعنوان على الخريطة",
+      "contact": "الهاتف أو واتساب",
+      "hours": "أوقات العمل",
+      "menu": "منتج واحد على الأقل بسعر",
+      "cover": "صورة الغلاف",
+      "logo": "الشعار",
+      "photos": "3 صور على الأقل",
+      "description": "الوصف (20 حرفًا على الأقل)",
+      "amenities": "المرافق (واي فاي، تراس…)"
+    },
+    "roles": {
+      "owner": "المالك",
+      "manager": "المسيّر",
+      "waiter": "النادل",
+      "editor": "المحرّر"
+    },
+    "staffInvite": {
+      "body": "يدعوك {inviter} للانضمام إلى فريق {venue} على طاولة بصفة {role}.",
+      "expires": "هذه الدعوة صالحة لمدة {days} أيام.",
+      "cta": "قبول الدعوة"
+    },
+    "csvErrors": {
+      "required": "حقل إجباري",
+      "too_long": "النص طويل جدًا",
+      "invalid_price": "سعر غير صالح (مثال: 4,500)",
+      "price_too_high": "السعر مرتفع جدًا: اكتب السعر بالدينار (4,500)",
+      "unknown_tag": "وسم غير معروف",
+      "duplicate_variant": "نوع مكرر",
+      "duplicate_item": "منتج مكرر في نفس القسم",
+      "missing_column": "عمود ناقص",
+      "empty_file": "الملف فارغ",
+      "too_many_rows": "عدد الأسطر كبير جدًا",
+      "invalid_menu": "قائمة غير صالحة"
+    }
   }
 }

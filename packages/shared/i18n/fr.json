@@ -1051,5 +1051,42 @@
     "matchedItemFrom": "{item} · dès {price}",
     "accountHasBusiness": "Supprimez ou transférez d’abord votre établissement avant de supprimer votre compte.",
     "exportReady": "Vos données sont prêtes"
+  },
+  "bizApi": {
+    "checklist": {
+      "profile": "Nom, type et adresse sur la carte",
+      "contact": "Téléphone ou WhatsApp",
+      "hours": "Horaires d'ouverture",
+      "menu": "Au moins un article avec un prix",
+      "cover": "Photo de couverture",
+      "logo": "Logo",
+      "photos": "Au moins 3 photos",
+      "description": "Description (20 caractères minimum)",
+      "amenities": "Équipements (Wi-Fi, terrasse…)"
+    },
+    "roles": {
+      "owner": "Propriétaire",
+      "manager": "Gérant",
+      "waiter": "Serveur",
+      "editor": "Éditeur"
+    },
+    "staffInvite": {
+      "body": "{inviter} vous invite à rejoindre l’équipe de {venue} sur Tawla en tant que {role}.",
+      "expires": "Cette invitation est valable {days} jours.",
+      "cta": "Accepter l'invitation"
+    },
+    "csvErrors": {
+      "required": "Champ obligatoire",
+      "too_long": "Texte trop long",
+      "invalid_price": "Prix invalide (exemple : 4,500)",
+      "price_too_high": "Prix trop élevé : écrivez le prix en dinars (4,500)",
+      "unknown_tag": "Étiquette inconnue",
+      "duplicate_variant": "Variante en double",
+      "duplicate_item": "Article en double dans la même section",
+      "missing_column": "Colonne manquante",
+      "empty_file": "Le fichier est vide",
+      "too_many_rows": "Trop de lignes",
+      "invalid_menu": "Menu invalide"
+    }
   }
 }
