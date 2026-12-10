@@ -45,11 +45,22 @@ export interface PaymentVerification {
   raw?: unknown;
 }
 
+export interface PaymentRefundResult {
+  /**
+   * `refunded`: the provider returned the money. `manual`: the provider has no refund API (cash,
+   * Konnect) — the money is returned by hand (counter / Konnect back-office); we only record it.
+   */
+  status: 'refunded' | 'manual';
+  raw?: unknown;
+}
+
 export interface PaymentProvider {
   readonly code: PaymentMethod;
   init(input: PaymentInitInput): Promise<PaymentInitResult>;
   /** Asks the provider for the authoritative state of a payment. */
   verify(providerRef: string): Promise<PaymentVerification>;
+  /** Refunds a paid payment (optional: providers without it are treated as `manual`). */
+  refund?(input: { providerRef: string | null; amountMillimes: number; reason?: string | null }): Promise<PaymentRefundResult>;
 }
 
 export class CashProvider implements PaymentProvider {
@@ -60,6 +71,10 @@ export class CashProvider implements PaymentProvider {
   async verify(): Promise<PaymentVerification> {
     // Only a human can confirm cash: see `confirmCashPayment()`.
     return { status: 'pending' };
+  }
+  async refund(): Promise<PaymentRefundResult> {
+    // Cash goes back at the counter / with the courier.
+    return { status: 'manual' };
   }
 }
 
@@ -201,6 +216,14 @@ export class KonnectProvider implements PaymentProvider {
       return { status: 'failed', raw: data };
     }
     return { status: 'pending', raw: data };
+  }
+
+  async refund(input: { providerRef: string | null; amountMillimes: number }): Promise<PaymentRefundResult> {
+    if (this.isMock || input.providerRef?.startsWith(MOCK_REF_PREFIX)) {
+      return { status: 'refunded', raw: { mock: true, providerRef: input.providerRef, amountMillimes: input.amountMillimes } };
+    }
+    // Konnect exposes no refund endpoint: the refund is issued from the Konnect back-office.
+    return { status: 'manual', raw: { providerRef: input.providerRef } };
   }
 }
 
