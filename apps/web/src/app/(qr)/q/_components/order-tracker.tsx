@@ -1,0 +1,268 @@
+'use client';
+
+import { ORDER_BOARD_COLUMNS, TIME_ZONE, type Locale, type OrderStatus } from '@tawla/shared';
+import {
+  Badge,
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  buttonVariants,
+  cn,
+  toast,
+} from '@tawla/ui';
+import { Check, ChefHat, CircleX, Clock, PartyPopper, Radio, ShoppingBag, UtensilsCrossed } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { api } from '@/lib/api-client';
+import { useEventStream } from '@/lib/use-event-stream';
+import type { OrderView } from '@/server/orders/dto';
+import { contrastOn, useCart, useDeviceOrders } from './store';
+import { money } from './types';
+
+interface Props {
+  initial: OrderView;
+  accessToken: string | null;
+  qrToken: string;
+  themeColor: string;
+  paymentResult: 'success' | 'failed' | null;
+}
+
+const STEP_ICON: Record<string, typeof Clock> = {
+  pending: Clock,
+  accepted: Check,
+  preparing: ChefHat,
+  ready: PartyPopper,
+  served: UtensilsCrossed,
+};
+
+export function OrderTracker({ initial, accessToken, qrToken, themeColor, paymentResult }: Props) {
+  const locale = useLocale() as Locale;
+  const t = useTranslations();
+  const router = useRouter();
+  const [order, setOrder] = useState<OrderView>(initial);
+  const [confirmCancel, setConfirmCancel] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const cart = useCart(order.venueId);
+  const { orders: deviceOrders } = useDeviceOrders(order.venueId);
+  const previous = useRef<OrderStatus>(initial.status);
+
+  const query = accessToken ? `?token=${encodeURIComponent(accessToken)}` : '';
+  const status = useEventStream<{ order?: OrderView }>({
+    url: `/api/v1/orders/${order.id}/stream${query}`,
+    events: ['order.updated'],
+    onEvent: ({ data }) => {
+      if (data.order) setOrder(data.order);
+    },
+    poll: async () => {
+      setOrder(await api.get<OrderView>(`/orders/${order.id}`, { query: { token: accessToken } }));
+    },
+    enabled: !['served', 'cancelled', 'rejected'].includes(order.status),
+  });
+
+  useEffect(() => {
+    if (previous.current !== order.status && order.status === 'ready') {
+      if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate?.([200, 100, 200]);
+      toast.success(order.type === 'pickup' ? t('order.readyPickup') : t('order.readyDineIn'));
+    }
+    previous.current = order.status;
+  }, [order.status, order.type, t]);
+
+  const closed = order.status === 'cancelled' || order.status === 'rejected';
+  const stepIndex = (ORDER_BOARD_COLUMNS as readonly OrderStatus[]).indexOf(order.status);
+  const timeFormat = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-TN' : locale, {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone: TIME_ZONE,
+  });
+  const anyUnavailable = order.items.some((i) => i.unavailable);
+  const paymentFailed = paymentResult === 'failed' || order.paymentStatus === 'failed';
+
+  const cancel = async () => {
+    setCancelling(true);
+    try {
+      setOrder(await api.post<OrderView>(`/orders/${order.id}/cancel`, undefined, { query: { token: accessToken } }));
+      setConfirmCancel(false);
+    } catch {
+      toast.error(t('ordering.status.cancelFailed'));
+    } finally {
+      setCancelling(false);
+    }
+  };
+
+  const orderAgain = () => {
+    const saved = deviceOrders.find((o) => o.id === order.id);
+    if (saved?.lines?.length) cart.replace(saved.lines);
+    router.push(`/q/${qrToken}`);
+  };
+
+  const style = { '--venue': themeColor, '--venue-fg': contrastOn(themeColor), '--venue-soft': `${themeColor}1a` } as CSSProperties;
+  const HeadlineIcon = closed ? CircleX : (STEP_ICON[order.status] ?? Clock);
+
+  return (
+    <main id="main" style={style} className="mx-auto min-h-dvh max-w-xl space-y-5 px-4 py-6">
+      <div className="flex items-center justify-between gap-3">
+        <Link href={`/q/${qrToken}`} className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+          {t('ordering.status.backToMenu')}
+        </Link>
+        {!closed && order.status !== 'served' ? (
+          <span className="flex items-center gap-1.5 text-xs text-muted-foreground" aria-live="polite">
+            <Radio className={cn('size-3.5', status === 'live' ? 'text-success' : 'text-warning')} aria-hidden />
+            {status === 'live' ? t('order.liveUpdates') : t('dashboard.orders.reconnecting')}
+          </span>
+        ) : null}
+      </div>
+
+      <section className="rounded-2xl border bg-card p-5 text-center" aria-live="polite" data-testid="order-status">
+        <div
+          className={cn(
+            'mx-auto mb-3 flex size-16 items-center justify-center rounded-full',
+            closed ? 'bg-destructive/10 text-destructive' : 'bg-[var(--venue)] text-[var(--venue-fg)]',
+          )}
+        >
+          <HeadlineIcon className="size-8" aria-hidden />
+        </div>
+        <p className="text-sm text-muted-foreground">{order.venueName}</p>
+        <h1 className="text-2xl font-bold">{t('order.number', { number: order.number })}</h1>
+        <p className="mt-1 text-lg font-semibold" data-status={order.status}>
+          {t(`order.status.${order.status}`)}
+        </p>
+        {order.status === 'pending' ? <p className="mt-2 text-sm text-muted-foreground">{t('ordering.status.waiting')}</p> : null}
+        {order.status === 'ready' ? (
+          <p className="mt-2 font-medium text-success">{order.type === 'pickup' ? t('order.readyPickup') : t('order.readyDineIn')}</p>
+        ) : null}
+        {closed && order.rejectReason ? (
+          <p className="mt-2 text-sm text-destructive">{t('order.rejectedReason', { reason: order.rejectReason })}</p>
+        ) : null}
+        {paymentFailed && closed ? <p className="mt-2 text-sm text-destructive">{t('ordering.status.paymentFailed')}</p> : null}
+        {paymentResult === 'success' && order.paymentStatus === 'paid' ? (
+          <p className="mt-2 text-sm text-success">{t('ordering.status.paymentSuccess')}</p>
+        ) : null}
+
+        {!closed ? (
+          <ol className="mt-6 grid grid-cols-5 gap-1" aria-label={t('ordering.status.progress')}>
+            {ORDER_BOARD_COLUMNS.map((step, index) => {
+              const Icon = STEP_ICON[step] ?? Clock;
+              const done = index <= stepIndex;
+              return (
+                <li key={step} className="flex flex-col items-center gap-1 text-[11px] leading-tight">
+                  <span
+                    className={cn(
+                      'flex size-8 items-center justify-center rounded-full border',
+                      done ? 'border-[var(--venue)] bg-[var(--venue)] text-[var(--venue-fg)]' : 'border-border text-muted-foreground',
+                    )}
+                    aria-hidden
+                  >
+                    <Icon className="size-4" />
+                  </span>
+                  <span className={done ? 'font-semibold' : 'text-muted-foreground'}>{t(`dashboard.orders.columns.${step}`)}</span>
+                </li>
+              );
+            })}
+          </ol>
+        ) : null}
+      </section>
+
+      <section className="space-y-3 rounded-2xl border bg-card p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+          <span className="flex items-center gap-2 font-medium">
+            {order.type === 'pickup' ? <ShoppingBag className="size-4" aria-hidden /> : <UtensilsCrossed className="size-4" aria-hidden />}
+            {order.table
+              ? t('cart.table', { table: order.table.label })
+              : order.pickupAt
+                ? t('ordering.status.pickupAt', { time: timeFormat.format(new Date(order.pickupAt)) })
+                : t('cart.pickup')}
+          </span>
+          <span className="text-muted-foreground">
+            {t('order.placedAt', { time: timeFormat.format(new Date(order.createdAt)) })}
+          </span>
+        </div>
+        {anyUnavailable ? (
+          <p className="rounded-xl bg-warning/20 px-3 py-2 text-sm" role="status">
+            {t('ordering.status.itemsUpdated')}
+          </p>
+        ) : null}
+        <ul className="divide-y">
+          {order.items.map((item) => (
+            <li key={item.id} className={cn('flex justify-between gap-3 py-2 text-sm', item.unavailable && 'text-muted-foreground')}>
+              <div>
+                <p className={cn('font-medium', item.unavailable && 'line-through')}>
+                  <span className="ltr-nums">{item.qty}×</span> {item.nameSnapshot}
+                </p>
+                {item.options.length > 0 ? (
+                  <p className="text-xs text-muted-foreground">{item.options.map((o) => o.name).join(' · ')}</p>
+                ) : null}
+                {item.note ? <p className="text-xs italic text-muted-foreground">“{item.note}”</p> : null}
+                {item.unavailable ? <Badge variant="neutral">{t('ordering.status.unavailable')}</Badge> : null}
+              </div>
+              <span className={cn('ltr-nums shrink-0', item.unavailable && 'line-through')}>
+                {money(item.unitMillimes * item.qty, locale)}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <div className="flex items-center justify-between border-t pt-3 font-bold">
+          <span>{t('ordering.status.total')}</span>
+          <span className="ltr-nums" data-testid="order-total">
+            {money(order.totalMillimes, locale)}
+          </span>
+        </div>
+        <div className="flex items-center justify-between text-sm">
+          <span>{t('cart.payment')}</span>
+          {order.paymentStatus === 'paid' ? (
+            <Badge variant="success">{t('order.paid')}</Badge>
+          ) : order.paymentMethod === 'cash' && !closed ? (
+            <Badge variant="warning">{t('order.payAtCounter')}</Badge>
+          ) : order.paymentStatus === 'pending' && !closed ? (
+            <Badge variant="warning">{t('order.paymentPending')}</Badge>
+          ) : order.paymentStatus === 'failed' ? (
+            <Badge variant="destructive">{t('order.paymentFailed')}</Badge>
+          ) : (
+            <Badge variant="neutral">{t(`ordering.paymentStatus.${order.paymentStatus}`)}</Badge>
+          )}
+        </div>
+        {order.paymentUrl && order.paymentStatus === 'pending' && !closed ? (
+          <a href={order.paymentUrl} className={cn(buttonVariants({ size: 'lg' }), 'w-full')}>
+            {t('ordering.status.payNow')}
+          </a>
+        ) : null}
+      </section>
+
+      <div className="flex flex-col gap-2">
+        {order.status === 'pending' ? (
+          <Button type="button" variant="outline" onClick={() => setConfirmCancel(true)} data-testid="cancel-order">
+            {t('order.cancel')}
+          </Button>
+        ) : null}
+        {closed || order.status === 'served' ? (
+          <Button type="button" className="bg-[var(--venue)] text-[var(--venue-fg)] hover:opacity-90" onClick={orderAgain}>
+            {t('order.reorder')}
+          </Button>
+        ) : null}
+      </div>
+
+      <Dialog open={confirmCancel} onOpenChange={setConfirmCancel}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>{t('ordering.status.cancelConfirm')}</DialogTitle>
+            <DialogDescription>{t('ordering.status.cancelBody')}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button type="button" variant="ghost" onClick={() => setConfirmCancel(false)}>
+              {t('common.back')}
+            </Button>
+            <Button type="button" variant="destructive" loading={cancelling} onClick={cancel}>
+              {t('order.cancel')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </main>
+  );
+}

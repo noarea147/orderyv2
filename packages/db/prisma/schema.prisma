@@ -75,6 +75,16 @@ enum OrderStatus {
   rejected
 }
 
+enum ServiceRequestType {
+  call_waiter
+  bill
+}
+
+enum ServiceRequestStatus {
+  open
+  acknowledged
+}
+
 enum PaymentMethod {
   cash
   konnect
@@ -473,6 +483,7 @@ model Venue {
   favorites          Favorite[]
   follows            Follow[]
   orders             Order[]
+  serviceRequests    ServiceRequest[]
   boosts             Boost[]
   banners            Banner[]            @relation("BannerVenue")
   bannerTargets      Banner[]            @relation("BannerTargetVenue")
@@ -737,6 +748,7 @@ model Table {
 
   venue           Venue            @relation(fields: [venueId], references: [id], onDelete: Cascade)
   orders          Order[]
+  serviceRequests ServiceRequest[]
   analyticsEvents AnalyticsEvent[]
 
   @@unique([venueId, label])
@@ -919,6 +931,26 @@ model Order {
   @@index([venueId, createdAt])
   @@index([userId, createdAt])
   @@index([tableId])
+}
+
+/// "Call waiter" / "Request the bill" from the QR web menu (table context), shown live on the order board.
+model ServiceRequest {
+  id               String               @id @default(cuid())
+  venueId          String
+  tableId          String?
+  type             ServiceRequestType
+  status           ServiceRequestStatus @default(open)
+  /// Bill requests: how the table wants to pay (`cash` | `card`); free note otherwise.
+  note             String?
+  acknowledgedAt   DateTime?
+  acknowledgedById String?
+  createdAt        DateTime             @default(now())
+
+  venue Venue  @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  table Table? @relation(fields: [tableId], references: [id], onDelete: SetNull)
+
+  @@index([venueId, status, createdAt])
+  @@index([tableId, createdAt])
 }
 
 model OrderItem {

@@ -1,0 +1,490 @@
+import { prisma } from '@tawla/db';
+import { SEED_MAIN_VENUE } from '@tawla/db/seed-constants';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { POST as createRoute } from '@/app/api/v1/orders/route';
+import { GET as getRoute } from '@/app/api/v1/orders/[orderId]/route';
+import { POST as cancelRoute } from '@/app/api/v1/orders/[orderId]/cancel/route';
+import { GET as streamRoute } from '@/app/api/v1/orders/[orderId]/stream/route';
+import { GET as myOrdersRoute } from '@/app/api/v1/me/orders/route';
+import { PATCH as statusRoute } from '@/app/api/v1/biz/orders/[orderId]/route';
+import { POST as unavailableRoute } from '@/app/api/v1/biz/orders/[orderId]/items/[orderItemId]/unavailable/route';
+import { POST as markPaidRoute } from '@/app/api/v1/biz/orders/[orderId]/mark-paid/route';
+import { GET as boardRoute } from '@/app/api/v1/biz/venues/[venueId]/orders/board/route';
+import { GET as historyRoute } from '@/app/api/v1/biz/venues/[venueId]/orders/route';
+import { GET as exportRoute } from '@/app/api/v1/biz/venues/[venueId]/orders/export/route';
+import { POST as serviceRoute } from '@/app/api/v1/service-requests/route';
+import { PATCH as ackRoute } from '@/app/api/v1/biz/service-requests/[requestId]/route';
+import { settlePayment } from '@/server/payments';
+import { priceOrder, type CatalogItem } from '@/server/orders/pricing';
+import { channels, subscribe, type SseEvent } from '@/server/sse';
+import type { OrderView } from '@/server/orders/dto';
+import { call, ORIGIN, type ErrorBody, type UserKey } from './helpers';
+
+const VENUE = SEED_MAIN_VENUE.id;
+const T1 = SEED_MAIN_VENUE.tableT1.qrToken;
+/** Wednesday 18 Nov 2026, 11:00 in Tunis — open, breakfast menu active. */
+const MORNING = '2026-11-18T10:00:00.000Z';
+/** 16:00 in Tunis — breakfast menu over. */
+const AFTERNOON = '2026-11-18T15:00:00.000Z';
+/** 23:30 in Tunis on a Wednesday — closed. */
+const LATE = '2026-11-18T22:30:00.000Z';
+
+const GUEST = { guestName: 'Amira', guestPhone: '+216 22 123 456' };
+const CAPPUCCINO = {
+  itemId: 'seed_item_01_cappuccino',
+  variantId: 'seed_var_01_cappuccino_2', // Grand 6,900
+  optionIds: ['seed_opt_01_cappuccino_1', 'seed_opt_01_cappuccino_5'], // Lait +1,000 · Suppl. +800
+  qty: 2,
+};
+const EXPRESS = { itemId: 'seed_item_01_express', qty: 1 }; // 2,800
+
+let keyCounter = 0;
+const newKey = () => `test-key-${Date.now()}-${++keyCounter}`;
+
+interface PlaceOptions {
+  body?: Record<string, unknown>;
+  as?: UserKey;
+  at?: string;
+  headers?: Record<string, string>;
+}
+
+function place({ body = {}, as, at = MORNING, headers = {} }: PlaceOptions = {}) {
+  return call<OrderView & ErrorBody>(createRoute, '/api/v1/orders', {
+    method: 'POST',
+    as,
+    headers: { 'x-tawla-now': at, origin: ORIGIN, ...headers },
+    body: {
+      venueId: VENUE,
+      type: 'dine_in',
+      qrToken: T1,
+      paymentMethod: 'cash',
+      items: [CAPPUCCINO, EXPRESS],
+      ...(as ? {} : GUEST),
+      ...body,
+    },
+  });
+}
+
+function patchStatus(orderId: string, status: string, as: UserKey = 'waiter', reason?: string) {
+  return call<OrderView & ErrorBody>(statusRoute, `/api/v1/biz/orders/${orderId}`, {
+    method: 'PATCH',
+    as,
+    params: { orderId },
+    headers: { 'x-tawla-now': MORNING },
+    body: { status, ...(reason ? { reason } : {}) },
+  });
+}
+
+const previousRateLimit = process.env.RATE_LIMIT_DISABLED;
+beforeAll(() => {
+  process.env.RATE_LIMIT_DISABLED = '1';
+});
+afterAll(() => {
+  process.env.RATE_LIMIT_DISABLED = previousRateLimit;
+});
+
+describe('pricing (pure)', () => {
+  const item: CatalogItem = {
+    id: 'i1',
+    name: { fr: 'Latte' },
+    priceMillimes: 6000,
+    available: true,
+    menuActiveFrom: null,
+    menuActiveTo: null,
+    variants: [{ id: 'v1', name: 'Grand', priceMillimes: 7500 }],
+    options: [
+      { id: 'o1', group: 'Lait', name: 'Avoine', extraMillimes: 1000, maxSelectable: 1 },
+      { id: 'o2', group: 'Lait', name: 'Amande', extraMillimes: 1000, maxSelectable: 1 },
+      { id: 'o3', group: 'Sirop', name: 'Vanille', extraMillimes: 500, maxSelectable: 2 },
+      { id: 'o4', group: 'Sirop', name: 'Caramel', extraMillimes: 500, maxSelectable: 2 },
+    ],
+  };
+  const catalog = new Map([[item.id, item]]);
+  const now = new Date(MORNING);
+
+  it('adds variant price and option extras, in integer millimes', () => {
+    const priced = priceOrder(catalog, [{ itemId: 'i1', variantId: 'v1', optionIds: ['o1', 'o3', 'o4'], qty: 3 }], now);
+    expect(priced.lines[0]?.unitMillimes).toBe(7500 + 1000 + 500 + 500);
+    expect(priced.totalMillimes).toBe(9500 * 3);
+    expect(priced.lines[0]?.nameSnapshot).toBe('Latte (Grand)');
+    expect(Number.isInteger(priced.totalMillimes)).toBe(true);
+  });
+
+  it('enforces the max per option group, variants and option ownership', () => {
+    expect(() => priceOrder(catalog, [{ itemId: 'i1', variantId: 'v1', optionIds: ['o1', 'o2'], qty: 1 }], now)).toThrow(/At most 1/);
+    expect(() => priceOrder(catalog, [{ itemId: 'i1', optionIds: [], qty: 1 }], now)).toThrow();
+    expect(() => priceOrder(catalog, [{ itemId: 'i1', variantId: 'v1', optionIds: ['zz'], qty: 1 }], now)).toThrow();
+    expect(() => priceOrder(catalog, [{ itemId: 'i1', variantId: 'v1', optionIds: ['o3', 'o3'], qty: 1 }], now)).toThrow();
+  });
+});
+
+describe('POST /orders', () => {
+  it('recomputes every price server-side and ignores client prices', async () => {
+    const res = await place({
+      body: {
+        totalMillimes: 1,
+        items: [{ ...CAPPUCCINO, unitMillimes: 1, priceMillimes: 1 }, { ...EXPRESS, priceMillimes: 1 }],
+      },
+    });
+    expect(res.status).toBe(201);
+    // (6,900 + 1,000 + 800) × 2 + 2,800
+    expect(res.body.totalMillimes).toBe(8700 * 2 + 2800);
+    expect(res.body.items[0]?.unitMillimes).toBe(8700);
+    expect(res.body.items[0]?.options.map((o) => o.group)).toEqual(['Lait', 'Suppléments']);
+    expect(res.body.table?.label).toBe('T1');
+    expect(res.body.status).toBe('pending');
+    expect(res.body.accessToken).toBeTruthy();
+    expect(res.body.paymentId).toBeTruthy();
+    const payment = await prisma.payment.findUniqueOrThrow({ where: { id: res.body.paymentId! } });
+    expect(payment).toMatchObject({ purpose: 'order', provider: 'cash', status: 'pending', amountMillimes: 20200 });
+    const stored = await prisma.order.findUniqueOrThrow({ where: { id: res.body.id }, include: { items: true } });
+    expect(stored.totalMillimes).toBe(20200);
+    expect(stored.guestPhone).toBe('+21622123456');
+    // `trackEvent` is fire-and-forget: wait for the write.
+    let analytics = null;
+    for (let i = 0; i < 40 && !analytics; i += 1) {
+      analytics = await prisma.analyticsEvent.findFirst({
+        where: { venueId: VENUE, type: 'order_placed', meta: { path: ['orderId'], equals: res.body.id } },
+      });
+      if (!analytics) await new Promise((r) => setTimeout(r, 50));
+    }
+    expect(analytics?.source).toBe('qr');
+  });
+
+  it('rejects a variant or option of another item and too many options in a group', async () => {
+    const wrongVariant = await place({ body: { items: [{ ...CAPPUCCINO, variantId: 'seed_var_01_latte_2' }] } });
+    expect(wrongVariant.status).toBe(422);
+    const wrongOption = await place({ body: { items: [{ ...CAPPUCCINO, optionIds: ['seed_opt_01_latte_1'] }] } });
+    expect(wrongOption.status).toBe(422);
+    const tooMany = await place({
+      body: { items: [{ ...CAPPUCCINO, optionIds: ['seed_opt_01_cappuccino_1', 'seed_opt_01_cappuccino_2'] }] },
+    });
+    expect(tooMany.status).toBe(422);
+    expect(tooMany.body.error.details?.group).toBe('Lait');
+    const missingVariant = await place({ body: { items: [{ itemId: CAPPUCCINO.itemId, qty: 1 }] } });
+    expect(missingVariant.status).toBe(422);
+  });
+
+  it('refuses items of other venues, sold-out items and items outside their menu window', async () => {
+    const other = await place({ body: { items: [{ itemId: 'seed_item_02_fondant', qty: 1 }, EXPRESS] } });
+    expect(other.status).toBe(409);
+    expect(other.body.error.code).toBe('ITEM_UNAVAILABLE');
+
+    await prisma.menuItem.update({ where: { id: 'seed_item_01_americano' }, data: { available: false } });
+    const soldOut = await place({ body: { items: [{ itemId: 'seed_item_01_americano', qty: 2 }] } });
+    await prisma.menuItem.update({ where: { id: 'seed_item_01_americano' }, data: { available: true } });
+    expect(soldOut.status).toBe(409);
+    expect(soldOut.body.error.details?.reason).toBe('sold_out');
+
+    const breakfastLate = await place({ at: AFTERNOON, body: { items: [{ itemId: 'seed_item_01_pancakes', qty: 1 }] } });
+    expect(breakfastLate.status).toBe(409);
+    expect(breakfastLate.body.error.details?.reason).toBe('menu_not_active');
+    const breakfastOk = await place({ body: { items: [{ itemId: 'seed_item_01_pancakes', qty: 1 }] } });
+    expect(breakfastOk.status).toBe(201);
+  });
+
+  it('validates the guest, the table, the hours and the minimum order', async () => {
+    const noPhone = await place({ body: { guestPhone: null } });
+    expect(noPhone.status).toBe(422);
+    const badPhone = await place({ body: { guestPhone: '+33 6 12 34 56 78' } });
+    expect(badPhone.status).toBe(422);
+    const venueQr = await place({ body: { qrToken: SEED_MAIN_VENUE.qrToken } });
+    expect(venueQr.status).toBe(400);
+    expect(venueQr.body.error.details?.reason).toBe('table_required');
+    const closed = await place({ at: LATE });
+    expect(closed.status).toBe(409);
+    expect(closed.body.error.code).toBe('VENUE_CLOSED');
+    const tooSmall = await place({ body: { items: [{ itemId: 'seed_item_01_the_menthe', qty: 1 }] } });
+    expect(tooSmall.status).toBe(400);
+    expect(tooSmall.body.error.details?.reason).toBe('min_order');
+    const freeVenue = await place({
+      body: { venueId: 'seed_venue_26', type: 'pickup', qrToken: null, items: [{ itemId: 'seed_item_26_express', qty: 2 }] },
+    });
+    expect(freeVenue.status).toBe(409);
+    expect(freeVenue.body.error.code).toBe('ORDERING_DISABLED');
+  });
+
+  it('checks pickup times against the prep time and the opening hours', async () => {
+    const tooEarly = await place({
+      body: { type: 'pickup', qrToken: null, pickupAt: new Date(Date.parse(MORNING) + 5 * 60_000).toISOString() },
+    });
+    expect(tooEarly.status).toBe(422);
+    const closedThen = await place({
+      body: { type: 'pickup', qrToken: null, pickupAt: '2026-11-18T22:45:00.000Z' },
+    });
+    expect(closedThen.status).toBe(409);
+    const ok = await place({
+      body: { type: 'pickup', qrToken: null, pickupAt: new Date(Date.parse(MORNING) + 30 * 60_000).toISOString() },
+    });
+    expect(ok.status).toBe(201);
+    expect(ok.body.table).toBeNull();
+    expect(ok.body.pickupAt).toBe(new Date(Date.parse(MORNING) + 30 * 60_000).toISOString());
+  });
+
+  it('is idempotent with an Idempotency-Key', async () => {
+    const key = newKey();
+    const first = await place({ headers: { 'idempotency-key': key } });
+    const second = await place({ headers: { 'idempotency-key': key } });
+    expect(first.status).toBe(201);
+    expect(second.body.id).toBe(first.body.id);
+    expect(second.body.accessToken).toBe(first.body.accessToken);
+    const count = await prisma.order.count({ where: { idempotencyKey: `${VENUE}:${key}` } });
+    expect(count).toBe(1);
+    const bodyKey = newKey();
+    const [a, b] = await Promise.all([place({ body: { idempotencyKey: bodyKey } }), place({ body: { idempotencyKey: bodyKey } })]);
+    expect(a.body.id).toBe(b.body.id);
+  });
+
+  it('links signed-in customers and lists their orders', async () => {
+    const res = await place({ as: 'customer', body: { type: 'pickup', qrToken: null } });
+    expect(res.status).toBe(201);
+    expect(res.body.customerName).toBeTruthy();
+    const mine = await call<{ items: OrderView[] }>(myOrdersRoute, '/api/v1/me/orders', { as: 'customer' });
+    expect(mine.status).toBe(200);
+    expect(mine.body.items.some((o) => o.id === res.body.id)).toBe(true);
+  });
+});
+
+describe('order access', () => {
+  it('lets the guest token, the customer and the staff read an order, nobody else', async () => {
+    const order = (await place()).body;
+    const path = `/api/v1/orders/${order.id}`;
+    const params = { orderId: order.id };
+    expect((await call(getRoute, path, { params })).status).toBe(404);
+    expect((await call(getRoute, `${path}?token=wrong-token-value`, { params })).status).toBe(404);
+    expect((await call(getRoute, path, { params, as: 'customer' })).status).toBe(404);
+    expect((await call(getRoute, path, { params, as: 'owner2' })).status).toBe(404);
+    const guest = await call<OrderView>(getRoute, `${path}?token=${order.accessToken}`, { params });
+    expect(guest.status).toBe(200);
+    expect(guest.body.accessToken).toBeUndefined();
+    expect(guest.body.customerPhone).toBeUndefined();
+    const viaHeader = await call(getRoute, path, { params, headers: { 'x-access-token': order.accessToken! } });
+    expect(viaHeader.status).toBe(200);
+    const staff = await call<OrderView>(getRoute, path, { params, as: 'waiter' });
+    expect(staff.status).toBe(200);
+    expect(staff.body.customerPhone).toBe('+21622123456');
+  });
+
+  it('streams the current state first over SSE', async () => {
+    const order = (await place()).body;
+    const controller = new AbortController();
+    const request = new Request(`${ORIGIN}/api/v1/orders/${order.id}/stream?token=${order.accessToken}`, {
+      signal: controller.signal,
+    });
+    const response = await streamRoute(request, { params: Promise.resolve({ orderId: order.id }) });
+    expect(response.headers.get('content-type')).toContain('text/event-stream');
+    const reader = response.body!.getReader();
+    let text = '';
+    while (!text.includes('event: order.updated')) {
+      const chunk = await reader.read();
+      if (chunk.done) break;
+      text += new TextDecoder().decode(chunk.value);
+    }
+    controller.abort();
+    expect(text).toContain('"status":"pending"');
+  });
+
+  it('lets the guest cancel only while pending', async () => {
+    const order = (await place()).body;
+    const cancelled = await call<OrderView>(cancelRoute, `/api/v1/orders/${order.id}/cancel?token=${order.accessToken}`, {
+      method: 'POST',
+      params: { orderId: order.id },
+    });
+    expect(cancelled.status).toBe(200);
+    expect(cancelled.body.status).toBe('cancelled');
+    const payment = await prisma.payment.findFirstOrThrow({ where: { refId: order.id } });
+    expect(payment.status).toBe('cancelled');
+
+    const other = (await place()).body;
+    await patchStatus(other.id, 'accepted');
+    const late = await call<ErrorBody>(cancelRoute, `/api/v1/orders/${other.id}/cancel?token=${other.accessToken}`, {
+      method: 'POST',
+      params: { orderId: other.id },
+    });
+    expect(late.status).toBe(409);
+  });
+});
+
+describe('order board', () => {
+  it('follows the transition map and publishes every change on SSE', async () => {
+    const order = (await place()).body;
+    const customerEvents: SseEvent[] = [];
+    const boardEvents: SseEvent[] = [];
+    const off1 = subscribe(channels.order(order.id), (e) => customerEvents.push(e));
+    const off2 = subscribe(channels.venueOrders(VENUE), (e) => boardEvents.push(e));
+    try {
+      const invalid = await patchStatus(order.id, 'served');
+      expect(invalid.status).toBe(409);
+      expect(invalid.body.error.code).toBe('INVALID_TRANSITION');
+      expect((await patchStatus(order.id, 'accepted', 'editor')).status).toBe(403);
+      expect((await patchStatus(order.id, 'accepted', 'owner2')).status).toBe(404);
+
+      for (const status of ['accepted', 'preparing', 'ready', 'served'] as const) {
+        const res = await patchStatus(order.id, status);
+        expect(res.status).toBe(200);
+        expect(res.body.status).toBe(status);
+      }
+      const statuses = customerEvents.map((e) => (e.data as { order: OrderView }).order.status);
+      expect(statuses).toEqual(['accepted', 'preparing', 'ready', 'served']);
+      expect(boardEvents.filter((e) => e.event === 'order.updated').length).toBeGreaterThanOrEqual(4);
+      // The customer channel never carries the phone number.
+      expect(JSON.stringify(customerEvents)).not.toContain('+21622123456');
+    } finally {
+      off1();
+      off2();
+    }
+    const stored = await prisma.order.findUniqueOrThrow({ where: { id: order.id } });
+    expect(stored.acceptedAt).not.toBeNull();
+    expect(stored.readyAt).not.toBeNull();
+    expect(stored.closedAt).not.toBeNull();
+  });
+
+  it('requires a reason to reject and notifies signed-in customers', async () => {
+    const order = (await place({ as: 'customer', body: { type: 'pickup', qrToken: null } })).body;
+    expect((await patchStatus(order.id, 'rejected')).status).toBe(422);
+    const rejected = await patchStatus(order.id, 'rejected', 'manager', 'Cuisine fermée');
+    expect(rejected.status).toBe(200);
+    expect(rejected.body.rejectReason).toBe('Cuisine fermée');
+    const notification = await prisma.notification.findFirst({
+      where: { type: 'order_status', payload: { path: ['orderId'], equals: order.id } },
+    });
+    expect(notification).not.toBeNull();
+  });
+
+  it('marks a line unavailable: new total, item sold out, payment adjusted', async () => {
+    const order = (await place()).body;
+    const line = order.items.find((i) => i.itemId === EXPRESS.itemId)!;
+    const res = await call<OrderView>(unavailableRoute, `/api/v1/biz/orders/${order.id}/items/${line.id}/unavailable`, {
+      method: 'POST',
+      as: 'waiter',
+      params: { orderId: order.id, orderItemId: line.id },
+      body: {},
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.totalMillimes).toBe(17400);
+    expect(res.body.items.find((i) => i.id === line.id)?.unavailable).toBe(true);
+    const item = await prisma.menuItem.findUniqueOrThrow({ where: { id: EXPRESS.itemId } });
+    expect(item.available).toBe(false);
+    const payment = await prisma.payment.findFirstOrThrow({ where: { refId: order.id } });
+    expect(payment.amountMillimes).toBe(17400);
+    await prisma.menuItem.update({ where: { id: EXPRESS.itemId }, data: { available: true } });
+  });
+
+  it('confirms cash payments at the counter', async () => {
+    const order = (await place()).body;
+    const res = await call<OrderView>(markPaidRoute, `/api/v1/biz/orders/${order.id}/mark-paid`, {
+      method: 'POST',
+      as: 'waiter',
+      params: { orderId: order.id },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.paymentStatus).toBe('paid');
+    const payment = await prisma.payment.findFirstOrThrow({ where: { refId: order.id } });
+    expect(payment.status).toBe('paid');
+  });
+
+  it('shows Konnect orders on the board only once paid', async () => {
+    const order = (await place({ body: { paymentMethod: 'konnect' } })).body;
+    expect(order.paymentUrl).toContain('/dev/konnect/');
+    const board = async () =>
+      (
+        await call<{ orders: OrderView[] }>(boardRoute, `/api/v1/biz/venues/${VENUE}/orders/board`, {
+          as: 'waiter',
+          params: { venueId: VENUE },
+          headers: { 'x-tawla-now': MORNING },
+        })
+      ).body.orders;
+    expect((await board()).some((o) => o.id === order.id)).toBe(false);
+    const events: SseEvent[] = [];
+    const off = subscribe(channels.venueOrders(VENUE), (e) => events.push(e));
+    await settlePayment(order.paymentId!, 'paid');
+    off();
+    expect(events.some((e) => e.event === 'order.created')).toBe(true);
+    const onBoard = (await board()).find((o) => o.id === order.id);
+    expect(onBoard?.paymentStatus).toBe('paid');
+
+    const failed = (await place({ body: { paymentMethod: 'konnect' } })).body;
+    await settlePayment(failed.paymentId!, 'failed');
+    const stored = await prisma.order.findUniqueOrThrow({ where: { id: failed.id } });
+    expect(stored).toMatchObject({ status: 'cancelled', paymentStatus: 'failed' });
+  });
+
+  it('serves history with filters and a CSV export (manager / owner only)', async () => {
+    const history = await call<{ items: OrderView[]; nextCursor: string | null; summary: { count: number } }>(
+      historyRoute,
+      `/api/v1/biz/venues/${VENUE}/orders?status=served&limit=5`,
+      { as: 'waiter', params: { venueId: VENUE } },
+    );
+    expect(history.status).toBe(200);
+    expect(history.body.items.every((o) => o.status === 'served')).toBe(true);
+    if (history.body.nextCursor) {
+      const next = await call<{ items: OrderView[] }>(
+        historyRoute,
+        `/api/v1/biz/venues/${VENUE}/orders?status=served&limit=5&cursor=${history.body.nextCursor}`,
+        { as: 'waiter', params: { venueId: VENUE } },
+      );
+      expect(next.body.items[0]?.id).not.toBe(history.body.items[0]?.id);
+    }
+    const forbidden = await call(exportRoute, `/api/v1/biz/venues/${VENUE}/orders/export`, {
+      as: 'waiter',
+      params: { venueId: VENUE },
+    });
+    expect(forbidden.status).toBe(403);
+    const request = new Request(`${ORIGIN}/api/v1/biz/venues/${VENUE}/orders/export?type=dine_in`, {
+      headers: { authorization: `Bearer ${await (await import('./helpers')).tokenFor('owner1')}` },
+    });
+    const csv = await exportRoute(request, { params: Promise.resolve({ venueId: VENUE }) });
+    expect(csv.status).toBe(200);
+    expect(csv.headers.get('content-type')).toContain('text/csv');
+    const text = await csv.text();
+    expect(text.split('\r\n').length).toBeGreaterThan(2);
+  });
+});
+
+describe('service requests', () => {
+  it('creates, dedupes, shows on the board and gets acknowledged', async () => {
+    const events: SseEvent[] = [];
+    const off = subscribe(channels.venueOrders(VENUE), (e) => events.push(e));
+    const first = await call<{ id: string; status: string }>(serviceRoute, '/api/v1/service-requests', {
+      method: 'POST',
+      body: { qrToken: SEED_MAIN_VENUE.tableT2.qrToken, type: 'bill', paymentPreference: 'card' },
+    });
+    const again = await call<{ id: string }>(serviceRoute, '/api/v1/service-requests', {
+      method: 'POST',
+      body: { qrToken: SEED_MAIN_VENUE.tableT2.qrToken, type: 'bill' },
+    });
+    off();
+    expect(first.status).toBe(201);
+    expect(again.body.id).toBe(first.body.id);
+    expect(events.filter((e) => e.event === 'service.created')).toHaveLength(1);
+
+    const venueQr = await call<ErrorBody>(serviceRoute, '/api/v1/service-requests', {
+      method: 'POST',
+      body: { qrToken: SEED_MAIN_VENUE.qrToken, type: 'call_waiter' },
+    });
+    expect(venueQr.status).toBe(400);
+
+    const board = await call<{ serviceRequests: { id: string; status: string }[] }>(
+      boardRoute,
+      `/api/v1/biz/venues/${VENUE}/orders/board`,
+      { as: 'waiter', params: { venueId: VENUE } },
+    );
+    expect(board.body.serviceRequests.some((r) => r.id === first.body.id && r.status === 'open')).toBe(true);
+
+    expect(
+      (await call(ackRoute, `/api/v1/biz/service-requests/${first.body.id}`, {
+        method: 'PATCH',
+        as: 'owner2',
+        params: { requestId: first.body.id },
+        body: { status: 'acknowledged' },
+      })).status,
+    ).toBe(404);
+    const ack = await call<{ status: string }>(ackRoute, `/api/v1/biz/service-requests/${first.body.id}`, {
+      method: 'PATCH',
+      as: 'waiter',
+      params: { requestId: first.body.id },
+      body: { status: 'acknowledged' },
+    });
+    expect(ack.body.status).toBe('acknowledged');
+  });
+});

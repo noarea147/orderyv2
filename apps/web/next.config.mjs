@@ -38,6 +38,8 @@ function remotePatterns() {
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Several dev servers can run side by side from this folder with NEXT_DIST_DIR=.next-<name>.
+  ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
   // Workspace packages are consumed as TypeScript source.
   transpilePackages: ['@tawla/shared', '@tawla/db', '@tawla/ui', '@tawla/pdf'],
   // Node-only packages that must stay out of the server bundle.

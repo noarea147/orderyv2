@@ -8,7 +8,7 @@
  * `onPaymentSucceeded` from `./registry` (or `@/server/payments/registry`).
  */
 
-// import '@/server/orders/payment-hooks';        // purpose: order
+import '@/server/orders/payment-hooks'; // purpose: order
 // import '@/server/boosts/payment-hooks';        // purpose: boost
 // import '@/server/billing/payment-hooks';       // purpose: subscription
 // import '@/server/physical-menu/payment-hooks'; // purpose: physical_menu
