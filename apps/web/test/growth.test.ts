@@ -252,6 +252,14 @@ describe('boost lifecycle: payment activation, results, end by time', () => {
     expect(card?.sponsored).toBe(true);
     expect(card?.boostId).toBe(boostId);
 
+    // The whole-governorate feed (landing page "À la une — <governorate>") holds it too.
+    const govOnly = await call<{ featured: { id: string; sponsored?: boolean }[] }>(
+      homeRoute,
+      `/api/v1/home?${new URLSearchParams({ governorate: area.governorate })}`,
+      { headers: at(during) },
+    );
+    expect(govOnly.body.featured.find((c) => c.id === PRO_VENUE)?.sponsored).toBe(true);
+
     const list = await call<{ items: BoostBody[] }>(listBoostsRoute, `/api/v1/biz/boosts?venueId=${PRO_VENUE}`, { as: 'owner2', headers: at(during) });
     expect(list.body.items.find((b) => b.id === boostId)?.displayStatus).toBe('live');
   });

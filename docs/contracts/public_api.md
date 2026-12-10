@@ -113,7 +113,7 @@ Query: `lat`, `lng` (coarse, 2 decimals), or `governorate` / `neighborhood`. Res
 ```ts
 { area: { governorate, neighborhood, label /* "Lac 1", "Tunis", t('publicApi.areaNearby'|'areaAll') */ },
   banner: BannerDto | null      // live home_top banner covering the area (status active|approved, in window), sponsored: true
-  featured: VenueCard[]         // live featured_home boosts covering the area (any when area unknown), all sponsored, nearest first, ≤ 8
+  featured: VenueCard[]         // live featured_home boosts covering the area (any when area unknown; a governorate-only area also gets its neighborhoods' boosts), all sponsored, nearest first, ≤ 8
   openNow: VenueCard[]          // ≤ 10 nearest open venues (3 → 8 → 20 km rings, or the area)
   eventsThisWeek: EventDto[]    // ≤ 10, event_highlight first
   topRated: VenueCard[]         // ≤ 10, Bayesian average, area/nearby

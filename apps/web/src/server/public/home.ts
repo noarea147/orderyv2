@@ -141,7 +141,12 @@ export async function homeFeed(query: HomeQuery, opts: HomeOptions): Promise<Hom
   ]);
 
   // Featured: boosts covering the area (any live one when the location is unknown), nearest first.
-  const featured = boostsForArea(featuredBoosts, area, true);
+  // A whole-governorate feed (no neighborhood, e.g. the landing page's "Tunis") also holds the
+  // boosts bought for one of its neighborhoods: that neighborhood is part of the area shown.
+  const featured =
+    area.governorate && !area.neighborhood
+      ? featuredBoosts.filter((b) => b.scope.governorate === area.governorate)
+      : boostsForArea(featuredBoosts, area, true);
   const featuredByVenue = new Map<string, string>();
   for (const b of featured)
     if (!featuredByVenue.has(b.venueId)) featuredByVenue.set(b.venueId, b.id);

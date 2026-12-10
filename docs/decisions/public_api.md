@@ -38,3 +38,7 @@
 - **Venue profile is not cached** (viewer flags); menu responses get a short public cache (15 s + SWR).
 - **Tests use their own database** via the new `WEB_TEST_DATABASE` override of the web test setup, so
   concurrent agents/CI jobs do not reseed each other's database.
+- **Whole-governorate home feed includes neighborhood boosts.** `GET /home` with a governorate and no
+  neighborhood (the landing page's "À la une — Tunis") lists the live `featured_home` boosts of every
+  neighborhood of that governorate; a neighborhood feed still only shows boosts covering it
+  (`scopeCoversLocation` is unchanged). Before, the landing section was always empty.
