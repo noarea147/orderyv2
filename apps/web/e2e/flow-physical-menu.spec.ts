@@ -78,10 +78,11 @@ test('physical wall menu: order, proof PDFs, payment, fulfilment, then Swap Guid
   await page.getByRole('radio', { name: /Payer en ligne \(Konnect\)/ }).check();
   await page.getByRole('button', { name: /^Payer \d/ }).click();
   await expect(page).toHaveURL(/\/dev\/konnect\//);
-  await page.getByTestId('mock-pay').click();
-  await expect(page).toHaveURL(
-    new RegExp(`/dashboard/physical-menu/${orderId}\\?.*payment=success`),
-  );
+  // The page drops `?payment=…` as soon as it has shown the toast: listen before clicking.
+  await Promise.all([
+    page.waitForURL(new RegExp(`/dashboard/physical-menu/${orderId}\\?.*payment=success`), { waitUntil: 'commit' }),
+    page.getByTestId('mock-pay').click(),
+  ]);
   await expect(
     page.getByText('Paiement reçu — la production démarre bientôt.', { exact: true }),
   ).toBeVisible();

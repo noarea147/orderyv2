@@ -67,8 +67,11 @@ test('a paid 7-day featured_home boost shows as Sponsorisé on the home feed unt
 
   // ── Konnect mock hosted page → back to the boost results ───────────────────────────────────
   await expect(page).toHaveURL(/\/dev\/konnect\//);
-  await page.getByTestId('mock-pay').click();
-  await expect(page).toHaveURL(/\/dashboard\/boosts\/[^/?]+\?.*payment=success/);
+  // The page drops `?payment=…` as soon as it has shown the toast: listen before clicking.
+  await Promise.all([
+    page.waitForURL(/\/dashboard\/boosts\/[^/?]+\?.*payment=success/, { waitUntil: 'commit' }),
+    page.getByTestId('mock-pay').click(),
+  ]);
   const boostId = new URL(page.url()).pathname.split('/').pop() ?? '';
 
   // ── Home feed (API) for the venue's area: featured and labelled sponsored ──────────────────
