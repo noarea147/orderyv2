@@ -4,13 +4,13 @@
  */
 import { prisma } from '@tawla/db';
 import {
-  NEIGHBORHOODS,
   haversineKm,
   normalizeText,
   pickTranslation,
   tokenize,
   type Locale,
 } from '@tawla/shared';
+import { getCatalog } from '../admin/content';
 
 export interface Suggestions {
   venues: {
@@ -32,7 +32,8 @@ export async function suggest(
   const tokens = tokenize(q);
   if (tokens.length === 0) return { venues: [], items: [], neighborhoods: [] };
   const origin = query.lat != null && query.lng != null ? { lat: query.lat, lng: query.lng } : null;
-  const [venues, items] = await Promise.all([
+  const [catalog, venues, items] = await Promise.all([
+    getCatalog({ activeOnly: true }),
     prisma.venue.findMany({
       where: { status: 'published', AND: tokens.map((t) => ({ searchText: { contains: t } })) },
       select: {
@@ -95,8 +96,8 @@ export async function suggest(
     .slice(0, 5)
     .map(({ starts: _s, ...i }) => i);
 
-  const hoods = NEIGHBORHOODS.filter((h) => {
-    const n = normalizeText(`${h.name} ${h.nameAr} ${h.city}`);
+  const hoods = catalog.neighborhoods.filter((h) => {
+    const n = normalizeText(`${h.name} ${h.nameAr ?? ''} ${h.city}`);
     return tokens.every((t) => n.includes(t));
   })
     .slice(0, 5)

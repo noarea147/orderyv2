@@ -9,17 +9,14 @@
  * Neighborhoods are free: create, edit, deactivate, delete.
  */
 import { prisma, type Prisma } from '@tawla/db';
+import { NEIGHBORHOODS, normalizeText, slugify, toLocalDate, type Labels } from '@tawla/shared';
 import {
-  AMENITIES,
-  AMENITY_LABELS,
-  GOVERNORATES,
-  NEIGHBORHOODS,
-  VENUE_TYPES,
-  VENUE_TYPE_LABELS,
-  slugify,
-  toLocalDate,
-  type Labels,
-} from '@tawla/shared';
+  DEFAULT_CATALOG,
+  type Catalog,
+  type CatalogEntry,
+  type CatalogNeighborhood,
+  type CatalogRamadan,
+} from '@/lib/catalog';
 import type { AuditActor } from '../audit';
 import { audit } from '../audit';
 import { ApiError } from '../errors';
@@ -27,52 +24,12 @@ import { ApiError } from '../errors';
 export const CONTENT_KINDS = ['governorate', 'amenity', 'venue_type'] as const;
 export type ContentKind = (typeof CONTENT_KINDS)[number];
 
-export interface CatalogEntry {
-  code: string;
-  label: Labels;
-  sortOrder: number;
-  active: boolean;
-  /** Governorates: `{ slug, lat, lng }`. */
-  data?: Record<string, unknown> | null;
-}
-
-export interface CatalogNeighborhood {
-  id: string | null;
-  governorate: string;
-  city: string;
-  name: string;
-  nameAr: string | null;
-  slug: string;
-  lat: number;
-  lng: number;
-  active: boolean;
-}
-
-export interface CatalogRamadan {
-  year: number;
-  start: string;
-  end: string;
-  approximate: boolean;
-}
-
-export interface Catalog {
-  governorates: CatalogEntry[];
-  amenities: CatalogEntry[];
-  venueTypes: CatalogEntry[];
-  neighborhoods: CatalogNeighborhood[];
-  ramadan: CatalogRamadan[];
-}
+export type { Catalog, CatalogEntry, CatalogNeighborhood, CatalogRamadan };
 
 const DEFAULTS: Record<ContentKind, CatalogEntry[]> = {
-  governorate: GOVERNORATES.map((g, i) => ({
-    code: g.code,
-    label: { fr: g.nameFr, ar: g.nameAr, en: g.nameEn },
-    sortOrder: i,
-    active: true,
-    data: { slug: g.slug, lat: g.lat, lng: g.lng },
-  })),
-  amenity: AMENITIES.map((code, i) => ({ code, label: AMENITY_LABELS[code], sortOrder: i, active: true })),
-  venue_type: VENUE_TYPES.map((code, i) => ({ code, label: VENUE_TYPE_LABELS[code], sortOrder: i, active: true })),
+  governorate: DEFAULT_CATALOG.governorates,
+  amenity: DEFAULT_CATALOG.amenities,
+  venue_type: DEFAULT_CATALOG.venueTypes,
 };
 
 export function knownCodes(kind: ContentKind): string[] {
@@ -148,7 +105,7 @@ async function loadCatalog(): Promise<Catalog> {
           lng: h.lng,
           active: h.active,
         }))
-      : NEIGHBORHOODS.map((h) => ({ id: null, ...h, active: true }));
+      : DEFAULT_CATALOG.neighborhoods;
   return {
     governorates: merge('governorate'),
     amenities: merge('amenity'),
@@ -161,6 +118,18 @@ async function loadCatalog(): Promise<Catalog> {
       approximate: p.approximate,
     })),
   };
+}
+
+/** A catalog neighborhood by slug or name (accents and case ignored), hidden ones included. */
+export async function findCatalogNeighborhood(
+  nameOrSlug: string,
+  governorate?: string | null,
+): Promise<CatalogNeighborhood | undefined> {
+  const slug = nameOrSlug.trim().toLowerCase();
+  const name = normalizeText(nameOrSlug);
+  const { neighborhoods } = await getCatalog();
+  const inArea = neighborhoods.filter((h) => !governorate || h.governorate === governorate);
+  return inArea.find((h) => h.slug === slug) ?? inArea.find((h) => normalizeText(h.name) === name);
 }
 
 // ── Writes ───────────────────────────────────────────────────────────────────

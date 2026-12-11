@@ -33,12 +33,18 @@ interface QueuePage {
   countsByStatus: Record<string, number>;
 }
 
-export function FulfilmentQueue() {
+export function FulfilmentQueue({
+  initialStatus = '',
+  initialPaymentStatus = '',
+}: {
+  initialStatus?: string;
+  initialPaymentStatus?: string;
+}) {
   const t = useTranslations('physicalMenu');
   const ta = useTranslations('physicalMenu.admin');
   const locale = useLocale() as Locale;
-  const [status, setStatus] = useState('');
-  const [paymentStatus, setPaymentStatus] = useState('');
+  const [status, setStatus] = useState(initialStatus);
+  const [paymentStatus, setPaymentStatus] = useState(initialPaymentStatus);
   const [kind, setKind] = useState('');
   const [q, setQ] = useState('');
   const [drafts, setDrafts] = useState(false);

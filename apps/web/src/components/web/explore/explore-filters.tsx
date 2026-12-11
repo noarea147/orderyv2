@@ -5,13 +5,13 @@ import {
   GOVERNORATES,
   VENUE_TYPES,
   isGovernorateCode,
-  neighborhoodsOf,
   priceLevelSymbols,
   type Locale,
 } from '@tawla/shared';
 import { Button, Label, NativeSelect, Switch, cn } from '@tawla/ui';
 import { LocateFixed, Star } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import { useCatalog } from '@/lib/use-catalog';
 import { amenityLabel, typeLabel } from '../format';
 import { csvValues, toggleCsv, type ExploreParams } from './params';
 
@@ -69,7 +69,8 @@ export function ExploreFilters({ params, onChange, onLocate, locating, hasLocati
   const amenities = csvValues(params.amenities);
   const prices = csvValues(params.priceLevel);
   const governorate = params.governorate && isGovernorateCode(params.governorate) ? params.governorate : '';
-  const hoods = governorate ? neighborhoodsOf(governorate) : [];
+  const { neighborhoods } = useCatalog();
+  const hoods = neighborhoods.filter((h) => h.governorate === governorate);
 
   return (
     <div className="space-y-6">
@@ -129,7 +130,7 @@ export function ExploreFilters({ params, onChange, onLocate, locating, hasLocati
             <option value="">{t('web.explore.anyNeighborhood')}</option>
             {hoods.map((h) => (
               <option key={h.slug} value={h.slug}>
-                {locale === 'ar' ? h.nameAr : h.name}
+                {locale === 'ar' && h.nameAr ? h.nameAr : h.name}
               </option>
             ))}
           </NativeSelect>

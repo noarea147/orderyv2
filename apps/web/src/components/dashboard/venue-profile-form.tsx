@@ -1,15 +1,8 @@
 'use client';
 
 import {
-  AMENITIES,
-  AMENITY_LABELS,
   DEFAULT_MAP_CENTER,
   GOVERNORATES,
-  VENUE_TYPES,
-  VENUE_TYPE_LABELS,
-  governorateName,
-  labelOf,
-  neighborhoodsOf,
   formatTunisianPhone,
   venueCreateSchema,
   type GovernorateCode,
@@ -18,6 +11,8 @@ import {
 import { FormField, Input, NativeSelect, Textarea } from '@tawla/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
+import { DEFAULT_CATALOG, catalogOptions } from '@/lib/catalog';
+import { useCatalog } from '@/lib/use-catalog';
 import { MapPinPicker } from './map-pin-picker';
 import { ToggleChips } from './toggle-chips';
 import type { BizVenueDto } from './types';
@@ -149,7 +144,8 @@ export function VenueProfileFields({
   const show = new Set(sections);
   const set = <K extends keyof VenueProfileValue>(key: K, v: VenueProfileValue[K]) => onChange({ ...value, [key]: v });
   const err = (field: string) => (errors[field] ? te(errors[field] as 'required') : undefined);
-  const suggestions = neighborhoodsOf(value.governorate);
+  const catalog = useCatalog();
+  const suggestions = catalog.neighborhoods.filter((h) => h.governorate === value.governorate);
 
   function pickNeighborhood(name: string) {
     const match = suggestions.find(
@@ -187,7 +183,7 @@ export function VenueProfileFields({
             </p>
             <ToggleChips
               label={t('onboarding.venueTypes')}
-              options={VENUE_TYPES.map((type) => ({ value: type, label: labelOf(VENUE_TYPE_LABELS[type], locale) }))}
+              options={catalogOptions(catalog.venueTypes, DEFAULT_CATALOG.venueTypes, value.types, locale)}
               value={value.types}
               max={4}
               onChange={(types) => set('types', types)}
@@ -210,11 +206,11 @@ export function VenueProfileFields({
                 value={value.governorate}
                 onChange={(e) => pickGovernorate(e.target.value as GovernorateCode)}
               >
-                {[...GOVERNORATES]
-                  .sort((a, b) => governorateName(a.code, locale).localeCompare(governorateName(b.code, locale), locale))
+                {catalogOptions(catalog.governorates, DEFAULT_CATALOG.governorates, [value.governorate], locale)
+                  .sort((a, b) => a.label.localeCompare(b.label, locale))
                   .map((g) => (
-                    <option key={g.code} value={g.code}>
-                      {governorateName(g.code, locale)}
+                    <option key={g.value} value={g.value}>
+                      {g.label}
                     </option>
                   ))}
               </NativeSelect>
@@ -233,7 +229,7 @@ export function VenueProfileFields({
             <datalist id={listId}>
               {suggestions.map((h) => (
                 <option key={h.slug} value={h.name}>
-                  {locale === 'ar' ? h.nameAr : h.city}
+                  {locale === 'ar' && h.nameAr ? h.nameAr : h.city}
                 </option>
               ))}
             </datalist>
@@ -286,7 +282,7 @@ export function VenueProfileFields({
           <p className="text-sm font-semibold">{t('ui.amenities')}</p>
           <ToggleChips
             label={t('ui.amenities')}
-            options={AMENITIES.map((a) => ({ value: a, label: labelOf(AMENITY_LABELS[a], locale) }))}
+            options={catalogOptions(catalog.amenities, DEFAULT_CATALOG.amenities, value.amenities, locale)}
             value={value.amenities}
             onChange={(amenities) => set('amenities', amenities)}
           />

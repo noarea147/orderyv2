@@ -25,3 +25,7 @@
 - **The HTTP endpoints of Better Auth's admin plugin are disabled** (`ADMIN_PLUGIN_PATHS`); the plugin only provides
   the role / ban fields. Every admin action goes through `/api/v1/admin/*` (guards + audit log), and `route()` refuses
   non-GET requests of a session that carries `impersonatedBy`.
+- **Who reads the catalog**: the venue form (onboarding, settings) and the `/explore` neighborhood filter through
+  `useCatalog()` (`src/lib/use-catalog.ts`, falls back to the shared constants), the typeahead and the `neighborhood`
+  filter of `GET /venues` through `getCatalog()`. A type / amenity the admin hides stays visible on venues that have it
+  selected. Labels on public pages, the mobile area picker and the SEO listings still use the shared constants.

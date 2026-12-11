@@ -33,6 +33,7 @@ import { decodeOffset, paginateOffset } from '../pagination';
 import { liveBanner } from './banners';
 import { boostsForArea, liveBoosts, recordImpressions } from './boosts';
 import { loadCardRows, planPriorityOf, toCard, type CardRow } from './cards';
+import { findCatalogNeighborhood } from '../admin/content';
 import { resolveArea, type AnalyticsSourceCode, type Area } from './context';
 import { loadHours, openStatusOf } from './hours';
 
@@ -259,9 +260,11 @@ export async function searchVenues(
       : bbox
         ? { lat: (bbox.minLat + bbox.maxLat) / 2, lng: (bbox.minLng + bbox.maxLng) / 2 }
         : null;
+  // Neighborhoods the admin added are not in the shared constants `resolveArea` knows.
+  const hood = query.neighborhood ? await findCatalogNeighborhood(query.neighborhood, query.governorate) : undefined;
   const area = resolveArea({
-    governorate: query.governorate,
-    neighborhood: query.neighborhood,
+    governorate: query.governorate ?? hood?.governorate,
+    neighborhood: hood?.name ?? query.neighborhood,
     lat: origin?.lat,
     lng: origin?.lng,
   });

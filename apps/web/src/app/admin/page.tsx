@@ -35,7 +35,7 @@ export default async function AdminHomePage() {
     { label: t('dashboard.queueFlagged'), count: data.queues.flaggedReviews, href: '/admin/moderation?filter=flagged' },
     { label: t('dashboard.queuePhysical'), count: data.queues.physicalToFulfil, href: '/admin/physical-orders' },
     { label: t('dashboard.queueUnverified'), count: data.venues.unverifiedPublished, href: '/admin/venues?verified=false&status=published' },
-    { label: t('dashboard.queueCash'), count: data.queues.pendingCashPayments, href: '/admin/physical-orders' },
+    { label: t('dashboard.queueCash'), count: data.queues.pendingCashPayments, href: '/admin/physical-orders?paymentStatus=pending' },
   ];
 
   return (
@@ -138,7 +138,7 @@ export default async function AdminHomePage() {
         <CardContent>
           <div className="flex flex-wrap gap-2">
             {PHYSICAL_MENU_STATUSES.map((s) => (
-              <Link key={s} href="/admin/physical-orders">
+              <Link key={s} href={`/admin/physical-orders?status=${s}`}>
                 <Badge variant={(data.physicalOrdersByStatus[s] ?? 0) > 0 ? 'secondary' : 'outline'} className="gap-1.5 px-3 py-1 text-sm">
                   {tPm(`statuses.${s}`)}
                   <span className="ltr-nums font-bold">{num(data.physicalOrdersByStatus[s] ?? 0)}</span>

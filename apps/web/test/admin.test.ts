@@ -34,8 +34,11 @@ import { GET as usersRoute } from '@/app/api/v1/admin/users/route';
 import { GET as venueRoute, PATCH as venuePatchRoute } from '@/app/api/v1/admin/venues/[venueId]/route';
 import { GET as venuesRoute } from '@/app/api/v1/admin/venues/route';
 import { GET as catalogRoute } from '@/app/api/v1/catalog/route';
+import { GET as suggestRoute } from '@/app/api/v1/search/suggest/route';
+import { GET as publicVenuesRoute } from '@/app/api/v1/venues/route';
 import { GET as meRoute } from '@/app/api/v1/me/route';
 import { auth } from '@/server/auth/auth';
+import { DEFAULT_CATALOG, catalogOptions } from '@/lib/catalog';
 import { getCatalog } from '@/server/admin/content';
 import { recomputeVenueRating } from '@/server/public/reviews';
 import { settlePayment } from '@/server/payments';
@@ -538,6 +541,19 @@ describe('content lists', () => {
     const dup = await call<ErrorBody>(neighborhoodsRoute, '/api/v1/admin/content/neighborhoods', { method: 'POST', as: 'admin', body });
     expect(dup.status).toBe(409);
 
+    // The search uses the same list: suggested while typing, and its slug filters the venues.
+    const suggested = async () =>
+      (await call<{ neighborhoods: { name: string; slug: string }[] }>(suggestRoute, '/api/v1/search/suggest?q=cube%20test')).body.neighborhoods;
+    expect(await suggested()).toEqual([{ name: 'Marsa Cube Test', governorate: 'tunis', slug: 'marsa-cube-test' }]);
+    const venue = await prisma.venue.findFirstOrThrow({ where: { status: 'published', governorate: 'tunis' } });
+    await prisma.venue.update({ where: { id: venue.id }, data: { neighborhood: 'Marsa Cube Test' } });
+    try {
+      const found = await call<{ items: { id: string }[] }>(publicVenuesRoute, '/api/v1/venues?neighborhood=marsa-cube-test');
+      expect(found.body.items.map((v) => v.id)).toEqual([venue.id]);
+    } finally {
+      await prisma.venue.update({ where: { id: venue.id }, data: { neighborhood: venue.neighborhood } });
+    }
+
     let catalog = await call<{ neighborhoods: { name: string }[] }>(catalogRoute, '/api/v1/catalog');
     expect(catalog.body.neighborhoods.some((n) => n.name === 'Marsa Cube Test')).toBe(true);
 
@@ -549,6 +565,7 @@ describe('content lists', () => {
     });
     catalog = await call(catalogRoute, '/api/v1/catalog');
     expect(catalog.body.neighborhoods.some((n) => n.name === 'Marsa Cube Test')).toBe(false);
+    expect(await suggested()).toEqual([]);
 
     const del = await call<{ deleted: boolean }>(neighborhoodDeleteRoute, `/api/v1/admin/content/neighborhoods/${res.body.id}`, {
       method: 'DELETE',
@@ -556,6 +573,16 @@ describe('content lists', () => {
       params: { id: res.body.id },
     });
     expect(del.body.deleted).toBe(true);
+  });
+
+  it('pickers show the admin labels, hide inactive entries but keep the ones already selected', () => {
+    const active = DEFAULT_CATALOG.amenities
+      .filter((a) => a.code !== 'parking')
+      .map((a) => (a.code === 'wifi' ? { ...a, label: { fr: 'Wi-Fi gratuit', ar: 'واي فاي مجاني', en: 'Free Wi-Fi' } } : a));
+    const options = (selected: string[]) => catalogOptions(active, DEFAULT_CATALOG.amenities, selected, 'fr');
+    expect(options([]).find((o) => o.value === 'wifi')?.label).toBe('Wi-Fi gratuit');
+    expect(options([]).some((o) => o.value === 'parking')).toBe(false);
+    expect(options(['parking']).some((o) => o.value === 'parking')).toBe(true);
   });
 
   it('amenity labels / visibility are editable; unknown codes are refused', async () => {
