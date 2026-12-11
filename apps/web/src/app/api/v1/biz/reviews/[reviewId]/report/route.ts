@@ -8,7 +8,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export const POST = route({
-  summary: 'Report a review to the Tawla moderators (fake, offensive, not a customer…)',
+  summary: 'Report a review to the Ordery moderators (fake, offensive, not a customer…)',
   tags: ['biz:reviews'],
   auth: 'user',
   params: z.object({ reviewId: idSchema }),

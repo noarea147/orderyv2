@@ -31,8 +31,8 @@ const scheme = process.env.EXPO_PUBLIC_APP_SCHEME || 'tawla';
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
-  name: 'Tawla',
-  slug: 'tawla',
+  name: 'Ordery',
+  slug: 'ordery',
   scheme,
   version: '1.0.0',
   orientation: 'portrait',
@@ -40,20 +40,20 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   userInterfaceStyle: 'light',
   backgroundColor: '#FBF7F1',
   ios: {
-    bundleIdentifier: 'tn.tawla.app',
+    bundleIdentifier: 'com.ordery.app',
     supportsTablet: true,
     associatedDomains: [`applinks:${appHost}`],
     infoPlist: {
       NSLocationWhenInUseUsageDescription:
-        'Tawla uses your approximate location only on your phone to show nearby cafés and restaurants.',
-      NSCameraUsageDescription: 'Tawla uses the camera only to scan table QR codes.',
-      NSCalendarsUsageDescription: 'Tawla adds the events you choose to your calendar.',
+        'Ordery uses your approximate location only on your phone to show nearby cafés and restaurants.',
+      NSCameraUsageDescription: 'Ordery uses the camera only to scan table QR codes.',
+      NSCalendarsUsageDescription: 'Ordery adds the events you choose to your calendar.',
       NSPhotoLibraryUsageDescription: 'Choose photos to add to your review.',
       ITSAppUsesNonExemptEncryption: false,
     },
   },
   android: {
-    package: 'tn.tawla.app',
+    package: 'com.ordery.app',
     ...(androidMapsKey ? { config: { googleMaps: { apiKey: androidMapsKey } } } : {}),
     adaptiveIcon: { foregroundImage: './assets/adaptive-icon.png', backgroundColor: '#A5411D' },
     permissions: [
@@ -88,7 +88,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'expo-camera',
       {
-        cameraPermission: 'Tawla uses the camera only to scan table QR codes.',
+        cameraPermission: 'Ordery uses the camera only to scan table QR codes.',
         recordAudioAndroid: false,
       },
     ],
@@ -96,14 +96,14 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       'expo-location',
       {
         locationWhenInUsePermission:
-          'Tawla uses your approximate location only on your phone to show nearby cafés and restaurants.',
+          'Ordery uses your approximate location only on your phone to show nearby cafés and restaurants.',
       },
     ],
     [
       'expo-image-picker',
       { photosPermission: 'Choose photos to add to your review.', cameraPermission: false },
     ],
-    ['expo-calendar', { calendarPermission: 'Tawla adds the events you choose to your calendar.' }],
+    ['expo-calendar', { calendarPermission: 'Ordery adds the events you choose to your calendar.' }],
     ['expo-notifications', { color: '#A5411D' }],
   ],
   experiments: {

@@ -107,12 +107,12 @@ describe('universal / app link association files', () => {
     const ios = appleAssociation();
     expect(ios.headers.get('content-type')).toContain('application/json');
     expect(await ios.json()).toEqual({
-      applinks: { details: [{ appIDs: ['ABCDE12345.tn.tawla.app'], components: [{ '/': '/v/*' }, { '/': '/q/*' }] }] },
+      applinks: { details: [{ appIDs: ['ABCDE12345.com.ordery.app'], components: [{ '/': '/v/*' }, { '/': '/q/*' }] }] },
     });
     const [statement] = (await assetLinks().json()) as [{ target: Record<string, unknown> }];
     expect(statement.target).toEqual({
       namespace: 'android_app',
-      package_name: 'tn.tawla.app',
+      package_name: 'com.ordery.app',
       sha256_cert_fingerprints: [sha.toUpperCase()],
     });
   });

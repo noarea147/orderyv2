@@ -190,7 +190,7 @@ export function buildOpenApiDocument(routes: DiscoveredRoute[], serverUrl: strin
       title: `${APP_NAME} API`,
       version: '1.0.0',
       description:
-        'REST API of the Tawla platform. Money is always an integer in millimes (1 DT = 1000). ' +
+        'REST API of the Ordery platform. Money is always an integer in millimes (1 DT = 1000). ' +
         'Errors use the envelope `{ error: { code, message, details? } }`. Lists paginate with an opaque `cursor`. ' +
         'Authentication endpoints live under `/api/v1/auth/*` (Better Auth).',
     },

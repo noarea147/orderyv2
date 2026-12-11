@@ -16,7 +16,7 @@ export const POST = route({
   handler: async ({ auth, params }) => {
     const ref = await requireVenueAccess(auth, params.venueId, 'venue:publish');
     if (ref.status === 'suspended') {
-      throw new ApiError('CONFLICT', 'A suspended venue can only be changed by Tawla', {
+      throw new ApiError('CONFLICT', 'A suspended venue can only be changed by Ordery', {
         details: { reason: 'suspended' },
       });
     }

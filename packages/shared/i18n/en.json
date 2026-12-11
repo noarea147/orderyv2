@@ -30,7 +30,7 @@
     }
   },
   "common": {
-    "appName": "Tawla",
+    "appName": "Ordery",
     "tagline": "Cafés and restaurants in Tunisia, with real menus and live prices",
     "save": "Save",
     "saving": "Saving…",
@@ -109,7 +109,7 @@
     "days": "{count} days",
     "minutes": "{count} min",
     "selected": "{count} selected",
-    "poweredBy": "Powered by Tawla",
+    "poweredBy": "Powered by Ordery",
     "empty": "Nothing here yet",
     "offline": "You are offline. Showing saved content.",
     "updatedAgo": "Updated {time} ago",
@@ -187,7 +187,7 @@
   "onboarding": {
     "chooseLanguage": "Choose your language",
     "locationTitle": "Find places near you",
-    "locationBody": "Tawla uses your location only on your phone to show nearby cafés and restaurants. It is never stored on our servers.",
+    "locationBody": "Ordery uses your location only on your phone to show nearby cafés and restaurants. It is never stored on our servers.",
     "allowLocation": "Allow location",
     "notNow": "Not now",
     "loginTitle": "Save your favorites",
@@ -204,7 +204,7 @@
     "openNow": "Open now near you",
     "eventsThisWeek": "Events this week",
     "topRatedIn": "Top rated in {area}",
-    "newOnTawla": "New on Tawla",
+    "newOnTawla": "New on Ordery",
     "emptyArea": "No places in this area yet. Try a wider area.",
     "useMyLocation": "Use my location",
     "chooseArea": "Choose an area"
@@ -426,9 +426,9 @@
     "title": "Scan a table QR code",
     "hint": "Point the camera at the QR code on your table or on the menu",
     "permissionTitle": "Camera access needed",
-    "permissionBody": "Tawla uses the camera only to scan QR codes.",
+    "permissionBody": "Ordery uses the camera only to scan QR codes.",
     "allowCamera": "Allow camera",
-    "notTawla": "This is not a Tawla QR code",
+    "notTawla": "This is not an Ordery QR code",
     "notFound": "This QR code is no longer active"
   },
   "profile": {
@@ -442,7 +442,7 @@
     "notifyReplies": "Replies to my reviews",
     "myReviews": "My reviews",
     "myOrders": "My orders",
-    "ownACafe": "Own a café? List it on Tawla",
+    "ownACafe": "Own a café? List it on Ordery",
     "logout": "Log out",
     "deleteAccount": "Delete my account",
     "deleteAccountConfirm": "Your personal data will be removed and your reviews anonymized. This cannot be undone.",
@@ -480,7 +480,7 @@
     "withoutAllergen": "No {allergen}",
     "allergenNotice": "Based on the allergens declared by the venue. If you have an allergy, please check with the staff.",
     "noFilterMatch": "No item matches these filters",
-    "getTheApp": "Get the Tawla app for faster ordering",
+    "getTheApp": "Get the Ordery app for faster ordering",
     "getApp": "Get the app",
     "dismiss": "Dismiss",
     "guestOrderTitle": "Order as a guest",
@@ -527,8 +527,8 @@
     "events": "Events",
     "staff": "Staff accounts",
     "analyticsDays": "{count}-day analytics",
-    "noBranding": "No Tawla branding on the QR menu",
-    "branding": "Tawla branding on the QR menu",
+    "noBranding": "No Ordery branding on the QR menu",
+    "branding": "Ordery branding on the QR menu",
     "priorityListing": "Priority in listings",
     "freeBoost": "1 free 7-day featured boost every month",
     "csvExport": "CSV exports",
@@ -564,7 +564,7 @@
       "outOfSync": "Physical menu out of sync",
       "checklistTitle": "Finish setting up",
       "draftBanner": "This place is not published yet",
-      "suspendedBanner": "This place was suspended by Tawla. Contact support."
+      "suspendedBanner": "This place was suspended by Ordery. Contact support."
     },
     "onboarding": {
       "title": "Set up your place",
@@ -751,7 +751,7 @@
       "replyPlaceholder": "Write a public reply",
       "replied": "Replied",
       "unreplied": "Not replied",
-      "report": "Report to Tawla",
+      "report": "Report to Ordery",
       "summary": "Rating summary",
       "trend": "Rating trend",
       "empty": "No reviews yet. Invite your guests to scan the QR code and review."
@@ -854,7 +854,7 @@
       },
       "pending": "Invitation sent",
       "remove": "Remove",
-      "acceptTitle": "Join {venue} on Tawla",
+      "acceptTitle": "Join {venue} on Ordery",
       "accept": "Accept invitation",
       "planRequired": "Staff accounts are included in the Pro plan",
       "empty": "You are the only one managing this place"
@@ -914,7 +914,7 @@
     "home": {
       "noVenue": "Add your café or restaurant: it takes about 10 minutes.",
       "startOnboarding": "Set up my place",
-      "statusPublished": "Live on Tawla",
+      "statusPublished": "Live on Ordery",
       "readyToPublish": "Everything required is ready: publish your place so customers can find it.",
       "draftMissing": "Not published yet: {count, plural, one {# required step left} other {# required steps left}}.",
       "continueSetup": "Continue setup",
@@ -1069,7 +1069,7 @@
       "visited": "visited {date}",
       "status": {
         "visible": "Visible",
-        "hidden": "Hidden by Tawla",
+        "hidden": "Hidden by Ordery",
         "flagged": "Under review"
       },
       "photo": "Photo from the review",
@@ -1086,10 +1086,10 @@
         "welcomeBack": "Thank you {name}! We look forward to welcoming you again very soon."
       },
       "replyPublished": "Reply published",
-      "reported": "Reported to Tawla",
-      "reportHint": "Report a review that is fake, offensive or not about your place. Tawla's team will check it.",
+      "reported": "Reported to Ordery",
+      "reportHint": "Report a review that is fake, offensive or not about your place. Ordery's team will check it.",
       "reportReason": "Why are you reporting it?",
-      "reportSent": "Report sent to Tawla"
+      "reportSent": "Report sent to Ordery"
     },
     "settingsUi": {
       "jumpTo": "Jump to",
@@ -1099,7 +1099,7 @@
         "published": "Published",
         "suspended": "Suspended"
       },
-      "verified": "Verified by Tawla",
+      "verified": "Verified by Ordery",
       "unpublished": "Your place is hidden from customers",
       "profileHint": "What customers see on your page, in search and on the map.",
       "orderingHint": "Let guests order from their table (QR) or for pickup.",
@@ -1125,7 +1125,7 @@
       "invitedEmail": "Invitation emailed to {email}",
       "shareLink": "Share this invitation link (valid 7 days):",
       "sendWhatsapp": "Send on WhatsApp",
-      "whatsappMessage": "Join the {venue} team on Tawla: {url}",
+      "whatsappMessage": "Join the {venue} team on Ordery: {url}",
       "team": "Team",
       "roleOf": "Role of {name}",
       "pendingInvites": "Pending invitations",
@@ -1209,7 +1209,7 @@
       "uploading": "Uploading {count}…"
     },
     "wizard": {
-      "subtitle": "A few steps and your place is on Tawla. You can stop at any time and continue later.",
+      "subtitle": "A few steps and your place is on Ordery. You can stop at any time and continue later.",
       "progress": "Setup steps",
       "businessHint": "The company or person that owns the place. Customers only see the display name.",
       "signedInAs": "Signed in as {name} ({email})",
@@ -1228,7 +1228,7 @@
       "coverHint": "Landscape, at least 1600 × 900 px",
       "publishHint": "Check how customers will see your place, then publish it.",
       "fixFirst": "Complete these steps first:",
-      "publishedHint": "Customers can now find your place on Tawla. Next: print your table QR codes.",
+      "publishedHint": "Customers can now find your place on Ordery. Next: print your table QR codes.",
       "nextTables": "Print my QR codes",
       "goDashboard": "Go to the dashboard"
     }
@@ -1236,7 +1236,7 @@
   "physicalMenu": {
     "ui": {
       "heroTitle": "Your menu on the wall, prices you change by hand",
-      "heroBody": "Order a printed menu built from your digital menu. Every price is made of removable digit tiles: when a price changes, Tawla tells you exactly which tiles to swap. No reprint.",
+      "heroBody": "Order a printed menu built from your digital menu. Every price is made of removable digit tiles: when a price changes, Ordery tells you exactly which tiles to swap. No reprint.",
       "howStep1": "Pick a template and the items to print",
       "howStep2": "Approve the print proof and receive your digit kit",
       "howStep3": "Change a price online, swap two tiles, done",
@@ -1363,7 +1363,7 @@
         "refunded": "Refunded"
       },
       "trackingTitle": "Tracking",
-      "trackingNote": "Note from Tawla",
+      "trackingNote": "Note from Ordery",
       "files": "Print files",
       "syncTitle": "Sync with your digital menu",
       "syncOk": "All {count} prices on this menu match your digital menu.",
@@ -1643,15 +1643,15 @@
     },
     "notify": {
       "verified": "{venue} is now verified",
-      "verifiedBody": "Your place shows the verified badge on Tawla.",
+      "verifiedBody": "Your place shows the verified badge on Ordery.",
       "suspended": "{venue} has been suspended",
-      "suspendedBody": "Your place is hidden from Tawla. Reason: {reason}. Contact us to restore it.",
+      "suspendedBody": "Your place is hidden from Ordery. Reason: {reason}. Contact us to restore it.",
       "reinstated": "{venue} is visible again",
-      "reinstatedBody": "Your place is back on Tawla.",
+      "reinstatedBody": "Your place is back on Ordery.",
       "cta": "Open my dashboard"
     },
     "venues": {
-      "subtitle": "Verify, suspend and fix the places listed on Tawla.",
+      "subtitle": "Verify, suspend and fix the places listed on Ordery.",
       "search": "Search",
       "searchPlaceholder": "Name, area, business or owner email",
       "verified": "Verification",
@@ -1826,7 +1826,7 @@
         "search_inline": "Search results"
       },
       "noBanners": "No banner here",
-      "adminPromo": "Tawla promotion",
+      "adminPromo": "Ordery promotion",
       "venue": "Place",
       "area": "Area",
       "dates": "Dates",
@@ -1926,7 +1926,7 @@
         "events": "Events",
         "staff": "Staff accounts",
         "csvExport": "CSV exports",
-        "noBranding": "No Tawla branding",
+        "noBranding": "No Ordery branding",
         "priorityListing": "Priority listing",
         "boosts": "Boosts",
         "banners": "Banners"
@@ -2082,13 +2082,13 @@
   },
   "emails": {
     "orderConfirmationSubject": "Your order at {venue}",
-    "staffInviteSubject": "You are invited to join {venue} on Tawla",
+    "staffInviteSubject": "You are invited to join {venue} on Ordery",
     "physicalMenuStatusSubject": "Your physical menu: {status}",
     "reviewReplySubject": "{venue} replied to your review",
     "bannerReviewedSubject": "Your banner campaign was reviewed",
-    "welcomeSubject": "Welcome to Tawla",
+    "welcomeSubject": "Welcome to Ordery",
     "greeting": "Hello {name},",
-    "footer": "Tawla — cafés and restaurants in Tunisia",
+    "footer": "Ordery — cafés and restaurants in Tunisia",
     "resetPasswordSubject": "Reset your {app} password",
     "resetPasswordBody": "You asked to change your password. Use this button to choose a new one; the link works for 1 hour.",
     "resetPasswordCta": "Choose a new password",
@@ -2121,7 +2121,7 @@
       "editor": "Editor"
     },
     "staffInvite": {
-      "body": "{inviter} invited you to join the {venue} team on Tawla as {role}.",
+      "body": "{inviter} invited you to join the {venue} team on Ordery as {role}.",
       "expires": "This invitation is valid for {days} days.",
       "cta": "Accept the invitation"
     },
@@ -2161,15 +2161,15 @@
       "featuredTitle": "Featured — {area}",
       "openNowTitle": "Open now — {area}",
       "browseAreas": "Browse by neighborhood",
-      "appTitle": "Tawla in your pocket",
+      "appTitle": "Ordery in your pocket",
       "appBody": "Cafés open around you, up-to-date menus, ordering from your table and a ping when your order is ready.",
       "appPoint1": "Scan the QR code on the table: the menu opens, even without the app.",
       "appPoint2": "Order and pay cash at the counter or by card with Konnect.",
       "appPoint3": "Follow your favorite places and never miss a match night or a concert.",
       "appSoon": "iOS and Android apps coming soon",
-      "useWeb": "Use Tawla on the web",
+      "useWeb": "Use Ordery on the web",
       "physicalTitle": "The printed menu whose prices you change by hand",
-      "physicalBody": "Every price is a slot of removable digit tiles. When you change a price in Tawla, the Swap Guide tells you exactly which tiles to remove and which to put in — no more reprinting.",
+      "physicalBody": "Every price is a slot of removable digit tiles. When you change a price in Ordery, the Swap Guide tells you exactly which tiles to remove and which to put in — no more reprinting.",
       "boardTitle": "Our menu",
       "guideTitle": "Swap Guide",
       "swapLine": "{item} — tile {position}: remove “{remove}”, put “{add}”",
@@ -2200,7 +2200,7 @@
       "titleCountry": "{type} in Tunisia",
       "tunisia": "Tunisia",
       "intro": "{count} hand-picked {type} in {area}: menus with prices, opening hours and genuine reviews.",
-      "metaDescription": "The best {type} in {area}: {count} places with up-to-date menus and prices, opening hours and reviews on Tawla.",
+      "metaDescription": "The best {type} in {area}: {count} places with up-to-date menus and prices, opening hours and reviews on Ordery.",
       "openMap": "View on the map",
       "seeAll": "See all {count} places",
       "empty": "No {type} listed in {area} yet.",
@@ -2270,7 +2270,7 @@
         "q1": "Can I start for free?",
         "q1a": "Yes. The Free plan lets you publish a venue with its menu, hours and photos, no credit card needed.",
         "q2": "How do the removable digits work?",
-        "q2a": "Every price on your printed menu is a slot of tiles. When a price changes in Tawla, the Swap Guide tells you which tiles to remove and add. A spare kit ships with the menu.",
+        "q2a": "Every price on your printed menu is a slot of tiles. When a price changes in Ordery, the Swap Guide tells you which tiles to remove and add. A spare kit ships with the menu.",
         "q3": "Do my customers need to install an app?",
         "q3a": "No. The table QR code opens the menu in the browser, with ordering if you enabled it.",
         "q4": "How do I get paid for orders?",
@@ -2396,7 +2396,7 @@
       "menuUpdated": "Menu updated {days} days ago",
       "menuUpdatedToday": "Menu updated today",
       "venuePage": "Photos, reviews and hours",
-      "poweredBy": "Powered by Tawla",
+      "poweredBy": "Powered by Ordery",
       "callWaiter": "Call the waiter",
       "requestBill": "Request the bill",
       "waiterCalled": "The staff has been notified",
@@ -2565,7 +2565,7 @@
       "costPerClick": "Cost per click: {amount}"
     },
     "banners": {
-      "intro": "A large image at the top of home or inside search results, for your area. Reviewed by Tawla before it goes online.",
+      "intro": "A large image at the top of home or inside search results, for your area. Reviewed by Ordery before it goes online.",
       "empty": "No banner campaign yet",
       "emptyHint": "Promote an opening, a new menu or an event with a banner.",
       "status": {

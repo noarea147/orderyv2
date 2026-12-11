@@ -7,7 +7,7 @@
  */
 
 /** `ios.bundleIdentifier` and `android.package` of `apps/mobile/app.config.ts`. */
-export const MOBILE_APP_ID = 'tn.tawla.app';
+export const MOBILE_APP_ID = 'com.ordery.app';
 
 /** `/.well-known/apple-app-site-association`, or `null` when `IOS_TEAM_ID` is missing / invalid. */
 export function appleAppSiteAssociation(teamId = process.env.IOS_TEAM_ID) {

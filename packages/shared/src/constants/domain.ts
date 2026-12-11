@@ -1,8 +1,8 @@
 /** Domain enums, state machines and platform-wide defaults. */
 
 /** Product name. Change it here only. */
-export const APP_NAME = 'Tawla';
-export const APP_NAME_AR = 'طاولة';
+export const APP_NAME = 'Ordery';
+export const APP_NAME_AR = 'أوردري';
 export const APP_SCHEME = 'tawla';
 export const CURRENCY = 'TND';
 export const TIME_ZONE = 'Africa/Tunis';

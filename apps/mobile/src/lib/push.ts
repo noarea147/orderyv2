@@ -24,7 +24,7 @@ export function configureNotificationHandler(): void {
   });
   if (Platform.OS === 'android') {
     void Notifications.setNotificationChannelAsync('default', {
-      name: 'Tawla',
+      name: 'Ordery',
       importance: Notifications.AndroidImportance.HIGH,
       lightColor: '#A5411D',
     });

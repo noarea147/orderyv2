@@ -106,7 +106,7 @@ export const env = {
     return value === 'smtp' || value === 'resend' ? value : 'console';
   },
   get emailFrom(): string {
-    return str('EMAIL_FROM', 'Tawla <no-reply@tawla.local>');
+    return str('EMAIL_FROM', 'Ordery <no-reply@ordery.local>');
   },
   get resendApiKey(): string {
     return str('RESEND_API_KEY');

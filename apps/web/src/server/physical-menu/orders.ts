@@ -507,7 +507,7 @@ export async function updateDraft(
 export async function cancelOrder(auth: AuthContext, id: string): Promise<PhysicalMenuOrderView> {
   const order = await requireOrder(auth, id, 'physical_menu:order');
   if (!['draft', 'proof_ready', 'approved'].includes(order.status)) {
-    throw new ApiError('INVALID_TRANSITION', 'A paid order can only be cancelled by Tawla support', {
+    throw new ApiError('INVALID_TRANSITION', 'A paid order can only be cancelled by Ordery support', {
       details: { status: order.status },
     });
   }

@@ -387,7 +387,7 @@ eas build -p all --profile production && eas submit -p android && eas submit -p 
 | `preview` | internal APK / ad hoc | staging |
 | `production` | store builds, version code incremented | production |
 
-**Store submission.** The identifier is `tn.tawla.app` on both stores. You need an Apple Developer and a Google Play
+**Store submission.** The identifier is `com.ordery.app` on both stores. You need an Apple Developer and a Google Play
 account; Google wants the first upload by hand and a service-account key for the next ones. The forms ask for a privacy policy
 (`/legal/privacy`), a way to delete the account (Profile → Delete account), a test account, and why the app uses the camera (table
 QR codes), location (places nearby, never stored) and calendar (events).

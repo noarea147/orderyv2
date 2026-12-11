@@ -66,12 +66,12 @@ eas build -p ios --profile production && eas submit -p ios
 
 Universal links: `app.config.ts` declares `applinks:<APP host>` (iOS) and verified Android intent filters for
 `https://<APP host>/v/*` and `/q/*`. The web app serves `/.well-known/apple-app-site-association` and
-`/.well-known/assetlinks.json` for `tn.tawla.app` once `IOS_TEAM_ID` and `ANDROID_SHA256_CERT` are set on the web
+`/.well-known/assetlinks.json` for `com.ordery.app` once `IOS_TEAM_ID` and `ANDROID_SHA256_CERT` are set on the web
 deployment (404 until then).
 
 Maps: `react-native-maps` with the default provider. iOS uses Apple Maps; on Android the map draws
 OpenStreetMap tiles (`UrlTile`, `mapType="none"`), but the view itself is the Google Maps SDK, which crashes
-without an API key. Create a "Maps SDK for Android" key (no charge for native maps), restrict it to `tn.tawla.app`
+without an API key. Create a "Maps SDK for Android" key (no charge for native maps), restrict it to `com.ordery.app`
 and the signing SHA-1, and give it to the build:
 `eas env:create --name GOOGLE_MAPS_ANDROID_API_KEY --value <key> --environment production` (and `preview`,
 `development`). `app.config.ts` puts it in `android.config.googleMaps.apiKey`. Builds without a key do not crash: the

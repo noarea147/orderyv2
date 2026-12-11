@@ -51,7 +51,7 @@ import {
 
 describe('constants', () => {
   it('APP_NAME is a single constant', () => {
-    expect(APP_NAME).toBe('Tawla');
+    expect(APP_NAME).toBe('Ordery');
   });
 
   it('has the 24 governorates with unique codes and slugs, all inside Tunisia', () => {

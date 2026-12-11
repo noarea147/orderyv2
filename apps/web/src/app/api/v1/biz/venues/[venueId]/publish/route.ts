@@ -17,7 +17,7 @@ export const POST = route({
   handler: async ({ auth, params, now }) => {
     const ref = await requireVenueAccess(auth, params.venueId, 'venue:publish');
     if (ref.status === 'suspended' && !auth.isAdmin) {
-      throw new ApiError('FORBIDDEN', 'This venue is suspended by Tawla', {
+      throw new ApiError('FORBIDDEN', 'This venue is suspended by Ordery', {
         details: { reason: 'suspended' },
       });
     }
