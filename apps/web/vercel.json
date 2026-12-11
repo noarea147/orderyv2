@@ -1,6 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
+  "regions": [
+    "fra1"
+  ],
   "installCommand": "cd ../.. && pnpm install --frozen-lockfile --filter @tawla/web...",
   "buildCommand": "cd ../.. && node scripts/vercel-build.mjs",
   "crons": [{ "path": "/api/cron/daily", "schedule": "5 23 * * *" }]

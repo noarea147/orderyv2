@@ -319,6 +319,7 @@ Migrations alone leave the database without plans, prices or print templates; ea
 6. **Deploy.** Production builds migrate and bootstrap the database first; preview builds never touch it, so give them
    their own database.
 
+Functions run in `fra1` (Frankfurt, `regions` in `vercel.json`): keep the database in the same region.
 Functions do not share memory, so live order updates rely on the 5-second polling, and streams end at the plan's time
 limit (clients reconnect). Prefer B or C if the order board is your main use.
 
