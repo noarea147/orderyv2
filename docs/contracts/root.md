@@ -76,5 +76,6 @@ A new workspace package must be added to the `manifests` stage of the Dockerfile
 
 ## docker-compose
 
+Host ports overridable by env (`POSTGRES_PORT`, `MINIO_PORT`, `MINIO_CONSOLE_PORT`, `MAILPIT_SMTP_PORT`, `MAILPIT_UI_PORT`); every service has a healthcheck.
 `postgres:16-alpine` (5432, tawla/tawla/tawla), `minio` (Chainguard image; 9000 API, 9001 console, root `tawla` / `tawla-secret`) with a
 one-shot `minio-init` that creates the public-read bucket `tawla`, `mailpit` (SMTP 1025, UI 8025).
