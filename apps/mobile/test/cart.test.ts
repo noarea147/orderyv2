@@ -1,4 +1,4 @@
-import { EMPTY_CART, addLine, cartCount, cartTotal, lineKey, setLineQty, unitPrice } from '@/lib/cart';
+import { EMPTY_CART, addLine, cartCount, cartFromReorder, cartTotal, lineKey, setLineQty, unitPrice } from '@/lib/cart';
 import { pickupSlots } from '@/lib/orders';
 import { orderingModes } from '@/lib/venue';
 
@@ -70,5 +70,45 @@ describe('cart math (integer millimes)', () => {
     expect(orderingModes(v, { ...table, venueId: 'other' })).toEqual([]);
     expect(orderingModes({ ...v, ordering: { ...v.ordering, pickup: true } }, null)).toEqual(['pickup']);
     expect(orderingModes({ ...v, ordering: { ...v.ordering, enabled: false } }, table)).toEqual([]);
+  });
+});
+
+describe('"Order again"', () => {
+  it('builds a new cart from the lines the server re-validated, in the app language', () => {
+    const changes = [{ code: 'sold_out' as const, item: { fr: 'Ojja' } }];
+    const cart = cartFromReorder(
+      {
+        venue,
+        changes,
+        lines: [
+          {
+            itemId: 'i1',
+            name: { fr: 'Café au lait', ar: 'قهوة بالحليب' },
+            variant: { id: 'v2', name: 'Grand', nameAr: 'كبير', nameEn: null },
+            options: [{ id: 'o1', name: 'Avoine', nameAr: null, nameEn: 'Oat' }],
+            unitMillimes: 5500,
+            qty: 2,
+            note: null,
+          },
+        ],
+      },
+      'ar',
+    );
+    expect(cart).toMatchObject({ venueId: 'v1', venueSlug: 'cafe', venueName: 'Café', changes, note: '' });
+    expect(cart.lines).toEqual([
+      {
+        key: lineKey('i1', 'v2', ['o1'], null),
+        itemId: 'i1',
+        name: 'قهوة بالحليب',
+        variantId: 'v2',
+        variantName: 'كبير',
+        optionIds: ['o1'],
+        optionNames: ['Avoine'],
+        unitMillimes: 5500,
+        qty: 2,
+        note: null,
+      },
+    ]);
+    expect(cartTotal(cart.lines)).toBe(11000);
   });
 });

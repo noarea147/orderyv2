@@ -6,6 +6,8 @@ import {
   REVIEW_MAX_PHOTOS,
   REVIEW_MAX_TEXT_LENGTH,
 } from '../constants/domain';
+import { pickTranslation, toLocale, translate } from '../i18n';
+import { formatTND } from '../money';
 import { isValidRRule } from '../rrule';
 import {
   csvArray,
@@ -20,6 +22,7 @@ import {
   lngSchema,
   localDateSchema,
   millimesSchema,
+  optionalTranslationsSchema,
   optionalUrlSchema,
   orderStatusSchema,
   orderTypeSchema,
@@ -95,9 +98,22 @@ export const orderItemDtoSchema = z.object({
   id: idSchema,
   itemId: idSchema.nullable(),
   variantId: idSchema.nullable(),
+  /** French name (+ variant) at order time. */
   nameSnapshot: z.string(),
+  /** The same name per language; null on older orders. Show it with `orderItemName()`. */
+  nameTranslations: optionalTranslationsSchema.nullish(),
   options: z.array(
-    z.object({ group: z.string(), name: z.string(), extraMillimes: z.number().int() }),
+    z.object({
+      /** Missing on older orders. */
+      optionId: idSchema.optional(),
+      group: z.string(),
+      groupAr: z.string().nullish(),
+      groupEn: z.string().nullish(),
+      name: z.string(),
+      nameAr: z.string().nullish(),
+      nameEn: z.string().nullish(),
+      extraMillimes: z.number().int(),
+    }),
   ),
   unitMillimes: z.number().int(),
   qty: z.number().int(),
@@ -134,6 +150,93 @@ export const orderDtoSchema = z.object({
 });
 export type OrderItemDto = z.infer<typeof orderItemDtoSchema>;
 export type OrderDto = z.infer<typeof orderDtoSchema>;
+
+/** Name of an order line in a language (older orders only have the French snapshot). */
+export function orderItemName(
+  item: Pick<OrderItemDto, 'nameSnapshot' | 'nameTranslations'>,
+  locale: string,
+): string {
+  return pickTranslation(item.nameTranslations, locale) || item.nameSnapshot;
+}
+
+/** Name of a chosen option in a language. */
+export function orderOptionName(
+  option: { name: string; nameAr?: string | null; nameEn?: string | null },
+  locale: string,
+): string {
+  if (locale === 'ar' && option.nameAr) return option.nameAr;
+  if (locale === 'en' && option.nameEn) return option.nameEn;
+  return option.name;
+}
+
+// ── "Order again" ────────────────────────────────────────────────────────────
+export const REORDER_CHANGE_CODES = [
+  'removed',
+  'sold_out',
+  'menu_not_active',
+  'variant_gone',
+  'option_removed',
+  'price_changed',
+] as const;
+
+/** One thing that differs between a past order and what can be ordered now. */
+export const reorderChangeSchema = z.object({
+  code: z.enum(REORDER_CHANGE_CODES),
+  item: optionalTranslationsSchema,
+  /** `option_removed` */
+  option: optionalTranslationsSchema.optional(),
+  /** `price_changed`: unit price then and now. */
+  fromMillimes: z.number().int().optional(),
+  toMillimes: z.number().int().optional(),
+  /** `menu_not_active`: hours of the menu. */
+  activeFrom: z.string().optional(),
+  activeTo: z.string().optional(),
+});
+export type ReorderChange = z.infer<typeof reorderChangeSchema>;
+
+export const reorderLineSchema = z.object({
+  itemId: idSchema,
+  name: optionalTranslationsSchema,
+  variant: z
+    .object({
+      id: idSchema,
+      name: z.string(),
+      nameAr: z.string().nullish(),
+      nameEn: z.string().nullish(),
+    })
+    .nullable(),
+  options: z.array(
+    z.object({
+      id: idSchema,
+      name: z.string(),
+      nameAr: z.string().nullish(),
+      nameEn: z.string().nullish(),
+    }),
+  ),
+  /** Current unit price (variant + options). */
+  unitMillimes: z.number().int(),
+  qty: z.number().int(),
+  note: z.string().nullable(),
+});
+export type ReorderLine = z.infer<typeof reorderLineSchema>;
+
+/** `GET /orders/:id/reorder`: the lines of a past order that can be ordered now, and what changed. */
+export const reorderResponseSchema = z.object({
+  venue: z.object({ id: idSchema, slug: z.string(), name: z.string() }),
+  lines: z.array(reorderLineSchema),
+  changes: z.array(reorderChangeSchema),
+});
+export type ReorderResponse = z.infer<typeof reorderResponseSchema>;
+
+/** A change as a sentence for the customer. */
+export function reorderChangeText(change: ReorderChange, locale: string): string {
+  return translate(locale, `order.reorderChange.${change.code}`, {
+    item: pickTranslation(change.item, locale),
+    option: pickTranslation(change.option, locale),
+    from: change.activeFrom ?? formatTND(change.fromMillimes ?? 0, toLocale(locale)),
+    to: change.activeTo ?? formatTND(change.toMillimes ?? 0, toLocale(locale)),
+  });
+}
 
 /** Payload of SSE messages on `/orders/:id/stream` and the board stream. */
 export const orderEventSchema = z.object({

@@ -3,8 +3,8 @@
  * notification (and a push for the moments that matter, "Ready" above all); guests follow the
  * live status page instead. Staff get an in-app "new order" notification.
  */
-import { prisma, type OrderStatus } from '@tawla/db';
-import { formatTND, toLocale, translate } from '@tawla/shared';
+import { prisma, readTranslations, type OrderStatus } from '@tawla/db';
+import { formatTND, orderItemName, toLocale, translate } from '@tawla/shared';
 import { notify, notifyMany, venueRecipients } from '../notifications';
 import type { OrderRow } from './dto';
 
@@ -62,11 +62,17 @@ export async function notifyCustomerStatus(order: OrderRow): Promise<void> {
   );
 }
 
-export async function notifyCustomerItemUnavailable(order: OrderRow, itemName: string): Promise<void> {
+export async function notifyCustomerItemUnavailable(
+  order: OrderRow,
+  line: Pick<OrderRow['items'][number], 'nameSnapshot' | 'nameTranslations'>,
+): Promise<void> {
   if (!order.userId) return;
   const locale = await localeOf(order.userId);
   const params = {
-    item: itemName,
+    item: orderItemName(
+      { nameSnapshot: line.nameSnapshot, nameTranslations: readTranslations(line.nameTranslations) },
+      locale,
+    ),
     venue: order.venue.name,
     total: formatTND(order.totalMillimes, locale),
   };

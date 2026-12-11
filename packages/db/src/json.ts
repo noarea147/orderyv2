@@ -51,8 +51,14 @@ export function readImageList(json: unknown): ImageVariants[] {
 }
 
 export interface OrderOptionSnapshot {
+  /** Menu option the customer picked; missing on orders placed before it was stored. */
+  optionId?: string;
   group: string;
+  groupAr?: string;
+  groupEn?: string;
   name: string;
+  nameAr?: string;
+  nameEn?: string;
   extraMillimes: number;
 }
 
@@ -66,7 +72,12 @@ export function readOrderOptions(json: unknown): OrderOptionSnapshot[] {
     const name = str(entry.name);
     const extra = entry.extraMillimes;
     if (group && name && typeof extra === 'number' && Number.isInteger(extra)) {
-      out.push({ group, name, extraMillimes: extra });
+      const option: OrderOptionSnapshot = { group, name, extraMillimes: extra };
+      for (const key of ['optionId', 'groupAr', 'groupEn', 'nameAr', 'nameEn'] as const) {
+        const value = str(entry[key]);
+        if (value !== undefined) option[key] = value;
+      }
+      out.push(option);
     }
   }
   return out;

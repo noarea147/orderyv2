@@ -199,7 +199,7 @@ export async function markOrderItemUnavailable(
   } else {
     const payment = await paymentOf(order.id);
     publishOrder(fresh, 'updated', payment?.id ?? null);
-    await notifyCustomerItemUnavailable(fresh, line.nameSnapshot);
+    await notifyCustomerItemUnavailable(fresh, line);
   }
   const payment = await paymentOf(order.id);
   return toOrderDto(fresh, { staff: true, paymentId: payment?.id ?? null });

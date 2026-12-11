@@ -1,6 +1,6 @@
 'use client';
 
-import { ORDER_BOARD_COLUMNS, type Locale, type OrderStatus } from '@tawla/shared';
+import { ORDER_BOARD_COLUMNS, orderItemName, type Locale, type OrderStatus } from '@tawla/shared';
 import {
   Button,
   Dialog,
@@ -53,6 +53,7 @@ export function OrderBoard({ venueId, venueName, permissions, features }: Orders
   const [rejecting, setRejecting] = useState<{ order: OrderView; mode: 'rejected' | 'cancelled' } | null>(null);
   const [reason, setReason] = useState('');
   const [unavailable, setUnavailable] = useState<{ order: OrderView; itemId: string } | null>(null);
+  const unavailableLine = unavailable?.order.items.find((i) => i.id === unavailable.itemId);
   const known = useRef<Set<string> | null>(null);
 
   const board = useQuery({
@@ -413,7 +414,7 @@ export function OrderBoard({ venueId, venueName, permissions, features }: Orders
             <DialogTitle>{t('markUnavailable')}</DialogTitle>
             <DialogDescription>
               {to('unavailableConfirm', {
-                item: unavailable?.order.items.find((i) => i.id === unavailable.itemId)?.nameSnapshot ?? '',
+                item: unavailableLine ? orderItemName(unavailableLine, locale) : '',
               })}
             </DialogDescription>
           </DialogHeader>

@@ -4,6 +4,7 @@
  * belongs to the item, options belong to the item, at most `maxSelectable` options per group,
  * item available and on a menu that is active now).
  */
+import { readTranslations, type OrderOptionSnapshot } from '@tawla/db/json';
 import {
   isMenuActive,
   lineTotal,
@@ -12,19 +13,26 @@ import {
   sumMillimes,
   type OrderItemInput,
   type TimeHM,
+  type Translations,
 } from '@tawla/shared';
 import { ApiError } from '../errors';
 
 export interface CatalogVariant {
   id: string;
   name: string;
+  nameAr?: string | null;
+  nameEn?: string | null;
   priceMillimes: number;
 }
 
 export interface CatalogOption {
   id: string;
   group: string;
+  groupAr?: string | null;
+  groupEn?: string | null;
   name: string;
+  nameAr?: string | null;
+  nameEn?: string | null;
   extraMillimes: number;
   maxSelectable: number;
 }
@@ -46,7 +54,8 @@ export interface PricedOrderLine {
   itemId: string;
   variantId: string | null;
   nameSnapshot: string;
-  options: { group: string; name: string; extraMillimes: number }[];
+  nameTranslations: Translations;
+  options: OrderOptionSnapshot[];
   /** Unit price including the variant and the option extras. */
   unitMillimes: number;
   qty: number;
@@ -56,6 +65,30 @@ export interface PricedOrderLine {
 export interface PricedOrder {
   lines: PricedOrderLine[];
   totalMillimes: number;
+}
+
+/** "Latte (Grand)" in every language the item or the variant is translated to. */
+function lineNames(item: CatalogItem, variant: CatalogVariant | null): Translations {
+  const names = readTranslations(item.name);
+  const fr = pickTranslation(item.name, 'fr');
+  const named = (name: string, size: string | undefined) => (size ? `${name} (${size})` : name);
+  const out: Translations = { fr: named(fr, variant?.name) };
+  if (names.ar || variant?.nameAr) out.ar = named(names.ar || fr, variant?.nameAr || variant?.name);
+  if (names.en || variant?.nameEn) out.en = named(names.en || fr, variant?.nameEn || variant?.name);
+  return out;
+}
+
+function optionSnapshot(o: CatalogOption): OrderOptionSnapshot {
+  return {
+    optionId: o.id,
+    group: o.group,
+    ...(o.groupAr ? { groupAr: o.groupAr } : {}),
+    ...(o.groupEn ? { groupEn: o.groupEn } : {}),
+    name: o.name,
+    ...(o.nameAr ? { nameAr: o.nameAr } : {}),
+    ...(o.nameEn ? { nameEn: o.nameEn } : {}),
+    extraMillimes: o.extraMillimes,
+  };
 }
 
 function invalid(index: number, field: string, message: string): ApiError {
@@ -140,7 +173,8 @@ export function priceOrder(
       itemId: item.id,
       variantId: variant?.id ?? null,
       nameSnapshot: variant ? `${name} (${variant.name})` : name,
-      options: chosen.map((o) => ({ group: o.group, name: o.name, extraMillimes: o.extraMillimes })),
+      nameTranslations: lineNames(item, variant),
+      options: chosen.map(optionSnapshot),
       unitMillimes,
       qty: line.qty,
       note: line.note?.trim() || null,

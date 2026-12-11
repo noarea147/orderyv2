@@ -1,6 +1,6 @@
 'use client';
 
-import { TIME_ZONE, type Locale, type OrderStatus } from '@tawla/shared';
+import { TIME_ZONE, orderItemName, orderOptionName, type Locale, type OrderStatus } from '@tawla/shared';
 import {
   Badge,
   Button,
@@ -122,9 +122,9 @@ export function OrderCard({ order, nowMs, isNew, busy, onStatus, onReject, onUna
           <li key={item.id} className={cn('flex items-start gap-2', item.unavailable && 'text-muted-foreground')}>
             <span className="ltr-nums min-w-7 rounded-md bg-muted px-1.5 text-center text-sm font-bold">{item.qty}</span>
             <div className="min-w-0 flex-1 text-sm">
-              <p className={cn('font-semibold', item.unavailable && 'line-through')}>{item.nameSnapshot}</p>
+              <p className={cn('font-semibold', item.unavailable && 'line-through')}>{orderItemName(item, locale)}</p>
               {item.options.length > 0 ? (
-                <p className="text-muted-foreground">{item.options.map((o) => o.name).join(' · ')}</p>
+                <p className="text-muted-foreground">{item.options.map((o) => orderOptionName(o, locale)).join(' · ')}</p>
               ) : null}
               {item.note ? <p className="font-medium text-warning-foreground">“{item.note}”</p> : null}
               {item.unavailable ? <Badge variant="neutral">{to('unavailable')}</Badge> : null}
@@ -134,7 +134,7 @@ export function OrderCard({ order, nowMs, isNew, busy, onStatus, onReject, onUna
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                aria-label={t('markUnavailable') + ` — ${item.nameSnapshot}`}
+                aria-label={t('markUnavailable') + ` — ${orderItemName(item, locale)}`}
                 title={t('markUnavailable')}
                 onClick={() => onUnavailable(order, item.id)}
               >

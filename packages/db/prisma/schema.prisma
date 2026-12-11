@@ -967,10 +967,13 @@ model OrderItem {
   orderId      String
   itemId       String?
   variantId    String?
-  /// Snapshot `[{ group, name, extraMillimes }]`.
+  /// Snapshot `[{ optionId?, group, groupAr?, groupEn?, name, nameAr?, nameEn?, extraMillimes }]`.
   options      Json    @default("[]")
-  /// Item name (+ variant) at order time.
+  /// Item name (+ variant) at order time, in French.
   nameSnapshot String
+  /// The same name in every language the menu had at order time: `{ fr, ar?, en? }`.
+  /// Null on orders placed before this column existed (`nameSnapshot` is shown).
+  nameTranslations Json?
   /// Unit price including the variant and option extras.
   unitMillimes Int
   qty          Int

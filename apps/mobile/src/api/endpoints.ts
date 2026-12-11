@@ -6,6 +6,7 @@ import {
   type MeUpdateInput,
   type OrderCreateInput,
   type QrContext,
+  type ReorderResponse,
   type ReviewDto,
   type ReviewUpsertInput,
   type VenueDetail,
@@ -13,6 +14,7 @@ import {
   homeFeedSchema,
   meSchema,
   qrContextSchema,
+  reorderResponseSchema,
   venueDetailSchema,
   venueMenuResponseSchema,
 } from '@tawla/shared';
@@ -157,6 +159,12 @@ export const endpoints = {
     api.get<OrderView>(`/orders/${enc(id)}`, { token: token ?? undefined }),
   cancelOrder: (id: string, token?: string | null) =>
     api.post<OrderView>(`/orders/${enc(id)}/cancel${token ? `?token=${enc(token)}` : ''}`),
+  /** "Order again": what can still be ordered from a past order, re-priced, and what changed. */
+  reorder: (id: string, token?: string | null) =>
+    request<ReorderResponse>('GET', `/orders/${enc(id)}/reorder`, {
+      query: { token: token ?? undefined },
+      schema: reorderResponseSchema,
+    }),
   myOrders: (cursor?: string | null) =>
     api.get<Paginated<OrderView>>('/me/orders', { cursor, limit: 20 }),
   initPayment: (paymentId: string, returnUrl: string, token?: string | null) =>

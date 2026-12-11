@@ -1,4 +1,4 @@
-import { normalizeTunisianPhone } from '@tawla/shared';
+import { normalizeTunisianPhone, reorderChangeText } from '@tawla/shared';
 import * as Crypto from 'expo-crypto';
 import { type Href, router } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
@@ -139,6 +139,15 @@ export default function CartScreen() {
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.background }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
       <ScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.lg, paddingBottom: 140 }} keyboardShouldPersistTaps="handled">
         <Text variant="heading">{cart.venueName}</Text>
+
+        {cart.changes?.length ? (
+          <Card style={{ backgroundColor: colors.accent, gap: spacing.xs }} testID="reorder-changes">
+            <Text weight="700">{t('order.reorderTitle')}</Text>
+            {cart.changes.map((c, i) => (
+              <Text key={i}>• {reorderChangeText(c, locale)}</Text>
+            ))}
+          </Card>
+        ) : null}
 
         <Card style={{ gap: spacing.md }}>
           {cart.lines.map((l) => (

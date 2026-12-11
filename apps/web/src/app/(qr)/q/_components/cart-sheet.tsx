@@ -114,7 +114,6 @@ export function CartSheet({ open, onOpenChange, qrToken, venue, context, menus, 
         token: order.accessToken ?? '',
         number: order.number,
         at: order.createdAt,
-        lines: cart.lines,
       });
       cart.clear();
       idem.reset();

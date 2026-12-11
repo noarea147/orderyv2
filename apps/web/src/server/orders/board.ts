@@ -2,8 +2,10 @@
  * Business side reads: the live board (active orders + recently served + service requests +
  * the ordering toggles) and the order history with filters and CSV export.
  */
-import { prisma, type Prisma } from '@tawla/db';
+import { prisma, readOrderOptions, readTranslations, type Prisma } from '@tawla/db';
 import {
+  orderItemName,
+  orderOptionName,
   formatTND,
   ORDER_ACTIVE_STATUSES,
   localDayBounds,
@@ -169,14 +171,13 @@ const TZ_FORMAT = new Intl.DateTimeFormat('fr-TN', {
   hour12: false,
 });
 
-function itemsText(order: OrderRow): string {
+function itemsText(order: OrderRow, locale: Locale): string {
   return order.items
     .filter((i) => !i.unavailable)
     .map((i) => {
-      const options = Array.isArray(i.options)
-        ? (i.options as { name?: string }[]).map((o) => o.name).filter(Boolean).join(', ')
-        : '';
-      return `${i.qty}× ${i.nameSnapshot}${options ? ` (${options})` : ''}`;
+      const options = readOrderOptions(i.options).map((o) => orderOptionName(o, locale)).join(', ');
+      const name = orderItemName({ nameSnapshot: i.nameSnapshot, nameTranslations: readTranslations(i.nameTranslations) }, locale);
+      return `${i.qty}× ${name}${options ? ` (${options})` : ''}`;
     })
     .join(' | ');
 }
@@ -204,7 +205,7 @@ export async function exportHistoryCsv(
       translate(locale, `order.status.${o.status}`),
       o.guestName ?? o.user?.name ?? '',
       o.guestPhone ?? o.user?.phoneNumber ?? '',
-      itemsText(o),
+      itemsText(o, locale),
       formatTND(o.totalMillimes, locale),
       o.totalMillimes,
       o.paymentMethod,

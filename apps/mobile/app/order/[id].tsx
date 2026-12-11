@@ -1,4 +1,11 @@
-import { ORDER_CUSTOMER_CANCELLABLE, type OrderStatus } from '@tawla/shared';
+import {
+  ORDER_CUSTOMER_CANCELLABLE,
+  type OrderStatus,
+  type ReorderChange,
+  orderItemName,
+  orderOptionName,
+  reorderChangeText,
+} from '@tawla/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
 import * as Notifications from 'expo-notifications';
@@ -16,6 +23,7 @@ import { tableLabel } from '@/components/TableBanner';
 import { Text } from '@/components/Text';
 import { Card, EmptyState, ErrorState, Pill, Skeleton } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
+import { cartFromReorder, cartStore } from '@/lib/cart';
 import { money, timeText } from '@/lib/format';
 import { tokenForOrder } from '@/lib/orders';
 import { payOrder } from '@/lib/payment';
@@ -61,6 +69,9 @@ export default function OrderScreen() {
   const key = ['order', id];
   const prevStatus = useRef<OrderStatus | null>(null);
   const [paying, setPaying] = useState(false);
+  const [reordering, setReordering] = useState(false);
+  /** "Order again" found nothing that can be ordered now: why, line by line. */
+  const [notOrderable, setNotOrderable] = useState<ReorderChange[] | null>(null);
 
   const stream = useOrderStream(id, token, (o) => qc.setQueryData(key, o));
   const q = useQuery({
@@ -149,6 +160,23 @@ export default function OrderScreen() {
     }
   };
 
+  const orderAgain = async () => {
+    setReordering(true);
+    try {
+      const plan = await endpoints.reorder(id, token);
+      if (plan.lines.length === 0) {
+        setNotOrderable(plan.changes);
+        return;
+      }
+      cartStore.set(cartFromReorder(plan, locale));
+      router.push('/cart');
+    } catch (e) {
+      Alert.alert(isApiError(e) && e.code === 'ORDERING_DISABLED' ? t('errors.orderingDisabled') : t('errors.generic'));
+    } finally {
+      setReordering(false);
+    }
+  };
+
   return (
     <ScrollView
       style={{ backgroundColor: colors.background }}
@@ -207,8 +235,8 @@ export default function OrderScreen() {
           <View key={it.id} style={[styles.item, it.unavailable && { opacity: 0.5 }]}>
             <Text weight="700">{it.qty}×</Text>
             <View style={{ flex: 1 }}>
-              <Text style={it.unavailable ? { textDecorationLine: 'line-through' } : undefined}>{it.nameSnapshot}</Text>
-              {it.options.length ? <Text variant="caption">{it.options.map((o) => o.name).join(' · ')}</Text> : null}
+              <Text style={it.unavailable ? { textDecorationLine: 'line-through' } : undefined}>{orderItemName(it, locale)}</Text>
+              {it.options.length ? <Text variant="caption">{it.options.map((o) => orderOptionName(o, locale)).join(' · ')}</Text> : null}
               {it.note ? <Text variant="caption">“{it.note}”</Text> : null}
             </View>
             <Text>{money(it.unitMillimes * it.qty, locale)}</Text>
@@ -240,6 +268,17 @@ export default function OrderScreen() {
 
       {needsPayment ? <Button icon="card-outline" label={t('mobile.payNow')} loading={paying} onPress={() => void pay()} size="lg" /> : null}
       {canCancel ? <Button testID="cancel-order" label={t('order.cancel')} variant="outline" onPress={cancel} /> : null}
+      {notOrderable ? (
+        <Card style={{ gap: spacing.xs }} testID="reorder-none">
+          <Text weight="700">{t('order.reorderNone')}</Text>
+          {notOrderable.map((c, i) => (
+            <Text key={i}>• {reorderChangeText(c, locale)}</Text>
+          ))}
+        </Card>
+      ) : null}
+      {failed || order.status === 'served' ? (
+        <Button testID="order-again" icon="refresh-outline" label={t('order.reorder')} loading={reordering} onPress={() => void orderAgain()} size="lg" />
+      ) : null}
       <Button label={t('mobile.backToMenu')} variant="ghost" onPress={() => router.push(`/venue/${order.venueSlug}` as Href)} />
     </ScrollView>
   );

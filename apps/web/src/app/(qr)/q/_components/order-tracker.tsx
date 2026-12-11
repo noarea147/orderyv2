@@ -1,6 +1,15 @@
 'use client';
 
-import { ORDER_BOARD_COLUMNS, TIME_ZONE, type Locale, type OrderStatus } from '@tawla/shared';
+import {
+  ORDER_BOARD_COLUMNS,
+  TIME_ZONE,
+  orderItemName,
+  orderOptionName,
+  reorderChangeText,
+  type Locale,
+  type OrderStatus,
+  type ReorderResponse,
+} from '@tawla/shared';
 import {
   Badge,
   Button,
@@ -19,12 +28,12 @@ import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
-import { api } from '@/lib/api-client';
+import { api, isApiClientError } from '@/lib/api-client';
 import { playChime } from '@/lib/chime';
 import { useEventStream } from '@/lib/use-event-stream';
 import type { OrderView } from '@/server/orders/dto';
-import { contrastOn, useCart, useDeviceOrders, useTick } from './store';
-import { money } from './types';
+import { contrastOn, useCart, useTick } from './store';
+import { money, reorderCartLines } from './types';
 
 interface Props {
   initial: OrderView;
@@ -94,7 +103,9 @@ export function OrderTracker({ initial, serverNow, accessToken, qrToken, themeCo
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const cart = useCart(order.venueId);
-  const { orders: deviceOrders } = useDeviceOrders(order.venueId);
+  const [reordering, setReordering] = useState(false);
+  /** Set when the past order cannot be repeated as it was: the guest decides what to do. */
+  const [reorderPlan, setReorderPlan] = useState<ReorderResponse | null>(null);
   const previous = useRef<OrderStatus>(initial.status);
   const [clockOffsetMs] = useState(() => Date.parse(serverNow) - Date.now());
   useTick(30_000);
@@ -158,10 +169,24 @@ export function OrderTracker({ initial, serverNow, accessToken, qrToken, themeCo
     }
   };
 
-  const orderAgain = () => {
-    const saved = deviceOrders.find((o) => o.id === order.id);
-    if (saved?.lines?.length) cart.replace(saved.lines);
+  const fillCart = (plan: ReorderResponse) => {
+    cart.replace(reorderCartLines(plan.lines, locale));
+    toast.success(t('order.reorderAdded'));
     router.push(`/q/${qrToken}`);
+  };
+
+  const orderAgain = async () => {
+    setReordering(true);
+    try {
+      const plan = await api.get<ReorderResponse>(`/orders/${order.id}/reorder`, { query: { token: accessToken } });
+      if (plan.changes.length === 0 && plan.lines.length > 0) fillCart(plan);
+      else setReorderPlan(plan);
+    } catch (error) {
+      const disabled = isApiClientError(error) && error.code === 'ORDERING_DISABLED';
+      toast.error(disabled ? t('errors.orderingDisabled') : t('errors.generic'));
+    } finally {
+      setReordering(false);
+    }
   };
 
   const style = { '--venue': themeColor, '--venue-fg': contrastOn(themeColor), '--venue-soft': `${themeColor}1a` } as CSSProperties;
@@ -260,10 +285,10 @@ export function OrderTracker({ initial, serverNow, accessToken, qrToken, themeCo
             <li key={item.id} className={cn('flex justify-between gap-3 py-2 text-sm', item.unavailable && 'text-muted-foreground')}>
               <div>
                 <p className={cn('font-medium', item.unavailable && 'line-through')}>
-                  <span className="ltr-nums">{item.qty}×</span> {item.nameSnapshot}
+                  <span className="ltr-nums">{item.qty}×</span> {orderItemName(item, locale)}
                 </p>
                 {item.options.length > 0 ? (
-                  <p className="text-xs text-muted-foreground">{item.options.map((o) => o.name).join(' · ')}</p>
+                  <p className="text-xs text-muted-foreground">{item.options.map((o) => orderOptionName(o, locale)).join(' · ')}</p>
                 ) : null}
                 {item.note ? <p className="text-xs italic text-muted-foreground">“{item.note}”</p> : null}
                 {item.unavailable ? <Badge variant="neutral">{t('ordering.status.unavailable')}</Badge> : null}
@@ -313,11 +338,33 @@ export function OrderTracker({ initial, serverNow, accessToken, qrToken, themeCo
           </Button>
         ) : null}
         {closed || order.status === 'served' ? (
-          <Button type="button" className="bg-[var(--venue)] text-[var(--venue-fg)] hover:opacity-90" onClick={orderAgain}>
+          <Button type="button" className="bg-[var(--venue)] text-[var(--venue-fg)] hover:opacity-90" loading={reordering} onClick={orderAgain} data-testid="order-again">
             {t('order.reorder')}
           </Button>
         ) : null}
       </div>
+
+      <Dialog open={reorderPlan !== null} onOpenChange={(open) => !open && setReorderPlan(null)}>
+        <DialogContent className="max-w-sm" data-testid="reorder-changes">
+          <DialogHeader>
+            <DialogTitle>{t('order.reorderTitle')}</DialogTitle>
+            <DialogDescription>{reorderPlan?.lines.length === 0 ? t('order.reorderNone') : t('order.reorder')}</DialogDescription>
+          </DialogHeader>
+          <ul className="list-disc space-y-1 ps-5 text-sm">
+            {reorderPlan?.changes.map((change, index) => <li key={index}>{reorderChangeText(change, locale)}</li>)}
+          </ul>
+          <DialogFooter>
+            <Button type="button" variant="ghost" onClick={() => setReorderPlan(null)}>
+              {t('common.back')}
+            </Button>
+            {reorderPlan && reorderPlan.lines.length > 0 ? (
+              <Button type="button" onClick={() => fillCart(reorderPlan)} data-testid="reorder-continue">
+                {t('order.reorderContinue')}
+              </Button>
+            ) : null}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={confirmCancel} onOpenChange={setConfirmCancel}>
         <DialogContent className="max-w-sm">

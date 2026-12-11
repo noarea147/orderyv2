@@ -28,8 +28,6 @@ export interface DeviceOrder {
   token: string;
   number: string;
   at: string;
-  /** Cart lines, so "Order again" can refill the cart after a failed online payment. */
-  lines?: CartLine[];
 }
 
 const listeners = new Set<() => void>();

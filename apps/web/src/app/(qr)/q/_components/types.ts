@@ -1,6 +1,6 @@
-import type { ImageVariants, Locale, MenuDto, MenuItemDto, OptionDto, VariantDto } from '@tawla/shared';
+import type { ImageVariants, Locale, MenuDto, MenuItemDto, OptionDto, ReorderLine, VariantDto } from '@tawla/shared';
 import { formatTND, pickTranslation } from '@tawla/shared';
-import type { CartLine } from './store';
+import { lineKey, type CartLine } from './store';
 
 export interface QrMenuVenue {
   id: string;
@@ -43,7 +43,11 @@ export function itemDescription(item: Pick<MenuItemDto, 'description'>, locale: 
 }
 
 /** "Grand · Lait d'avoine" */
-export function lineDetail(variant: VariantDto | null, options: OptionDto[], locale: Locale): string {
+export function lineDetail(
+  variant: Pick<VariantDto, 'name' | 'nameAr' | 'nameEn'> | null,
+  options: Pick<OptionDto, 'name' | 'nameAr' | 'nameEn'>[],
+  locale: Locale,
+): string {
   return [variant ? variantName(variant, locale) : null, ...options.map((o) => optionName(o, locale))]
     .filter(Boolean)
     .join(' · ');
@@ -65,6 +69,25 @@ export function cartLineLabels(
   const options = item.options.filter((o) => line.optionIds.includes(o.id));
   if ((line.variantId && !variant) || options.length !== line.optionIds.length) return { name, detail: line.detail };
   return { name, detail: lineDetail(variant, options, locale) };
+}
+
+/** "Order again": lines re-validated by the server, as cart lines. */
+export function reorderCartLines(lines: ReorderLine[], locale: Locale): CartLine[] {
+  return lines.map((line) => {
+    const variantId = line.variant?.id ?? null;
+    const optionIds = line.options.map((o) => o.id);
+    return {
+      key: lineKey(line.itemId, variantId, optionIds, line.note),
+      itemId: line.itemId,
+      variantId,
+      optionIds,
+      qty: line.qty,
+      note: line.note,
+      name: pickTranslation(line.name, locale),
+      detail: lineDetail(line.variant, line.options, locale),
+      unitMillimes: line.unitMillimes,
+    };
+  });
 }
 
 /** Lowest price customers can pay for an item (variants included). */

@@ -59,3 +59,10 @@
 - **Order ready while the phone is locked**: the alert (chime, vibration, toast, tab title) is replayed when the guest
   comes back to the page. Web Push for guests (service worker + VAPID) is not built in v1; signed-in app users get Expo push.
 - **Allergen chips** filter on what the venue declared and always show the "check with the staff" notice.
+- **Order line names per language**: `OrderItem.nameTranslations` (`{ fr, ar?, en? }`, nullable) and the option snapshot
+  (`nameAr/nameEn/groupAr/groupEn`) freeze every menu language at order time. Show them with `orderItemName()` /
+  `orderOptionName()` of `@tawla/shared`; orders placed before the column fall back to the French `nameSnapshot`.
+- **"Order again"** (`GET /orders/:id/reorder`, guest token or owner of the order) writes nothing: it returns the lines
+  that can be ordered now, at today's prices, plus a list of changes (removed, sold out, menu not active, size gone,
+  option gone, price changed). The QR page asks before filling the cart when something changed; the app shows the
+  changes above the cart. Options are matched by id, or by French name for orders that predate the stored ids.

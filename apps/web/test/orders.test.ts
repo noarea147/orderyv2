@@ -1,9 +1,11 @@
 import { prisma } from '@tawla/db';
 import { SEED_MAIN_VENUE } from '@tawla/db/seed-constants';
+import { reorderChangeText, type ReorderResponse } from '@tawla/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { POST as createRoute } from '@/app/api/v1/orders/route';
 import { GET as getRoute } from '@/app/api/v1/orders/[orderId]/route';
 import { POST as cancelRoute } from '@/app/api/v1/orders/[orderId]/cancel/route';
+import { GET as reorderRoute } from '@/app/api/v1/orders/[orderId]/reorder/route';
 import { GET as streamRoute } from '@/app/api/v1/orders/[orderId]/stream/route';
 import { GET as myOrdersRoute } from '@/app/api/v1/me/orders/route';
 import { PATCH as statusRoute } from '@/app/api/v1/biz/orders/[orderId]/route';
@@ -16,6 +18,7 @@ import { POST as initRoute } from '@/app/api/v1/payments/[id]/init/route';
 import { POST as serviceRoute } from '@/app/api/v1/service-requests/route';
 import { PATCH as ackRoute } from '@/app/api/v1/biz/service-requests/[requestId]/route';
 import { settlePayment } from '@/server/payments';
+import { planReorder } from '@/server/orders/reorder';
 import { priceOrder, type CatalogItem } from '@/server/orders/pricing';
 import { channels, subscribe, type SseEvent } from '@/server/sse';
 import type { OrderView } from '@/server/orders/dto';
@@ -111,11 +114,154 @@ describe('pricing (pure)', () => {
     expect(Number.isInteger(priced.totalMillimes)).toBe(true);
   });
 
+  it('snapshots the names in every menu language and the option ids', () => {
+    const translated: CatalogItem = {
+      ...item,
+      name: { fr: 'Latte', ar: 'لاتيه' },
+      variants: [{ id: 'v1', name: 'Grand', nameAr: 'كبير', nameEn: 'Large', priceMillimes: 7500 }],
+      options: [{ ...item.options[0]!, nameAr: 'شوفان', groupEn: 'Milk' }],
+    };
+    const line = priceOrder(new Map([['i1', translated]]), [{ itemId: 'i1', variantId: 'v1', optionIds: ['o1'], qty: 1 }], now).lines[0]!;
+    // No English item name: the French one, with the English size.
+    expect(line.nameTranslations).toEqual({ fr: 'Latte (Grand)', ar: 'لاتيه (كبير)', en: 'Latte (Large)' });
+    expect(line.options).toEqual([
+      { optionId: 'o1', group: 'Lait', groupEn: 'Milk', name: 'Avoine', nameAr: 'شوفان', extraMillimes: 1000 },
+    ]);
+    const plain = priceOrder(catalog, [{ itemId: 'i1', variantId: 'v1', optionIds: [], qty: 1 }], now).lines[0]!;
+    expect(plain.nameTranslations).toEqual({ fr: 'Latte (Grand)' });
+  });
+
   it('enforces the max per option group, variants and option ownership', () => {
     expect(() => priceOrder(catalog, [{ itemId: 'i1', variantId: 'v1', optionIds: ['o1', 'o2'], qty: 1 }], now)).toThrow(/At most 1/);
     expect(() => priceOrder(catalog, [{ itemId: 'i1', optionIds: [], qty: 1 }], now)).toThrow();
     expect(() => priceOrder(catalog, [{ itemId: 'i1', variantId: 'v1', optionIds: ['zz'], qty: 1 }], now)).toThrow();
     expect(() => priceOrder(catalog, [{ itemId: 'i1', variantId: 'v1', optionIds: ['o3', 'o3'], qty: 1 }], now)).toThrow();
+  });
+});
+
+describe('order again (pure)', () => {
+  const base: CatalogItem = {
+    id: 'i1',
+    name: { fr: 'Latte', en: 'Latte' },
+    priceMillimes: 6000,
+    available: true,
+    menuActiveFrom: null,
+    menuActiveTo: null,
+    variants: [{ id: 'v1', name: 'Grand', nameEn: 'Large', priceMillimes: 7500 }],
+    options: [
+      { id: 'o1', group: 'Lait', name: 'Avoine', extraMillimes: 1000, maxSelectable: 1 },
+      { id: 'o3', group: 'Sirop', name: 'Vanille', extraMillimes: 500, maxSelectable: 2 },
+    ],
+  };
+  const past = {
+    itemId: 'i1',
+    variantId: 'v1',
+    nameSnapshot: 'Latte (Grand)',
+    nameTranslations: { fr: 'Latte (Grand)', en: 'Latte (Large)' },
+    options: [
+      { optionId: 'o1', group: 'Lait', name: 'Avoine', extraMillimes: 1000 },
+      { optionId: 'o3', group: 'Sirop', name: 'Vanille', extraMillimes: 500 },
+    ],
+    unitMillimes: 9000,
+    qty: 2,
+    note: null,
+  };
+  const now = new Date(AFTERNOON);
+  const plan = (item: CatalogItem | null, lines = [past]) => planReorder(lines, new Map(item ? [['i1', item]] : []), now);
+
+  it('repeats an unchanged order as it was', () => {
+    const { lines, changes } = plan(base);
+    expect(changes).toEqual([]);
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatchObject({ itemId: 'i1', variant: { id: 'v1', nameEn: 'Large' }, unitMillimes: 9000, qty: 2 });
+    expect(lines[0]?.options.map((o) => o.id)).toEqual(['o1', 'o3']);
+  });
+
+  it('drops what cannot be ordered and says why', () => {
+    expect(plan(null)).toMatchObject({ lines: [], changes: [{ code: 'removed', item: { en: 'Latte (Large)' } }] });
+    expect(plan({ ...base, available: false })).toMatchObject({ lines: [], changes: [{ code: 'sold_out' }] });
+    expect(plan({ ...base, menuActiveFrom: '07:00', menuActiveTo: '11:00' })).toMatchObject({
+      lines: [],
+      changes: [{ code: 'menu_not_active', activeFrom: '07:00', activeTo: '11:00' }],
+    });
+    // The size was deleted: the foreign key is now null.
+    expect(plan({ ...base, variants: [{ id: 'v2', name: 'Petit', priceMillimes: 6000 }] }, [{ ...past, variantId: null as never }])).toMatchObject({
+      lines: [],
+      changes: [{ code: 'variant_gone' }],
+    });
+  });
+
+  it('re-prices, keeps the remaining options and never mistakes a missing option for a price change', () => {
+    const dearer = plan({ ...base, variants: [{ ...base.variants[0]!, priceMillimes: 8000 }] });
+    expect(dearer.lines[0]?.unitMillimes).toBe(9500);
+    expect(dearer.changes).toEqual([
+      { code: 'price_changed', item: { fr: 'Latte (Grand)', en: 'Latte (Large)' }, fromMillimes: 9000, toMillimes: 9500 },
+    ]);
+    const noOat = plan({ ...base, options: [base.options[1]!] });
+    expect(noOat.lines[0]).toMatchObject({ unitMillimes: 8000, options: [{ id: 'o3' }] });
+    expect(noOat.changes.map((c) => c.code)).toEqual(['option_removed']);
+  });
+
+  it('matches the options of older orders by name and merges lines that became identical', () => {
+    const old = { ...past, options: past.options.map(({ optionId: _, ...o }) => o) as never };
+    expect(plan(base, [old]).lines[0]?.options.map((o) => o.id)).toEqual(['o1', 'o3']);
+    const { lines } = plan({ ...base, options: [base.options[1]!] }, [past, { ...past, options: [past.options[1]!], unitMillimes: 8000, qty: 1 }]);
+    expect(lines).toHaveLength(1);
+    expect(lines[0]?.qty).toBe(3);
+  });
+
+  it('explains every change in the customer language', () => {
+    const change = { code: 'price_changed' as const, item: { fr: 'Latte', ar: 'لاتيه' }, fromMillimes: 4500, toMillimes: 5000 };
+    expect(reorderChangeText(change, 'fr')).toBe('Latte : 5,000 DT au lieu de 4,500 DT');
+    expect(reorderChangeText(change, 'ar')).toContain('لاتيه');
+    expect(reorderChangeText({ code: 'menu_not_active', item: { fr: 'Pancakes' }, activeFrom: '07:00', activeTo: '12:00' }, 'en')).toBe(
+      'Pancakes is served from 07:00 to 12:00',
+    );
+  });
+});
+
+describe('GET /orders/:id/reorder', () => {
+  const again = (orderId: string, token?: string, at = MORNING) =>
+    call<ReorderResponse & ErrorBody>(reorderRoute, `/api/v1/orders/${orderId}/reorder${token ? `?token=${token}` : ''}`, {
+      params: { orderId },
+      headers: { 'x-tawla-now': at },
+    });
+
+  it('returns lines that POST /orders accepts, with today’s prices', async () => {
+    const first = await place();
+    expect(first.status).toBe(201);
+    expect(first.body.items[0]?.nameTranslations?.ar).toBeTruthy();
+    expect(first.body.items[0]?.options[0]?.optionId).toBe(CAPPUCCINO.optionIds[0]);
+    expect((await again(first.body.id)).status).toBe(404); // the guest token is required
+
+    const same = await again(first.body.id, first.body.accessToken);
+    expect(same.status).toBe(200);
+    expect(same.body.changes).toEqual([]);
+    expect(same.body.venue.slug).toBe(SEED_MAIN_VENUE.slug);
+
+    const before = await prisma.menuItem.findUniqueOrThrow({ where: { id: EXPRESS.itemId } });
+    await prisma.menuItem.update({ where: { id: EXPRESS.itemId }, data: { priceMillimes: before.priceMillimes + 200 } });
+    try {
+      const res = await again(first.body.id, first.body.accessToken);
+      expect(res.body.changes).toMatchObject([
+        { code: 'price_changed', fromMillimes: before.priceMillimes, toMillimes: before.priceMillimes + 200 },
+      ]);
+      const second = await place({
+        body: {
+          items: res.body.lines.map((l) => ({
+            itemId: l.itemId,
+            variantId: l.variant?.id ?? null,
+            optionIds: l.options.map((o) => o.id),
+            qty: l.qty,
+            note: l.note,
+          })),
+        },
+      });
+      expect(second.status).toBe(201);
+      expect(second.body.totalMillimes).toBe(first.body.totalMillimes + 200);
+    } finally {
+      await prisma.menuItem.update({ where: { id: EXPRESS.itemId }, data: { priceMillimes: before.priceMillimes } });
+    }
   });
 });
 

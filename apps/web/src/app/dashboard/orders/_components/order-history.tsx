@@ -1,6 +1,6 @@
 'use client';
 
-import { ORDER_STATUSES, TIME_ZONE, type Locale, type OrderStatus, type OrderType } from '@tawla/shared';
+import { ORDER_STATUSES, TIME_ZONE, orderItemName, type Locale, type OrderStatus, type OrderType } from '@tawla/shared';
 import {
   Badge,
   Button,
@@ -176,7 +176,7 @@ export function OrderHistory({ venueId, permissions, features }: OrdersScreenPro
                     <span className="line-clamp-2 text-sm">
                       {order.items
                         .filter((i) => !i.unavailable)
-                        .map((i) => `${i.qty}× ${i.nameSnapshot}`)
+                        .map((i) => `${i.qty}× ${orderItemName(i, locale)}`)
                         .join(', ')}
                     </span>
                   </TableCell>

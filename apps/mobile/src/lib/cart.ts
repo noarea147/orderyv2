@@ -1,6 +1,7 @@
-import type { MenuItemDto, OptionDto, VariantDto } from '@tawla/shared';
+import type { MenuItemDto, OptionDto, ReorderChange, ReorderResponse, VariantDto } from '@tawla/shared';
 import { ORDER_MAX_QTY_PER_ITEM, lineTotal, sumMillimes } from '@tawla/shared';
 
+import { itemName, optionName, variantName } from './menu';
 import { STORAGE_KEYS } from './storage';
 import { createStore, useStore } from './store';
 
@@ -25,6 +26,8 @@ export interface Cart {
   venueName: string | null;
   lines: CartLine[];
   note: string;
+  /** "Order again": what differs from the past order, shown above the lines until checkout. */
+  changes?: ReorderChange[];
 }
 
 export const EMPTY_CART: Cart = { venueId: null, venueSlug: null, venueName: null, lines: [], note: '' };
@@ -81,6 +84,33 @@ export function setLineQty(cart: Cart, key: string, qty: number): Cart {
           l.key === key ? { ...l, qty: Math.min(ORDER_MAX_QTY_PER_ITEM, qty) } : l,
         );
   return lines.length ? { ...cart, lines } : { ...EMPTY_CART };
+}
+
+/** "Order again": a new cart with the lines of a past order that the server re-validated. */
+export function cartFromReorder(plan: ReorderResponse, locale: string): Cart {
+  return {
+    ...EMPTY_CART,
+    venueId: plan.venue.id,
+    venueSlug: plan.venue.slug,
+    venueName: plan.venue.name,
+    changes: plan.changes,
+    lines: plan.lines.map((l) => {
+      const variantId = l.variant?.id ?? null;
+      const optionIds = l.options.map((o) => o.id);
+      return {
+        key: lineKey(l.itemId, variantId, optionIds, l.note),
+        itemId: l.itemId,
+        name: itemName({ name: { ...l.name, fr: l.name.fr ?? '' } }, locale),
+        variantId,
+        variantName: l.variant ? variantName(l.variant, locale) : null,
+        optionIds,
+        optionNames: l.options.map((o) => optionName(o, locale)),
+        unitMillimes: l.unitMillimes,
+        qty: l.qty,
+        note: l.note,
+      };
+    }),
+  };
 }
 
 export const cartStore = createStore<Cart>(EMPTY_CART, STORAGE_KEYS.cart);

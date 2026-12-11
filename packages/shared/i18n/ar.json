@@ -345,6 +345,18 @@
     "history": "طلباتي",
     "noOrders": "لم تقم بأي طلب بعد",
     "reorder": "اطلب مجددًا",
+    "reorderTitle": "ما تغيّر منذ هذا الطلب",
+    "reorderNone": "لا شيء من هذا الطلب متوفر حاليًا.",
+    "reorderContinue": "متابعة",
+    "reorderAdded": "أُعيد طلبك إلى السلة",
+    "reorderChange": {
+      "removed": "{item}: لم يعد في القائمة",
+      "sold_out": "{item}: نفد",
+      "menu_not_active": "{item}: يُقدَّم من {from} إلى {to}",
+      "variant_gone": "{item}: هذا الحجم لم يعد متوفرًا",
+      "option_removed": "{item}: «{option}» لم يعد متوفرًا",
+      "price_changed": "{item}: {to} بدلًا من {from}"
+    },
     "paid": "مدفوع",
     "payAtCounter": "الدفع عند الصندوق",
     "paymentPending": "الدفع قيد الانتظار",

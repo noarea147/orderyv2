@@ -52,7 +52,7 @@ function fieldError(field: string, message: string): ApiError {
 }
 
 /** Loads the orderable catalog for the requested item ids (only items of this venue's menus). */
-async function loadCatalog(venueId: string, itemIds: string[]): Promise<Map<string, CatalogItem>> {
+export async function loadCatalog(venueId: string, itemIds: string[]): Promise<Map<string, CatalogItem>> {
   const rows = await prisma.menuItem.findMany({
     where: { id: { in: [...new Set(itemIds)] }, section: { menu: { venueId } } },
     select: {
@@ -61,9 +61,19 @@ async function loadCatalog(venueId: string, itemIds: string[]): Promise<Map<stri
       priceMillimes: true,
       available: true,
       section: { select: { menu: { select: { activeFrom: true, activeTo: true } } } },
-      variants: { select: { id: true, name: true, priceMillimes: true } },
+      variants: { select: { id: true, name: true, nameAr: true, nameEn: true, priceMillimes: true } },
       options: {
-        select: { id: true, group: true, name: true, extraMillimes: true, maxSelectable: true },
+        select: {
+          id: true,
+          group: true,
+          groupAr: true,
+          groupEn: true,
+          name: true,
+          nameAr: true,
+          nameEn: true,
+          extraMillimes: true,
+          maxSelectable: true,
+        },
       },
     },
   });
@@ -269,7 +279,8 @@ export async function createOrder(input: OrderCreateInput, ctx: CreateOrderConte
               itemId: line.itemId,
               variantId: line.variantId,
               nameSnapshot: line.nameSnapshot,
-              options: line.options as Prisma.InputJsonValue,
+              nameTranslations: line.nameTranslations as Prisma.InputJsonValue,
+              options: line.options as unknown as Prisma.InputJsonValue,
               unitMillimes: line.unitMillimes,
               qty: line.qty,
               note: line.note,

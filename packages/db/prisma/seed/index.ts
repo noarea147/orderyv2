@@ -91,12 +91,16 @@ const json = (value: unknown): Json => JSON.parse(JSON.stringify(value)) as Json
 interface SeedVariant {
   id: string;
   fr: string;
+  ar: string;
+  en: string;
   priceMillimes: number;
 }
 interface SeedOption {
   id: string;
   group: string;
   fr: string;
+  ar: string;
+  en: string;
   extraMillimes: number;
 }
 interface SeedItem {
@@ -551,7 +555,7 @@ export async function runSeed(
             priceMillimes,
             order: i,
           });
-          return { id, fr: variant.fr, priceMillimes };
+          return { id, fr: variant.fr, ar: variant.ar, en: variant.en, priceMillimes };
         });
         const itemOptions: SeedOption[] = (def.options ?? []).map((option, i) => {
           const id = `seed_opt_${nn}_${def.key}_${i + 1}`;
@@ -568,7 +572,7 @@ export async function runSeed(
             maxSelectable: option.max,
             order: i,
           });
-          return { id, group: option.group, fr: option.fr, extraMillimes: option.extra };
+          return { id, group: option.group, fr: option.fr, ar: option.ar, en: option.en, extraMillimes: option.extra };
         });
 
         const available = v.n === 1 || def.core ? true : !rng.chance(0.04);
@@ -1153,11 +1157,21 @@ export async function runSeed(
         itemId: item.id,
         variantId: variant?.id ?? null,
         options: chosen.map((o) => ({
+          optionId: o.id,
           group: o.group,
+          groupAr: OPTION_GROUP_TRANSLATIONS[o.group]?.ar,
+          groupEn: OPTION_GROUP_TRANSLATIONS[o.group]?.en,
           name: o.fr,
+          nameAr: o.ar,
+          nameEn: o.en,
           extraMillimes: o.extraMillimes,
         })),
         nameSnapshot: variant ? `${item.def.fr} — ${variant.fr}` : item.def.fr,
+        nameTranslations: {
+          fr: variant ? `${item.def.fr} — ${variant.fr}` : item.def.fr,
+          ar: variant ? `${item.def.ar} — ${variant.ar}` : item.def.ar,
+          en: variant ? `${item.def.en} — ${variant.en}` : item.def.en,
+        },
         unitMillimes: unitWithOptions(line),
         qty,
         note: l === 0 ? rng.pick(ORDER_NOTES) : null,

@@ -2,7 +2,7 @@
  * Order rows → `OrderDto` (shared) plus the few ordering-specific extras, and the SSE publishers
  * (customer channel `order:<id>` and board channel `venue:<id>:orders`).
  */
-import { prisma, readOrderOptions, type Prisma } from '@tawla/db';
+import { prisma, readOrderOptions, readTranslations, type Prisma } from '@tawla/db';
 import { orderDtoSchema, type OrderDto } from '@tawla/shared';
 import { z } from 'zod';
 import { now as clockNow } from '../clock';
@@ -68,6 +68,7 @@ export function toOrderDto(order: OrderRow, options: DtoOptions = {}): OrderView
       itemId: item.itemId,
       variantId: item.variantId,
       nameSnapshot: item.nameSnapshot,
+      nameTranslations: item.nameTranslations ? readTranslations(item.nameTranslations) : null,
       options: readOrderOptions(item.options),
       unitMillimes: item.unitMillimes,
       qty: item.qty,

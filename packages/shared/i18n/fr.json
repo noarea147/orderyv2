@@ -337,6 +337,18 @@
     "history": "Mes commandes",
     "noOrders": "Vous n’avez pas encore commandé",
     "reorder": "Commander à nouveau",
+    "reorderTitle": "Ce qui a changé depuis cette commande",
+    "reorderNone": "Rien de cette commande n’est disponible en ce moment.",
+    "reorderContinue": "Continuer",
+    "reorderAdded": "Votre commande est de nouveau dans le panier",
+    "reorderChange": {
+      "removed": "{item} n’est plus au menu",
+      "sold_out": "{item} est épuisé",
+      "menu_not_active": "{item} est servi de {from} à {to}",
+      "variant_gone": "{item} : cette taille n’est plus proposée",
+      "option_removed": "{item} : « {option} » n’est plus proposé",
+      "price_changed": "{item} : {to} au lieu de {from}"
+    },
     "paid": "Payée",
     "payAtCounter": "Paiement au comptoir",
     "paymentPending": "Paiement en attente",
