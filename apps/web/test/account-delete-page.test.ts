@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { DELETE as meDelete, GET as meGet } from '@/app/api/v1/me/route';
 import sitemap from '@/app/sitemap';
 import { auth } from '@/server/auth/auth';
+import { MemoryStorage, setStorage } from '@/server/storage';
 import { ORIGIN, call } from './helpers';
 
 /** Signs a fresh customer up and returns the `cookie` header of the session (what the browser sends). */
@@ -48,6 +49,30 @@ describe('/account/delete', () => {
     expect(await prisma.user.findUnique({ where: { email } })).toBeNull();
     // The sessions went with the user: the cookie no longer authenticates.
     expect((await call(meGet, '/api/v1/me', { headers: { cookie } })).status).toBe(401);
+  });
+
+  it('removes the avatar files it hosts along with the account', async () => {
+    const storage = new MemoryStorage();
+    setStorage(storage);
+    try {
+      const email = `delete-avatar-${Date.now()}@tawla.local`;
+      const cookie = await cookieSession(email);
+      const keys = ['thumb', 'card', 'full'].map((size) => `avatar/2026/12/abc123-${size}.webp`);
+      for (const key of keys) await storage.put(key, Buffer.from('x'), { contentType: 'image/webp' });
+      await storage.put('avatar/2026/12/other-card.webp', Buffer.from('x'), { contentType: 'image/webp' });
+      await prisma.user.update({ where: { email }, data: { image: '/api/files/avatar/2026/12/abc123-card.webp' } });
+
+      const deleted = await call(meDelete, '/api/v1/me', {
+        method: 'DELETE',
+        headers: { cookie, origin: ORIGIN },
+        body: { confirm: true },
+      });
+      expect(deleted.status).toBe(200);
+      for (const key of keys) expect(await storage.get(key)).toBeNull();
+      expect(await storage.get('avatar/2026/12/other-card.webp')).not.toBeNull();
+    } finally {
+      setStorage(null);
+    }
   });
 
   it('is listed in the sitemap', async () => {

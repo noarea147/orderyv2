@@ -9,6 +9,29 @@
 import { prisma, readImageList, readOrderOptions } from '@tawla/db';
 import { audit } from '../audit';
 import { ApiError } from '../errors';
+import { log } from '../logger';
+import { getStorage, keyFromUrl } from '../storage';
+
+/**
+ * Best-effort removal of an avatar we host: `User.image` holds one rendition URL
+ * (`avatar/<yyyy>/<mm>/<id>-<size>.webp`), so its three sibling renditions are deleted.
+ * External pictures (Google) and files outside `avatar/` are left alone.
+ */
+async function deleteAvatarFiles(url: string | null | undefined): Promise<void> {
+  if (!url) return;
+  const key = keyFromUrl(url);
+  const match = key ? /^(avatar\/.+-)(?:thumb|card|full)\.webp$/.exec(key) : null;
+  if (!match) return;
+  const storage = getStorage();
+  for (const size of ['thumb', 'card', 'full']) {
+    const variant = `${match[1]}${size}.webp`;
+    try {
+      await storage.delete(variant);
+    } catch (err) {
+      log().warn({ err, key: variant }, 'avatar delete failed');
+    }
+  }
+}
 
 export async function deleteAccount(userId: string, now: Date): Promise<{ deleted: true }> {
   const owned = await prisma.business.count({ where: { ownerId: userId } });
@@ -22,7 +45,7 @@ export async function deleteAccount(userId: string, now: Date): Promise<{ delete
     );
   }
   const [user, follows, helpfuls] = await Promise.all([
-    prisma.user.findUnique({ where: { id: userId }, select: { email: true, phoneNumber: true } }),
+    prisma.user.findUnique({ where: { id: userId }, select: { email: true, phoneNumber: true, image: true } }),
     prisma.follow.findMany({ where: { userId }, select: { venueId: true } }),
     prisma.reviewHelpful.findMany({ where: { userId }, select: { reviewId: true } }),
   ]);
@@ -55,6 +78,7 @@ export async function deleteAccount(userId: string, now: Date): Promise<{ delete
       });
     }
   });
+  await deleteAvatarFiles(user?.image);
   // The user row is gone: log without an actor id (the FK would fail), keep the id as the entity.
   await audit({ id: null, label: 'self-service' }, 'account.delete', 'user', userId, {
     at: now.toISOString(),

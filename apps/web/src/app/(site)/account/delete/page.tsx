@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 
 /** Bullet keys of `accountDelete.*`: what deletion erases (`d*`) and what it keeps (`k*`). */
 const DELETED = ['d1', 'd2', 'd3', 'd4', 'd5', 'd6'] as const;
-const KEPT = ['k1', 'k2', 'k3', 'k4'] as const;
+const KEPT = ['k1', 'k2', 'k3', 'k4', 'k5'] as const;
 
 const ACCOUNT_DELETE_PATH = '/account/delete';
 
