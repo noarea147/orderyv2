@@ -64,7 +64,16 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       'WRITE_CALENDAR',
       'POST_NOTIFICATIONS',
     ],
-    blockedPermissions: ['ACCESS_FINE_LOCATION', 'RECORD_AUDIO'],
+    // Added by libraries but unused: keep the Play listing's permission list honest and short.
+    blockedPermissions: [
+      'ACCESS_FINE_LOCATION',
+      'RECORD_AUDIO',
+      'SYSTEM_ALERT_WINDOW',
+      'READ_EXTERNAL_STORAGE',
+      'WRITE_EXTERNAL_STORAGE',
+      'USE_BIOMETRIC',
+      'USE_FINGERPRINT',
+    ],
     intentFilters: [
       {
         action: 'VIEW',
@@ -82,7 +91,12 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-router',
     [
       'expo-splash-screen',
-      { image: './assets/splash.png', imageWidth: 200, resizeMode: 'contain', backgroundColor: '#FBF7F1' },
+      {
+        image: './assets/splash.png',
+        imageWidth: 200,
+        resizeMode: 'contain',
+        backgroundColor: '#FBF7F1',
+      },
     ],
     'expo-secure-store',
     'expo-localization',
@@ -102,9 +116,17 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ],
     [
       'expo-image-picker',
-      { photosPermission: 'Choose photos to add to your review.', cameraPermission: false },
+      // The camera permission string must stay set: `false` here makes Expo strip android.permission.CAMERA,
+      // which the QR scanner (expo-camera) needs. Reviews only pick from the library.
+      {
+        photosPermission: 'Choose photos to add to your review.',
+        cameraPermission: 'Ordery uses the camera only to scan table QR codes.',
+      },
     ],
-    ['expo-calendar', { calendarPermission: 'Ordery adds the events you choose to your calendar.' }],
+    [
+      'expo-calendar',
+      { calendarPermission: 'Ordery adds the events you choose to your calendar.' },
+    ],
     ['expo-notifications', { color: '#A5411D' }],
   ],
   experiments: {
