@@ -10,6 +10,8 @@
 - **No stub packages** were created for `db`, `pdf`, `ui`, `web`, `mobile`: `pnpm install` succeeds without them.
 - **`turbo.json` uses `envMode: loose`** so tasks see `.env` variables without listing each one.
 - **Postgres image is `postgres:16-alpine`, no PostGIS** — the spec allows lat/lng columns + Haversine.
+- **MinIO image from Chainguard** (`cgr.dev/chainguard/minio`): `minio/minio` and `minio/mc` no longer exist on Docker Hub or
+  Quay, which broke `docker compose up`. Production can pin a digest or a private copy with `MINIO_IMAGE`.
 - **ESLint is not type-aware** (fast, no per-package `parserOptions.project`); `no-explicit-any` is an error in shared
   packages.
 - `.env.example` adds a few variables beyond the spec list: `OTP_DRIVER`, `PUSH_DRIVER`, `EXPO_ACCESS_TOKEN`,

@@ -28,6 +28,7 @@ Root (`pnpm <script>`) → forwarded to this package:
 | `pnpm db:local`           | Docker-free PostgreSQL 16 (embedded binaries) in the **foreground**; Ctrl+C stops it. Exits 0 at once if a server already answers. Creates the cluster in `./.pgdata` and the database when missing. |
 | `pnpm db:migrate`         | `prisma migrate deploy`                                                                              |
 | `pnpm db:seed`            | `tsx prisma/seed.ts` — **truncates every table**, then loads the demo data (≈ 7 s)                   |
+| `pnpm db:bootstrap`       | reference data of a real platform: plans, pricing config, catalog, neighborhoods, templates (each only when its table is empty), missing Ramadan periods; `--admin <email>` gives the admin role |
 | `pnpm db:reset`           | `prisma migrate reset --force` + seed (see the warning below)                                        |
 
 Package only (`pnpm --filter @tawla/db <script>`):

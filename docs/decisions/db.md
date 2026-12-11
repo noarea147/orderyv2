@@ -51,3 +51,6 @@
 - **Migration**: a single `init` migration. It was regenerated with `prisma migrate diff --from-empty` after the
   schema settled (Prisma refuses `migrate reset` from an AI agent without the user's consent, so the dev database
   was not reset; the regenerated SQL equals what is applied and `migrate dev` reports "Already in sync").
+- **`db:bootstrap` for real platforms.** The app needs rows that no migration creates (without the `free` plan, nobody can
+  create a business). `prisma/seed/reference.ts` holds them for both the demo seed and `pnpm db:bootstrap`, which runs on
+  every release: it fills a table only when it is empty, so nothing an admin edited or deleted comes back.

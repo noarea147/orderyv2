@@ -4,17 +4,9 @@
  * Idempotent: every table is truncated first.
  */
 import {
-  AMENITIES,
-  AMENITY_LABELS,
   DEFAULT_BOOST_PRICING,
   DEFAULT_PLAN_LIMITS,
   DEFAULT_PLAN_PRICES_MILLIMES,
-  GOVERNORATES,
-  NEIGHBORHOODS,
-  PLAN_CODES,
-  RAMADAN_DATES_APPROX,
-  VENUE_TYPES,
-  VENUE_TYPE_LABELS,
   addDaysToLocalDate,
   areaScopeKey,
   boostEnd,
@@ -25,7 +17,6 @@ import {
   derivePriceLevel,
   findNeighborhood,
   orderTotal,
-  physicalMenuTemplateSchema,
   planSwapGuide,
   priceToTiles,
   quoteBoost,
@@ -41,7 +32,6 @@ import { hashPassword } from 'better-auth/crypto';
 import {
   DEFAULT_BANNER_PRICING,
   DEFAULT_PRICING_CONFIG,
-  PLATFORM_CONFIG_KEYS,
 } from '../../src/config';
 import type { Prisma, PrismaClient } from '../../src/generated/prisma/client';
 import { itemSearchText, venueSearchText } from '../../src/json';
@@ -59,6 +49,7 @@ import {
   SEED_STAFF_INVITE,
 } from './constants';
 import { OPTION_GROUP_TRANSLATIONS, SECTIONS, SECTIONS_BY_TYPE, SECTION_ORDER, type ItemDef } from './menu-data';
+import { seedReferenceData } from './reference';
 import { GUEST_NAMES, ORDER_NOTES, REPLY_TEXTS, REVIEW_TEXTS } from './texts';
 import { chunk, createClock, createRng, image, must, pad2, pad3, round100 } from './util';
 import { HOURS, VENUES, type VenueDef } from './venues-data';
@@ -147,86 +138,8 @@ export async function runSeed(
   log('Truncating tables');
   await truncateAll(prisma);
 
-  // ── Plans ──────────────────────────────────────────────────────────────────
-  const planNames: Record<PlanCode, { fr: string; ar: string; en: string }> = {
-    free: { fr: 'Gratuit', ar: 'مجاني', en: 'Free' },
-    pro: { fr: 'Pro', ar: 'برو', en: 'Pro' },
-    premium: { fr: 'Premium', ar: 'بريميوم', en: 'Premium' },
-  };
-  const planId = (code: PlanCode): string => `seed_plan_${code}`;
-  await prisma.plan.createMany({
-    data: PLAN_CODES.map((code, i) => ({
-      id: planId(code),
-      code,
-      name: planNames[code],
-      priceMillimesMonthly: DEFAULT_PLAN_PRICES_MILLIMES[code],
-      limits: json(DEFAULT_PLAN_LIMITS[code]),
-      sortOrder: i,
-    })),
-  });
-
-  // ── Platform config & admin-editable content ───────────────────────────────
-  await prisma.platformConfig.createMany({
-    data: [
-      { key: PLATFORM_CONFIG_KEYS.pricing, value: json(DEFAULT_PRICING_CONFIG) },
-      { key: PLATFORM_CONFIG_KEYS.bannerPricing, value: json(DEFAULT_BANNER_PRICING) },
-    ],
-  });
-  await prisma.contentItem.createMany({
-    data: [
-      ...GOVERNORATES.map((g, i) => ({
-        kind: 'governorate',
-        code: g.code,
-        label: { fr: g.nameFr, ar: g.nameAr, en: g.nameEn },
-        data: { slug: g.slug, lat: g.lat, lng: g.lng },
-        sortOrder: i,
-      })),
-      ...AMENITIES.map((code, i) => ({
-        kind: 'amenity',
-        code,
-        label: json(AMENITY_LABELS[code]),
-        sortOrder: i,
-      })),
-      ...VENUE_TYPES.map((code, i) => ({
-        kind: 'venue_type',
-        code,
-        label: json(VENUE_TYPE_LABELS[code]),
-        sortOrder: i,
-      })),
-    ],
-  });
-  await prisma.neighborhood.createMany({
-    data: NEIGHBORHOODS.map((h) => ({
-      governorate: h.governorate,
-      city: h.city,
-      name: h.name,
-      nameAr: h.nameAr,
-      slug: h.slug,
-      lat: h.lat,
-      lng: h.lng,
-    })),
-  });
-
-  // Ramadan dates for the current and the next year (approximate until the admin confirms them).
-  const ramadanYears = [clock.year, clock.year + 1];
-  const ramadanPeriods = ramadanYears.map((year) => {
-    const known = RAMADAN_DATES_APPROX.find((p) => p.year === year);
-    if (known) return { year, start: known.start, end: known.end };
-    // The lunar year is ~10.9 days shorter: extrapolate from the closest known year.
-    const base = must(RAMADAN_DATES_APPROX[RAMADAN_DATES_APPROX.length - 1], 'ramadan dates');
-    const shift = Math.round((year - base.year) * 354.37);
-    const start = addDaysToLocalDate(base.start, shift);
-    return { year: Number(start.slice(0, 4)), start, end: addDaysToLocalDate(start, 29) };
-  });
-  await prisma.ramadanPeriod.createMany({
-    data: ramadanPeriods.map((p) => ({
-      year: p.year,
-      startsOn: clock.dateOnly(p.start),
-      endsOn: clock.dateOnly(p.end),
-      approximate: true,
-    })),
-    skipDuplicates: true,
-  });
+  // ── Plans, pricing, catalog, neighborhoods, Ramadan dates, print templates ──
+  const { templates, planId, templateId, ramadanPeriods } = await seedReferenceData(prisma, { now, demo: true });
 
   // ── Users & credential accounts (Better Auth scrypt hashes) ────────────────
   log('Creating users');
@@ -1502,94 +1415,6 @@ export async function runSeed(
   });
 
   // ── Physical menu templates & orders ───────────────────────────────────────
-  const templates = [
-    {
-      code: 'wall_board_classic',
-      name: 'Tableau mural Classique',
-      format: 'wall_board',
-      sizes: ['A2', 'A1', 'custom'],
-      materials: ['pvc_forex', 'acrylic'],
-      basePriceMillimes: 85_000,
-      layout: {
-        columns: 3,
-        capacity: 60,
-        orientation: 'portrait',
-        tileMm: { width: 14, height: 20 },
-        showDescriptions: false,
-        qr: 'venue',
-      },
-    },
-    {
-      code: 'table_stand_a5',
-      name: 'Chevalet de table A5',
-      format: 'table_stand',
-      sizes: ['A5'],
-      materials: ['acrylic', 'laminated_card'],
-      basePriceMillimes: 18_000,
-      layout: {
-        columns: 1,
-        capacity: 18,
-        orientation: 'portrait',
-        tileMm: { width: 7, height: 10 },
-        showDescriptions: true,
-        qr: 'per_table',
-      },
-    },
-    {
-      code: 'tent_card',
-      name: 'Carte chevalet pliée',
-      format: 'tent_card',
-      sizes: ['A6', 'A5'],
-      materials: ['laminated_card'],
-      basePriceMillimes: 9_000,
-      layout: {
-        columns: 1,
-        capacity: 10,
-        orientation: 'landscape',
-        tileMm: { width: 6, height: 9 },
-        showDescriptions: false,
-        qr: 'per_table',
-      },
-    },
-    {
-      code: 'window_sticker',
-      name: 'Sticker vitrine',
-      format: 'sticker',
-      sizes: ['A4', 'A3'],
-      materials: ['vinyl_sticker'],
-      basePriceMillimes: 22_000,
-      layout: {
-        columns: 2,
-        capacity: 24,
-        orientation: 'portrait',
-        tileMm: { width: 10, height: 14 },
-        showDescriptions: false,
-        qr: 'venue',
-      },
-    },
-  ].map((t) =>
-    physicalMenuTemplateSchema.parse({
-      ...t,
-      previewImage: `https://picsum.photos/seed/tawla-template-${t.code}/600/800`,
-    }),
-  );
-  const templateId = (code: string): string => `seed_template_${code}`;
-  await prisma.physicalMenuTemplate.createMany({
-    data: templates.map((t, i) => ({
-      id: templateId(t.code),
-      code: t.code,
-      name: t.name,
-      format: t.format,
-      sizes: t.sizes,
-      materials: t.materials,
-      basePriceMillimes: t.basePriceMillimes,
-      previewImage: t.previewImage ?? null,
-      layout: json(t.layout),
-      active: t.active,
-      sortOrder: i,
-    })),
-  });
-
   const pricing = DEFAULT_PRICING_CONFIG.physicalMenu;
   interface SlotDraft {
     slotIndex: number;

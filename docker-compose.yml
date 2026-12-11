@@ -20,8 +20,12 @@ services:
       timeout: 3s
       retries: 20
 
+  # MinIO no longer publishes its own images (minio/minio is gone from Docker Hub and Quay): this is
+  # Chainguard's build of the same server, which also contains the `mc` client. It runs as root to own
+  # its data volume.
   minio:
-    image: minio/minio:latest
+    image: cgr.dev/chainguard/minio:latest
+    user: '0:0'
     restart: unless-stopped
     command: server /data --console-address ":9001"
     environment:
@@ -40,7 +44,7 @@ services:
 
   # One-shot job: creates the bucket and makes it publicly readable (images are public assets).
   minio-init:
-    image: minio/mc:latest
+    image: cgr.dev/chainguard/minio:latest
     depends_on:
       minio:
         condition: service_healthy

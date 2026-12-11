@@ -17,6 +17,7 @@
     "db:local": "pnpm --filter @tawla/db db:local",
     "db:migrate": "pnpm --filter @tawla/db db:migrate",
     "db:seed": "pnpm --filter @tawla/db db:seed",
+    "db:bootstrap": "pnpm --filter @tawla/db db:bootstrap",
     "db:reset": "pnpm --filter @tawla/db db:reset",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
