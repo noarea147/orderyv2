@@ -71,3 +71,6 @@
   `E2E=1`; the app / S3 public URLs are pinned to their port.
 - **Daily jobs are scheduled**: `apps/web/vercel.json` cron at 23:05 UTC (00:05 Africa/Tunis), or the in-process
   timer `src/server/cron.ts` (`IN_PROCESS_CRON`, default on with `next dev`), or a crontab line (README).
+- **Password reset**: `/forgot-password` → emailed link → `/reset-password` (Better Auth endpoints). The link is valid for 1 h and
+  once, always ends on our own page (the request's `redirectTo` is ignored, the link carries the token), and a reset
+  signs the account out everywhere. The answer never tells whether an account exists. The mobile app opens the web page.

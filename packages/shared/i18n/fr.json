@@ -169,7 +169,20 @@
     "loginRequired": "Connectez-vous pour continuer",
     "invalidCredentials": "E-mail ou mot de passe incorrect",
     "passwordHint": "Au moins 8 caractères",
-    "acceptTerms": "En continuant, vous acceptez les Conditions et la Politique de confidentialité."
+    "acceptTerms": "En continuant, vous acceptez les Conditions et la Politique de confidentialité.",
+    "forgotTitle": "Réinitialiser le mot de passe",
+    "forgotBody": "Saisissez l’e-mail de votre compte : nous vous enverrons un lien pour choisir un nouveau mot de passe.",
+    "forgotSubmit": "Envoyer le lien",
+    "forgotSent": "Si un compte existe pour {email}, un lien vient d’être envoyé. Il est valable 1 heure. Pensez à vérifier les courriers indésirables.",
+    "resetTitle": "Choisir un nouveau mot de passe",
+    "newPassword": "Nouveau mot de passe",
+    "confirmPassword": "Confirmer le mot de passe",
+    "passwordMismatch": "Les deux mots de passe sont différents",
+    "resetSubmit": "Enregistrer le mot de passe",
+    "resetDone": "Votre mot de passe a été modifié. Vous avez été déconnecté de tous vos appareils.",
+    "resetLinkInvalid": "Ce lien n’est plus valable. Il a expiré ou a déjà été utilisé.",
+    "resetNewLink": "Demander un nouveau lien",
+    "backToLogin": "Retour à la connexion"
   },
   "onboarding": {
     "chooseLanguage": "Choisissez votre langue",
@@ -2082,7 +2095,11 @@
     "bannerReviewedSubject": "Votre campagne de bannière a été examinée",
     "welcomeSubject": "Bienvenue sur Tawla",
     "greeting": "Bonjour {name},",
-    "footer": "Tawla — cafés et restaurants en Tunisie"
+    "footer": "Tawla — cafés et restaurants en Tunisie",
+    "resetPasswordSubject": "Réinitialisation de votre mot de passe {app}",
+    "resetPasswordBody": "Vous avez demandé à changer votre mot de passe. Utilisez ce bouton pour en choisir un nouveau ; le lien est valable 1 heure.",
+    "resetPasswordCta": "Choisir un nouveau mot de passe",
+    "resetPasswordIgnore": "Vous n’avez rien demandé ? Ignorez cet e-mail : votre mot de passe ne change pas."
   },
   "publicApi": {
     "areaNearby": "Autour de vous",

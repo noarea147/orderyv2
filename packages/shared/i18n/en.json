@@ -169,7 +169,20 @@
     "loginRequired": "Log in to continue",
     "invalidCredentials": "Wrong email or password",
     "passwordHint": "At least 8 characters",
-    "acceptTerms": "By continuing you accept the Terms and the Privacy policy."
+    "acceptTerms": "By continuing you accept the Terms and the Privacy policy.",
+    "forgotTitle": "Reset your password",
+    "forgotBody": "Enter the email of your account and we will send you a link to choose a new password.",
+    "forgotSubmit": "Send the link",
+    "forgotSent": "If there is an account for {email}, a link is on its way. It works for 1 hour. Check your spam folder too.",
+    "resetTitle": "Choose a new password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm the password",
+    "passwordMismatch": "The two passwords are different",
+    "resetSubmit": "Save the password",
+    "resetDone": "Your password has been changed. You have been logged out on all your devices.",
+    "resetLinkInvalid": "This link no longer works. It has expired or was already used.",
+    "resetNewLink": "Ask for a new link",
+    "backToLogin": "Back to log in"
   },
   "onboarding": {
     "chooseLanguage": "Choose your language",
@@ -2075,7 +2088,11 @@
     "bannerReviewedSubject": "Your banner campaign was reviewed",
     "welcomeSubject": "Welcome to Tawla",
     "greeting": "Hello {name},",
-    "footer": "Tawla — cafés and restaurants in Tunisia"
+    "footer": "Tawla — cafés and restaurants in Tunisia",
+    "resetPasswordSubject": "Reset your {app} password",
+    "resetPasswordBody": "You asked to change your password. Use this button to choose a new one; the link works for 1 hour.",
+    "resetPasswordCta": "Choose a new password",
+    "resetPasswordIgnore": "Did not ask for this? Ignore this email: your password stays the same."
   },
   "publicApi": {
     "areaNearby": "Around you",

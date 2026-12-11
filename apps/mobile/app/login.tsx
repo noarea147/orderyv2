@@ -88,7 +88,7 @@ export default function LoginScreen() {
               onPress={() => void run(() => (mode === 'signup' ? auth.signUp(name, email, password) : auth.signIn(email, password)))}
             />
             {mode === 'login' ? (
-              <Pressable onPress={() => void WebBrowser.openBrowserAsync(`${APP_URL}/login`)} accessibilityRole="link" style={{ minHeight: TAP, justifyContent: 'center' }}>
+              <Pressable onPress={() => void WebBrowser.openBrowserAsync(`${APP_URL}/forgot-password`)} accessibilityRole="link" style={{ minHeight: TAP, justifyContent: 'center' }}>
                 <Text weight="600" color={colors.primary}>
                   {t('auth.forgotPassword')}
                 </Text>

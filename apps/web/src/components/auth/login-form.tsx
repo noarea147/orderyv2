@@ -3,6 +3,7 @@
 import { normalizeTunisianPhone } from '@tawla/shared';
 import { Button, FormError, FormField, Input, Tabs, TabsContent, TabsList, TabsTrigger } from '@tawla/ui';
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { api } from '@/lib/api-client';
@@ -145,6 +146,11 @@ export function LoginForm({ next, googleEnabled }: { next: string | null; google
             <FormField label={t('auth.password')} required>
               <Input type="password" name="password" autoComplete="current-password" dir="ltr" required />
             </FormField>
+            <p className="text-end text-sm">
+              <Link href="/forgot-password" className="font-semibold text-secondary underline-offset-4 hover:underline">
+                {t('auth.forgotPassword')}
+              </Link>
+            </p>
             <Button type="submit" className="w-full" loading={pending}>
               {t('auth.login')}
             </Button>

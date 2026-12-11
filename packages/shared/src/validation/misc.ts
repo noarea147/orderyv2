@@ -158,10 +158,11 @@ export const pushTokenSchema = z.object({
 });
 export type PushTokenInput = z.infer<typeof pushTokenSchema>;
 
+export const passwordSchema = z.string().min(8).max(128);
 export const signUpSchema = z.object({
   name: z.string().trim().min(2).max(80),
   email: emailSchema,
-  password: z.string().min(8).max(128),
+  password: passwordSchema,
   locale: localeSchema.optional(),
 });
 export const signInSchema = z.object({ email: emailSchema, password: z.string().min(1).max(128) });

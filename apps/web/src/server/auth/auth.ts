@@ -21,6 +21,8 @@ import { recordDevOtp } from './dev-otp';
 
 export const AUTH_BASE_PATH = '/api/v1/auth';
 export const AUTH_COOKIE_PREFIX = 'tawla';
+/** Page that receives `?token=` (or `?error=INVALID_TOKEN`) from the emailed link. */
+export const RESET_PASSWORD_PATH = '/reset-password';
 
 /** Dev OTP provider: the code is logged (and kept for `/dev/mailbox`), no SMS is sent. */
 async function sendOtp(phone: string, code: string, purpose: 'verify' | 'reset'): Promise<void> {
@@ -58,18 +60,24 @@ function createAuth() {
       minPasswordLength: 8,
       maxPasswordLength: 128,
       autoSignIn: true,
+      // Whoever knew the old password is signed out everywhere.
+      revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user, url }) => {
         const locale = toLocale((user as { locale?: string }).locale);
         const t = createTranslator(locale);
-        const subject = `${APP_NAME} — ${t('auth.forgotPassword')}`;
+        const subject = t('emails.resetPasswordSubject', { app: APP_NAME });
+        // Always our own reset page, whatever `redirectTo` the request asked for: the link carries the token.
+        const link = new URL(url);
+        link.searchParams.set('callbackURL', RESET_PASSWORD_PATH);
         await sendEmail({
           to: user.email,
           subject,
           ...renderEmail({
             locale,
-            title: t('auth.forgotPassword'),
-            body: [user.name],
-            cta: { label: t('common.continue'), url },
+            title: subject,
+            body: [t('emails.greeting', { name: user.name }), t('emails.resetPasswordBody')],
+            cta: { label: t('emails.resetPasswordCta'), url: link.href },
+            footer: t('emails.resetPasswordIgnore'),
           }),
         });
       },
