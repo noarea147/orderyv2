@@ -61,7 +61,9 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     command: serverCommand,
-    url: `${BASE_URL}/api/health`,
+    // Readiness without the database: Playwright starts the server BEFORE the global setup, which creates
+    // the e2e database (migrate) on a fresh machine, so `/api/health` (503 until the DB exists) would deadlock.
+    url: `${BASE_URL}/robots.txt`,
     reuseExistingServer: !process.env.CI,
     timeout: SERVER_MODE === 'dev' ? 180_000 : 900_000,
     stdout: 'ignore',
