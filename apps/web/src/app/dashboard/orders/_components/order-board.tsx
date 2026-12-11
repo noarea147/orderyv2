@@ -55,6 +55,7 @@ export function OrderBoard({ venueId, venueName, permissions, features }: Orders
   const [unavailable, setUnavailable] = useState<{ order: OrderView; itemId: string } | null>(null);
   const unavailableLine = unavailable?.order.items.find((i) => i.id === unavailable.itemId);
   const known = useRef<Set<string> | null>(null);
+  const knownRequests = useRef<Set<string> | null>(null);
 
   const board = useQuery({
     queryKey,
@@ -92,7 +93,16 @@ export function OrderBoard({ venueId, venueName, permissions, features }: Orders
     [alerts, highlight, locale, t],
   );
 
-  // Orders that appear through polling (SSE down) also ring once.
+  const notifyRequest = useCallback(
+    (request: ServiceRequestDto) => {
+      const label = request.table?.label ?? '';
+      alerts.alert(request.type === 'bill' ? to('billRequest', { table: label }) : to('waiterCall', { table: label }), venueName);
+    },
+    [alerts, to, venueName],
+  );
+
+  // Orders and table calls that appear through polling (SSE down, or the event was published in
+  // another server instance than the one holding our stream) also ring once.
   useEffect(() => {
     if (!board.data) return;
     const ids = new Set(board.data.orders.map((o) => o.id));
@@ -102,7 +112,14 @@ export function OrderBoard({ venueId, venueName, permissions, features }: Orders
       }
     }
     known.current = ids;
-  }, [board.data, notifyNew]);
+    const requestIds = new Set(board.data.serviceRequests.map((r) => r.id));
+    if (knownRequests.current) {
+      for (const request of board.data.serviceRequests) {
+        if (!knownRequests.current.has(request.id) && request.status === 'open') notifyRequest(request);
+      }
+    }
+    knownRequests.current = requestIds;
+  }, [board.data, notifyNew, notifyRequest]);
 
   const upsertOrder = useCallback(
     (order: OrderView) => {
@@ -135,17 +152,15 @@ export function OrderBoard({ venueId, venueName, permissions, features }: Orders
         upsertOrder(data.order);
         if (type === 'order.created' || (isNew && data.order.status === 'pending')) notifyNew(data.order);
       } else if ('request' in data && data.request) {
+        const isNew = !knownRequests.current?.has(data.request.id);
+        knownRequests.current?.add(data.request.id);
         upsertRequest(data.request);
-        if (type === 'service.created') {
-          const label = data.request.table?.label ?? '';
-          alerts.alert(
-            data.request.type === 'bill' ? to('billRequest', { table: label }) : to('waiterCall', { table: label }),
-            venueName,
-          );
-        }
+        if (type === 'service.created' && isNew) notifyRequest(data.request);
       }
     },
     poll: () => queryClient.invalidateQueries({ queryKey }),
+    // The stream alone is not enough on a multi-instance deployment: look every 8 s as well.
+    livePollIntervalMs: 8000,
   });
 
   const run = async (key: string, action: () => Promise<OrderView>) => {

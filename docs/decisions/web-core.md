@@ -26,8 +26,10 @@
   exercise the production code path. Real Konnect webhooks are verified by asking the Konnect API.
 - **Payment hooks are listed in a manifest file** (`src/server/payments/hooks.ts`) because Next
   loads route modules lazily: a webhook could otherwise run before the feature module registered.
-- **SSE bus is in-process.** Enough for one instance (VPS / Fly single machine); the client hook
-  falls back to 5 s polling, which also covers multi-instance deployments until a shared bus is added.
+- **SSE bus is in-process.** Enough for one instance (VPS / Fly single machine). On a multi-instance or
+  serverless deployment an event may be published where the client's stream is not connected, so the client hook
+  keeps a safety poll running while the stream is open (5 s on the order tracker and in the app, 8 s on the order
+  board, paused while the tab is hidden) and falls back to 5 s polling when the stream cannot be kept open.
 - **Dev mailbox, OTP list and sent pushes live in memory** (`globalThis`), cleared on restart.
 - **Mock clock only outside production or with `E2E=1`**; the rate limiter and sessions always
   use real time.
