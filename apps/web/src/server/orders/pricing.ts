@@ -7,6 +7,7 @@
 import {
   isMenuActive,
   lineTotal,
+  optionGroupMax,
   pickTranslation,
   sumMillimes,
   type OrderItemInput,
@@ -121,11 +122,7 @@ export function priceOrder(
     const perGroup = new Map<string, number>();
     for (const option of chosen) perGroup.set(option.group, (perGroup.get(option.group) ?? 0) + 1);
     for (const [group, count] of perGroup) {
-      // The group's limit is the largest `maxSelectable` among its options (they normally agree).
-      const max = Math.max(
-        1,
-        ...item.options.filter((o) => o.group === group).map((o) => o.maxSelectable),
-      );
+      const max = optionGroupMax(item.options.filter((o) => o.group === group));
       if (count > max) {
         throw new ApiError('VALIDATION_ERROR', `At most ${max} choice(s) for ${group}`, {
           details: {

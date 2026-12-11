@@ -75,14 +75,3 @@ export function fromPrice(item: Pick<MenuItemDto, 'priceMillimes' | 'variants'>)
 export function money(millimes: number, locale: Locale): string {
   return formatTND(millimes, locale);
 }
-
-/** Option groups of an item, in display order, with their selection limit. */
-export function optionGroups(options: OptionDto[]): { group: string; max: number; options: OptionDto[] }[] {
-  const groups = new Map<string, OptionDto[]>();
-  for (const option of options) groups.set(option.group, [...(groups.get(option.group) ?? []), option]);
-  return [...groups.entries()].map(([group, list]) => ({
-    group,
-    max: Math.max(1, ...list.map((o) => o.maxSelectable)),
-    options: list,
-  }));
-}

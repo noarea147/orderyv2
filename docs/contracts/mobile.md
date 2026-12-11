@@ -37,9 +37,13 @@ universal / app links `https://<EXPO_PUBLIC_APP_URL host>/v/<slug>` and `/q/<tok
   (token read from the `set-auth-token` header or `body.token`; the request carries `Origin: <API origin>` for
   Better Auth's origin check). A 401 on an authenticated call clears the token.
 - Orders: `POST /orders` with `Idempotency-Key` (one UUID per checkout attempt), dine-in sends the table `qrToken`;
-  Konnect → `POST /payments/:id/init?token=` with `returnUrl = tawla://order/<id>?t=…`, opened with
-  `WebBrowser.openAuthSessionAsync`; on return `GET /payments/:id?token=` reconciles.
-- Push: `POST /push-tokens` (Expo token) after sign-in when permission is granted; `DELETE /push-tokens` on logout.
+  Konnect → the order is created with `returnUrl = tawla://order/{orderId}?t={accessToken}` (filled in by the
+  server) and its `paymentUrl` is opened with `WebBrowser.openAuthSessionAsync` (`src/lib/payment.ts`); "Pay now"
+  calls `POST /payments/:id/init?token=`, which gives the same page back; on return `GET /payments/:id?token=` reconciles.
+- Cookies are never sent or stored (`credentials: 'omit'`): the bearer token is the only credential.
+- Push: the permission question is shown after an order is placed (guests too, for the local "ready" alert) and after
+  following a venue; Settings can enable it later. `POST /push-tokens` (Expo token) when granted and signed in;
+  `DELETE /push-tokens` on logout.
 - Analytics: `venue_view`, `menu_view` (venue open), `item_view`, `call_click`, `directions_click`
   (`meta.provider`), `whatsapp_click`, `boost_click` (`meta.boostId` | `meta.bannerId`) — queued and sent to
   `POST /analytics` in batches (8 s / 50 events / app background). Impressions are server-side.
@@ -51,6 +55,8 @@ universal / app links `https://<EXPO_PUBLIC_APP_URL host>/v/<slug>` and `/q/<tok
 | `src/api/client.ts` | `request`, `api.get/post/patch/del`, `authRequest`, `uploadImage(uri, kind)`, `ApiError`, `isApiError`, `configureApiClient`, `apiUrl`, `buildQuery` |
 | `src/api/endpoints.ts` | `endpoints.*` typed with `@tawla/shared` DTOs (dev-only zod shape check) |
 | `src/lib/cart.ts` | `unitPrice`, `cartTotal`, `cartCount`, `addLine`, `setLineQty`, `lineKey`, `cartStore`, `useCart` |
+| `src/lib/payment.ts` | `payOrder(order, token)`, `orderReturnUrl`, `NEW_ORDER_RETURN_URL` |
+| `src/lib/maps.ts` | `nativeMapsAvailable()`: false in Android builds without `GOOGLE_MAPS_ANDROID_API_KEY` (lists instead) |
 | `src/lib/venue.ts` | `useVenue`, `useVenueMenu`, `orderingModes(venue, tableCtx)` |
 | `src/lib/table.ts` | QR table context store (4 h TTL): `setTableContext`, `useTableContext(venueId)` |
 | `src/lib/sse.ts` | `subscribeSse(url, headers, onMessage, onState)` (expo/fetch streaming), `parseSse` |
@@ -79,6 +85,6 @@ Namespace `mobile` (`later`, `areaSearch`, `leaveTable`, `followers`, `helpful`,
 
 ## Verification
 
-`pnpm --filter @tawla/mobile typecheck | lint | test` (10 Jest tests: home feed render with Sponsorisé label,
-venue menu render + search + sold out, cart math), `expo export --platform android|web` bundle, `expo-doctor`
+`pnpm --filter @tawla/mobile typecheck | lint | test` (Jest: home feed render with Sponsorisé label,
+venue menu render + search + sold out, cart math, cookie-less client, push permission, Konnect page, app config, map fallback), `expo export --platform android|web` bundle, `expo-doctor`
 (19/20; the schema check needs network).

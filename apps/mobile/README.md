@@ -49,6 +49,7 @@ Demo table QR: `tawla://q/seedtable00000000000T1` (Café Jasmin du Lac, table T1
 | `EXPO_PUBLIC_APP_URL` | Public web origin: share links (`/v/<slug>`), "List your café", universal / app links host. Default `NEXT_PUBLIC_APP_URL`. |
 | `EXPO_PUBLIC_APP_SCHEME` | Deep-link scheme (default `tawla`). |
 | `EAS_PROJECT_ID` | Needed for Expo push tokens on real builds. |
+| `GOOGLE_MAPS_ANDROID_API_KEY` | "Maps SDK for Android" key for Android builds. Empty = lists instead of maps. |
 | `EXPO_BASE_URL` | Optional sub-path for the web build. |
 
 ## Builds (EAS)
@@ -69,8 +70,12 @@ Universal links: `app.config.ts` declares `applinks:<APP host>` (iOS) and verifi
 deployment (404 until then).
 
 Maps: `react-native-maps` with the default provider. iOS uses Apple Maps; on Android the map draws
-OpenStreetMap tiles (`UrlTile`, `mapType="none"`). Google Play builds still need a Maps SDK key in
-`android.config.googleMaps.apiKey` for the base view to initialise (free tier; tiles come from OSM).
+OpenStreetMap tiles (`UrlTile`, `mapType="none"`), but the view itself is the Google Maps SDK, which crashes
+without an API key. Create a "Maps SDK for Android" key (no charge for native maps), restrict it to `tn.tawla.app`
+and the signing SHA-1, and give it to the build:
+`eas env:create --name GOOGLE_MAPS_ANDROID_API_KEY --value <key> --environment production` (and `preview`,
+`development`). `app.config.ts` puts it in `android.config.googleMaps.apiKey`. Builds without a key do not crash: the
+map tab lists the venues and the Info tab hides its small map. Expo Go has its own key.
 
 ## Structure
 

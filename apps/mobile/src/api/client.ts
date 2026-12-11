@@ -73,6 +73,14 @@ export function apiUrl(path: string, query?: Query): string {
   return `${API_BASE}${path}${buildQuery(query)}`;
 }
 
+/**
+ * The app authenticates with its bearer token only. Sign-in answers also set the web session cookie,
+ * and React Native's fetch keeps and resends it by default: after the token is dropped (account
+ * deleted, session revoked, offline sign-out) that stale cookie would act as the old user and make
+ * every guest write fail the server's CSRF check. So never store or send cookies.
+ */
+export const NO_COOKIES = { credentials: 'omit' } as const;
+
 function baseHeaders(auth: boolean): Record<string, string> {
   const headers: Record<string, string> = {
     Accept: 'application/json',
@@ -126,6 +134,7 @@ export async function request<T>(
   let res: Response;
   try {
     res = await fetch(path.startsWith('http') ? path : apiUrl(path, opts.query), {
+      ...NO_COOKIES,
       method,
       headers,
       body,
@@ -171,6 +180,7 @@ export async function authRequest<T>(
   let res: Response;
   try {
     res = await fetch(`${API_BASE}/auth${path}`, {
+      ...NO_COOKIES,
       method: 'POST',
       headers: {
         ...baseHeaders(true),

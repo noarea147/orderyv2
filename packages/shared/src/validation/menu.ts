@@ -294,6 +294,27 @@ export function optionGroupName(
   if (locale === 'en' && option.groupEn) return option.groupEn;
   return option.group;
 }
+
+/**
+ * How many options of one group a customer may pick: the largest `maxSelectable` among the group's
+ * options (they normally agree). The clients and the server's order pricing all use this rule.
+ */
+export function optionGroupMax(options: readonly { maxSelectable: number }[]): number {
+  return Math.max(1, ...options.map((o) => o.maxSelectable));
+}
+
+/** Option groups of an item, in display order, with their selection limit. */
+export function optionGroups<T extends { group: string; maxSelectable: number }>(
+  options: readonly T[],
+): { group: string; max: number; options: T[] }[] {
+  const groups = new Map<string, T[]>();
+  for (const option of options) {
+    const list = groups.get(option.group);
+    if (list) list.push(option);
+    else groups.set(option.group, [option]);
+  }
+  return [...groups.entries()].map(([group, list]) => ({ group, max: optionGroupMax(list), options: list }));
+}
 export type MenuItemDto = z.infer<typeof menuItemDtoSchema>;
 export type MenuSectionDto = z.infer<typeof menuSectionDtoSchema>;
 export type MenuDto = z.infer<typeof menuDtoSchema>;

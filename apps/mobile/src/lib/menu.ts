@@ -27,13 +27,6 @@ export function displayPrice(item: Pick<MenuItemDto, 'priceMillimes' | 'variants
   return { millimes: min, from: min !== max };
 }
 
-/** Option groups in display order: `[group, options[]]`. */
-export function optionGroups(options: OptionDto[]): [string, OptionDto[]][] {
-  const map = new Map<string, OptionDto[]>();
-  for (const o of options) map.set(o.group, [...(map.get(o.group) ?? []), o]);
-  return [...map.entries()];
-}
-
 /** Filter a menu by a text query (name / description, accent-insensitive); drops empty sections. */
 export function filterMenu(menu: MenuDto, query: string, locale: string): MenuDto {
   const q = normalizeText(query.trim());

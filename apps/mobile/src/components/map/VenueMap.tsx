@@ -1,13 +1,16 @@
 import type { VenueCard } from '@tawla/shared';
 import { useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet, View } from 'react-native';
 import MapView, { Marker, UrlTile } from 'react-native-maps';
 import Supercluster from 'supercluster';
 
+import { nativeMapsAvailable } from '@/lib/maps';
 import { colors } from '@/theme';
 
 import { Icon } from '../Icon';
 import { Text } from '../Text';
+import { VenueMapList } from './VenueMapList';
 import type { MapRegion, VenueMapProps } from './types';
 
 type PointProps = { venue: VenueCard };
@@ -20,7 +23,15 @@ function zoomOf(region: MapRegion): number {
  * OpenStreetMap-based venue map (react-native-maps, default provider) with client-side clustering.
  * Boosted `map_pin` venues get a highlighted terracotta pin with a star.
  */
-export function VenueMap({
+export function VenueMap(props: VenueMapProps) {
+  const { t } = useTranslation();
+  if (!nativeMapsAvailable()) {
+    return <VenueMapList venues={props.venues} testID={props.testID} message={t('mobile.mapUnavailable')} />;
+  }
+  return <NativeVenueMap {...props} />;
+}
+
+function NativeVenueMap({
   venues,
   initialRegion,
   selectedId,

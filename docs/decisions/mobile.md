@@ -18,6 +18,11 @@
   notification + haptic when the tracked order turns ready while the screen is open.
 - **Konnect** is opened with `WebBrowser.openAuthSessionAsync` and returns to `tawla://order/<id>`; the order
   screen reconciles the payment on return (`GET /payments/:id`).
+- **Push permission** is asked when it explains itself (order placed, venue followed), not at launch or sign-in: iOS
+  shows the question only once. After a refusal, Settings opens the system settings.
+- **No cookies**: React Native would keep the web session cookie that sign-in sets and resend it after the token is
+  gone, which fails the server's CSRF check. The client omits cookies; the server's CSRF rule is not relaxed.
+- **Android maps key**: a build without `GOOGLE_MAPS_ANDROID_API_KEY` shows lists, because the SDK would crash the app.
 - **Maps**: react-native-maps default provider (Apple Maps on iOS); on Android `mapType="none"` + OSM `UrlTile`
   (no paid tiles). Clustering with `supercluster` on the client; `map_pin` boosts get a larger terracotta star pin.
   Web builds use `.web.tsx` fallbacks (list instead of the map) because react-native-maps is native-only.

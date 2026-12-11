@@ -61,7 +61,7 @@ surprises (non-admins on `/admin` must get a real 404). ≈ 1 450 checks in ≈ 
 `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_SECURE`, `EXPO_ACCESS_TOKEN`, `PUSH_DRIVER=console|expo`,
 `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `RATE_LIMIT_DRIVER=memory|postgres|upstash`, `UPSTASH_REDIS_REST_URL`,
 `UPSTASH_REDIS_REST_TOKEN`, `EXPO_PUBLIC_APP_SCHEME`, `NEXT_PUBLIC_IOS_APP_URL`, `NEXT_PUBLIC_ANDROID_APP_URL`,
-`CRON_SECRET`, `ALLOW_TIME_MOCK`.
+`CRON_SECRET`, `ALLOW_TIME_MOCK`, `GOOGLE_MAPS_ANDROID_API_KEY`.
 
 The `.env` lives at the repo root; workspaces must load it from there (e.g. `dotenv -e ../../.env`).
 Add new variables to `.env.example` (and note them in your contract).

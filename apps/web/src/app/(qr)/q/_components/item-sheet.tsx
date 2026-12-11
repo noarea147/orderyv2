@@ -1,6 +1,6 @@
 'use client';
 
-import { ALLERGEN_LABELS, ITEM_TAG_LABELS, optionGroupName, type Locale, type MenuItemDto } from '@tawla/shared';
+import { ALLERGEN_LABELS, ITEM_TAG_LABELS, optionGroupName, optionGroups, type Locale, type MenuItemDto } from '@tawla/shared';
 import {
   Badge,
   Button,
@@ -19,7 +19,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { useEffect, useId, useMemo, useState } from 'react';
 import type { CartLine } from './store';
-import { itemDescription, itemName, lineDetail, money, optionGroups, optionName, variantName } from './types';
+import { itemDescription, itemName, lineDetail, money, optionName, variantName } from './types';
 
 interface Props {
   item: MenuItemDto | null;

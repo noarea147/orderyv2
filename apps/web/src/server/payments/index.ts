@@ -178,8 +178,26 @@ export interface InitPaymentOptions {
   payer?: { name?: string | null; email?: string | null; phone?: string | null };
 }
 
+/** A hosted page already opened for this payment is offered again for this long (Konnect's lives 30 min). */
+const HOSTED_PAGE_REUSE_MS = 20 * 60_000;
+
+/**
+ * Is the stored hosted page still right for this request? Asking the provider again would replace
+ * `providerRef`, and money paid on the first page could no longer be matched to the payment.
+ */
+function canReuseHostedPage(payment: Payment, returnUrl: string, origin: string, at: Date): boolean {
+  if (!payment.providerRef || !payment.paymentUrl) return false;
+  const meta = metaOf(payment);
+  if (meta.returnUrl !== returnUrl || meta.origin !== origin) return false;
+  // The total changes when staff mark an item of a still unpaid order unavailable.
+  if (meta.initAmountMillimes !== payment.amountMillimes || typeof meta.initAt !== 'string') return false;
+  const age = at.getTime() - Date.parse(meta.initAt);
+  return age >= 0 && age < HOSTED_PAGE_REUSE_MS;
+}
+
 /**
  * Starts (or resumes) the payment with its provider and stores `providerRef` / `paymentUrl`.
+ * Calling it again soon with the same return page gives the same hosted page back.
  * Konnect → `paymentUrl` to redirect to. Cash → no URL: the payment stays pending until confirmed.
  */
 export async function initPayment(paymentId: string, options: InitPaymentOptions): Promise<Payment> {
@@ -191,6 +209,8 @@ export async function initPayment(paymentId: string, options: InitPaymentOptions
   }
 
   const returnUrl = safeReturnUrl(options.returnUrl);
+  const at = clockNow();
+  if (canReuseHostedPage(payment, returnUrl, options.origin, at)) return payment;
   const provider = getPaymentProvider(payment.provider);
   const result = await provider.init({
     paymentId: payment.id,
@@ -208,7 +228,13 @@ export async function initPayment(paymentId: string, options: InitPaymentOptions
     data: {
       providerRef: result.providerRef ?? payment.providerRef,
       paymentUrl: result.paymentUrl,
-      meta: { ...metaOf(payment), returnUrl, origin: options.origin } as Prisma.InputJsonValue,
+      meta: {
+        ...metaOf(payment),
+        returnUrl,
+        origin: options.origin,
+        initAt: at.toISOString(),
+        initAmountMillimes: payment.amountMillimes,
+      } as Prisma.InputJsonValue,
       raw: (result.raw ?? undefined) as Prisma.InputJsonValue | undefined,
     },
   });

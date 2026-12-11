@@ -41,8 +41,8 @@ staff only `acceptedAt`, `readyAt` (`orderViewSchema` in `@/server/orders/dto`).
 7. `totalMillimes ≥ minOrderMillimes` (400 `details.reason='min_order'`).
 8. Order number: day letter + daily counter (`F04`). A `Payment` (purpose `order`) is created for both methods:
    cash stays `pending` until staff confirm it; Konnect is initialised right away and `paymentUrl` returned
-   (default return page `/q/<token>/order/<id>?t=<accessToken>`; mobile passes its own `returnUrl` or calls
-   `POST /payments/:id/init?token=<accessToken>`).
+   (default return page `/q/<token>/order/<id>?t=<accessToken>`; mobile passes its own `returnUrl`, in which
+   `{orderId}` and `{accessToken}` are filled in; `POST /payments/:id/init?token=<accessToken>` resumes the payment).
 9. Records `order_placed` analytics (source `qr` / `app` / `web`), publishes SSE, notifies staff in-app.
 
 **Konnect orders reach the board only once paid** (hook `onPaymentSucceeded('order')` publishes `order.created`).

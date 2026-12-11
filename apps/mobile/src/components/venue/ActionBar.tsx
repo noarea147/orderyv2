@@ -8,6 +8,7 @@ import { endpoints } from '@/api/endpoints';
 import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { APP_URL } from '@/lib/config';
+import { registerForPush } from '@/lib/push';
 import { TAP, colors, radius, spacing } from '@/theme';
 
 import { Icon, type IconName } from '../Icon';
@@ -89,7 +90,11 @@ export function ActionBar({ venue }: { venue: VenueDetail }) {
   const follow = useMutation({
     mutationFn: (next: boolean) => (next ? endpoints.follow(venue.id) : endpoints.unfollow(venue.id)),
     onMutate: (next) => patchViewer({ following: next }),
-    onSuccess: (r) => patchViewer({ following: r.following }, r.followerCount),
+    onSuccess: (r) => {
+      patchViewer({ following: r.following }, r.followerCount);
+      // Following means "tell me about new events": ask for notifications if never asked.
+      if (r.following) void registerForPush(true);
+    },
     onError: (_e, next) => patchViewer({ following: !next }),
     onSettled: () => void qc.invalidateQueries({ queryKey: ['follows'] }),
   });

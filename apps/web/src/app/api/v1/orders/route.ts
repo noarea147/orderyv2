@@ -10,7 +10,10 @@ export const dynamic = 'force-dynamic';
 
 const body = orderCreateSchema.and(
   z.object({
-    /** Where Konnect sends the payer back (site path or `tawla://` link). Default: the QR order page. */
+    /**
+     * Where Konnect sends the payer back (site path or `tawla://` link); `{orderId}` and `{accessToken}`
+     * are filled in. Default: the QR order page.
+     */
     returnUrl: z.string().trim().max(500).nullish(),
   }),
 );

@@ -1,4 +1,4 @@
-import { ALLERGEN_LABELS, type Allergen, ORDER_MAX_QTY_PER_ITEM, labelOf, optionGroupName, pickTranslation } from '@tawla/shared';
+import { ALLERGEN_LABELS, type Allergen, ORDER_MAX_QTY_PER_ITEM, labelOf, optionGroupName, optionGroups, pickTranslation } from '@tawla/shared';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
@@ -15,7 +15,7 @@ import { lineTotal } from '@tawla/shared';
 import { addLine, cartStore, unitPrice, useCart } from '@/lib/cart';
 import { absoluteUrl } from '@/lib/config';
 import { money, tagLabel } from '@/lib/format';
-import { findItem, itemName, optionGroups, optionName, variantName } from '@/lib/menu';
+import { findItem, itemName, optionName, variantName } from '@/lib/menu';
 import { useTableContext } from '@/lib/table';
 import { orderingModes, useVenue, useVenueMenu } from '@/lib/venue';
 import { TAP, colors, radius, spacing } from '@/theme';
@@ -149,8 +149,7 @@ export default function ItemScreen() {
           </View>
         ) : null}
 
-        {groups.map(([group, opts]) => {
-          const max = Math.max(1, opts[0]?.maxSelectable ?? 1);
+        {groups.map(({ group, max, options: opts }) => {
           return (
             <View key={group} style={styles.group}>
               <View style={styles.groupHead}>

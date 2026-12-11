@@ -38,18 +38,20 @@ export function configureNotificationHandler(): void {
 }
 
 /**
- * Ask for permission and register the Expo push token with `POST /push-tokens`.
- * Silently skipped on simulators, on web, and when the user declines.
+ * Registers the Expo push token with `POST /push-tokens` when notifications are allowed. With
+ * `askPermission` the system question is shown first if it was never answered: call it at a moment
+ * that explains itself (order placed, venue followed). Guests are asked too, for the local "order
+ * ready" alert, but have no token to register. Returns null on simulators, on web and when declined.
  */
 export async function registerForPush(askPermission = false): Promise<string | null> {
-  if (Platform.OS === 'web' || !Device.isDevice || !authToken()) return null;
+  if (Platform.OS === 'web') return null;
   try {
     const current = await Notifications.getPermissionsAsync();
     let granted = current.granted;
     if (!granted && askPermission && current.canAskAgain) {
       granted = (await Notifications.requestPermissionsAsync()).granted;
     }
-    if (!granted) return null;
+    if (!granted || !Device.isDevice || !authToken()) return null;
     const projectId =
       (Constants.expoConfig?.extra as { eas?: { projectId?: string } } | undefined)?.eas
         ?.projectId ?? Constants.easConfig?.projectId;

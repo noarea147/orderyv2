@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  optionGroupMax,
+  optionGroups,
   AMENITIES,
   AMENITY_LABELS,
   APP_NAME,
@@ -171,6 +173,28 @@ describe('geo', () => {
     expect(marsa.lat).toBeLessThan(box.maxLat);
     expect(marsa.lng).toBeLessThan(box.maxLng);
     expect(box.maxLat - box.minLat).toBeCloseTo(0.18, 1);
+  });
+});
+
+describe('option groups', () => {
+  const option = (id: string, group: string, maxSelectable: number) => ({ id, group, maxSelectable });
+
+  it('keeps the display order and limits a group by its largest maxSelectable, not the first one', () => {
+    const groups = optionGroups([
+      option('a', 'Suppléments', 1),
+      option('b', 'Lait', 1),
+      option('c', 'Suppléments', 3),
+    ]);
+    expect(groups.map((g) => [g.group, g.max, g.options.map((o) => o.id)])).toEqual([
+      ['Suppléments', 3, ['a', 'c']],
+      ['Lait', 1, ['b']],
+    ]);
+  });
+
+  it('always lets one option be picked', () => {
+    expect(optionGroupMax([{ maxSelectable: 0 }])).toBe(1);
+    expect(optionGroupMax([])).toBe(1);
+    expect(optionGroups([])).toEqual([]);
   });
 });
 

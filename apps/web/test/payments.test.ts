@@ -134,6 +134,31 @@ describe('Konnect mock flow', () => {
     expect((await prisma.payment.findUniqueOrThrow({ where: { id: payment.id } })).providerRef).toBeNull();
   });
 
+  it('paying again gives the open hosted page back instead of orphaning it', async () => {
+    const payment = await newBoostPayment();
+    const init = async (returnUrl: string, at: string) =>
+      (
+        await call<PaymentBody>(initRoute, `/api/v1/payments/${payment.id}/init`, {
+          method: 'POST',
+          as: 'owner1',
+          body: { returnUrl },
+          params: { id: payment.id },
+          headers: { 'x-tawla-now': at },
+        })
+      ).body.paymentUrl;
+    const first = await init('/dashboard/boosts', '2026-11-18T10:00:00.000Z');
+    expect(first).toContain('/dev/konnect/');
+    expect(await init('/dashboard/boosts', '2026-11-18T10:15:00.000Z')).toBe(first);
+
+    // Another return page, an expired page or another amount need a new one.
+    const elsewhere = await init('/dashboard', '2026-11-18T10:16:00.000Z');
+    expect(elsewhere).not.toBe(first);
+    const later = await init('/dashboard', '2026-11-18T10:40:00.000Z');
+    expect(later).not.toBe(elsewhere);
+    await prisma.payment.update({ where: { id: payment.id }, data: { amountMillimes: 30_000 } });
+    expect(await init('/dashboard', '2026-11-18T10:41:00.000Z')).not.toBe(later);
+  });
+
   it('unknown payment references are a 404', async () => {
     expect((await webhook('mock_unknown', 'paid', signMockWebhook('mock_unknown', 'paid'))).status).toBe(404);
   });

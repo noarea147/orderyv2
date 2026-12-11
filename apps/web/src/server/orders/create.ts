@@ -35,6 +35,7 @@ export interface CreateOrderContext {
   /** `https://host` the request came in on (Konnect return / webhook URLs). */
   origin: string;
   idempotencyKey?: string | null;
+  /** May contain `{orderId}` and `{accessToken}`: the client cannot know them before the order exists. */
   returnUrl?: string | null;
 }
 
@@ -311,8 +312,9 @@ export async function createOrder(input: OrderCreateInput, ctx: CreateOrderConte
   let paymentUrl: string | null = null;
   if (created.paymentId && input.paymentMethod === 'konnect') {
     const qrToken = input.qrToken ?? venue.qrToken;
-    const returnUrl =
-      ctx.returnUrl ?? `/q/${qrToken}/order/${order.id}?t=${encodeURIComponent(order.accessToken)}`;
+    const returnUrl = (ctx.returnUrl || `/q/${qrToken}/order/{orderId}?t={accessToken}`)
+      .replaceAll('{orderId}', encodeURIComponent(order.id))
+      .replaceAll('{accessToken}', encodeURIComponent(order.accessToken));
     const payment = await initPayment(created.paymentId, {
       origin: ctx.origin,
       returnUrl,

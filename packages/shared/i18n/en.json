@@ -3,6 +3,7 @@
     "later": "Later",
     "areaSearch": "Search a neighborhood or city",
     "leaveTable": "Leave the table",
+    "mapUnavailable": "The map is not available in this version. Here are the places in this area:",
     "mapUnavailableWeb": "The map is available in the mobile app. Here are the places in this area:",
     "viewPlace": "View place",
     "rating": "Rating",

@@ -12,6 +12,7 @@ import { POST as markPaidRoute } from '@/app/api/v1/biz/orders/[orderId]/mark-pa
 import { GET as boardRoute } from '@/app/api/v1/biz/venues/[venueId]/orders/board/route';
 import { GET as historyRoute } from '@/app/api/v1/biz/venues/[venueId]/orders/route';
 import { GET as exportRoute } from '@/app/api/v1/biz/venues/[venueId]/orders/export/route';
+import { POST as initRoute } from '@/app/api/v1/payments/[id]/init/route';
 import { POST as serviceRoute } from '@/app/api/v1/service-requests/route';
 import { PATCH as ackRoute } from '@/app/api/v1/biz/service-requests/[requestId]/route';
 import { settlePayment } from '@/server/payments';
@@ -381,6 +382,31 @@ describe('order board', () => {
     expect(res.body.paymentStatus).toBe('paid');
     const payment = await prisma.payment.findFirstOrThrow({ where: { refId: order.id } });
     expect(payment.status).toBe('paid');
+  });
+
+  it('opens one Konnect page per app order, returning to the app with the id and token filled in', async () => {
+    const order = (
+      await place({
+        body: { paymentMethod: 'konnect', returnUrl: 'tawla://order/{orderId}?t={accessToken}' },
+      })
+    ).body;
+    const returnUrl = `tawla://order/${order.id}?t=${encodeURIComponent(order.accessToken!)}`;
+    const stored = await prisma.payment.findUniqueOrThrow({ where: { id: order.paymentId! } });
+    expect(stored.meta).toMatchObject({ returnUrl });
+
+    // "Pay now" on the order page asks with the same return page.
+    const again = await call<{ paymentUrl: string | null }>(
+      initRoute,
+      `/api/v1/payments/${order.paymentId}/init?token=${encodeURIComponent(order.accessToken!)}`,
+      {
+        method: 'POST',
+        body: { returnUrl },
+        params: { id: order.paymentId! },
+        headers: { 'x-tawla-now': MORNING },
+      },
+    );
+    expect(again.status).toBe(200);
+    expect(again.body.paymentUrl).toBe(order.paymentUrl);
   });
 
   it('shows Konnect orders on the board only once paid', async () => {

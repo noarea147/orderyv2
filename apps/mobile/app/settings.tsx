@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { AppState, Linking, Platform, ScrollView, StyleSheet, Switch, View } from 'react-native';
 
 import { endpoints } from '@/api/endpoints';
 import { Button } from '@/components/Button';
@@ -24,8 +24,25 @@ export default function SettingsScreen() {
     if (me) setPrefs(me.notificationPrefs);
   }, [me]);
   useEffect(() => {
-    if (Platform.OS !== 'web') void notificationsPermission().then((p) => setPushOn(p.granted)).catch(() => setPushOn(false));
+    if (Platform.OS === 'web') return;
+    const read = () => void notificationsPermission().then((p) => setPushOn(p.granted)).catch(() => setPushOn(false));
+    read();
+    // Coming back from the system settings.
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s !== 'active') return;
+      read();
+      void registerForPush();
+    });
+    return () => sub.remove();
   }, []);
+
+  const enablePush = async () => {
+    const before = await notificationsPermission();
+    // Declined for good: the system no longer shows its question, only its settings can change it.
+    if (!before.granted && !before.canAskAgain) return Linking.openSettings();
+    await registerForPush(true);
+    setPushOn((await notificationsPermission()).granted);
+  };
 
   const save = useMutation({
     mutationFn: (next: Prefs) => endpoints.updateMe({ notificationPrefs: next }),
@@ -43,7 +60,7 @@ export default function SettingsScreen() {
       {pushOn === false ? (
         <Card style={{ gap: spacing.sm, backgroundColor: colors.accent }}>
           <Text>{t('mobile.pushOff')}</Text>
-          <Button label={t('mobile.enablePush')} icon="notifications" onPress={() => void registerForPush(true).then((tok) => setPushOn(!!tok))} />
+          <Button label={t('mobile.enablePush')} icon="notifications" onPress={() => void enablePush().catch(() => undefined)} />
         </Card>
       ) : null}
       <Card style={{ paddingVertical: 0 }}>

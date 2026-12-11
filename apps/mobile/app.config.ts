@@ -19,7 +19,14 @@ loadRootEnv();
 const apiUrl = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000';
 /** Public web origin used for universal / app links (`/v/<slug>`, `/q/<token>`). */
 const appUrl = process.env.EXPO_PUBLIC_APP_URL || process.env.NEXT_PUBLIC_APP_URL || apiUrl;
-const appHost = new URL(appUrl).host;
+/** A host name only: `applinks:` and Android's `<data android:host>` do not accept a port in it. */
+const { hostname: appHost, port: appPort } = new URL(appUrl);
+const linkTarget = { scheme: 'https', host: appHost, ...(appPort ? { port: appPort } : {}) };
+/**
+ * `react-native-maps` always renders through the Google Maps SDK on Android and crashes without a key
+ * (tiles still come from OpenStreetMap). Without one the app shows lists instead, see `src/lib/maps.ts`.
+ */
+const androidMapsKey = process.env.GOOGLE_MAPS_ANDROID_API_KEY?.trim() || undefined;
 const scheme = process.env.EXPO_PUBLIC_APP_SCHEME || 'tawla';
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
@@ -47,6 +54,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   android: {
     package: 'tn.tawla.app',
+    ...(androidMapsKey ? { config: { googleMaps: { apiKey: androidMapsKey } } } : {}),
     adaptiveIcon: { foregroundImage: './assets/adaptive-icon.png', backgroundColor: '#A5411D' },
     permissions: [
       'ACCESS_COARSE_LOCATION',
@@ -61,8 +69,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         action: 'VIEW',
         autoVerify: true,
         data: [
-          { scheme: 'https', host: appHost, pathPrefix: '/v/' },
-          { scheme: 'https', host: appHost, pathPrefix: '/q/' },
+          { ...linkTarget, pathPrefix: '/v/' },
+          { ...linkTarget, pathPrefix: '/q/' },
         ],
         category: ['BROWSABLE', 'DEFAULT'],
       },
@@ -106,6 +114,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   extra: {
     apiUrl,
     appUrl,
+    androidMaps: !!androidMapsKey,
     eas: process.env.EAS_PROJECT_ID ? { projectId: process.env.EAS_PROJECT_ID } : undefined,
   },
 });

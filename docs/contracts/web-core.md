@@ -381,6 +381,7 @@ const payment = await createPayment({ purpose, refId, amountMillimes, provider: 
 Client flow: `POST /api/v1/payments/:id/init?token=` with body `{ returnUrl? }` → `PaymentDto { id, provider, purpose, refId, amountMillimes, status, paymentUrl, createdAt }`.
 Konnect: redirect the browser to `paymentUrl`; the payer comes back to
 `returnUrl?payment=success|failed&paymentId=…` (`returnUrl` must be a site path or a `tawla://` link).
+Calling init again within 20 minutes with the same `returnUrl` and amount gives the same hosted page back.
 Cash: `paymentUrl` is null and the payment **stays `pending`** until staff / admin call
 `confirmCashPayment(paymentId)`. `GET /api/v1/payments/:id?token=` reads the state (and reconciles
 a pending Konnect payment with the provider). Access: payer, owner of `businessId`, admin, or — for

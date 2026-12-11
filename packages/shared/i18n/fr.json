@@ -3,6 +3,7 @@
     "later": "Plus tard",
     "areaSearch": "Chercher un quartier ou une ville",
     "leaveTable": "Quitter la table",
+    "mapUnavailable": "La carte n’est pas disponible dans cette version. Voici les lieux de la zone :",
     "mapUnavailableWeb": "La carte est disponible dans l’application mobile. Voici les lieux de la zone :",
     "viewPlace": "Voir le lieu",
     "rating": "Note",

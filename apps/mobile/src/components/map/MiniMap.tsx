@@ -1,12 +1,15 @@
 import { Platform, StyleSheet, View } from 'react-native';
 import MapView, { Marker, UrlTile } from 'react-native-maps';
 
+import { nativeMapsAvailable } from '@/lib/maps';
 import { colors } from '@/theme';
 
 import { Icon } from '../Icon';
 
 /** Small non-interactive map with one pin (venue Info tab). */
 export function MiniMap({ lat, lng, title }: { lat: number; lng: number; title: string }) {
+  // The address and the Directions button are enough when this build cannot draw maps.
+  if (!nativeMapsAvailable()) return null;
   return (
     <View style={styles.wrap} accessibilityLabel={title}>
       <MapView

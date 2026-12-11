@@ -1,7 +1,6 @@
 import { normalizeTunisianPhone } from '@tawla/shared';
 import * as Crypto from 'expo-crypto';
 import { type Href, router } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
@@ -16,9 +15,10 @@ import { Text } from '@/components/Text';
 import { Card, EmptyState, IconButton } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { EMPTY_CART, cartStore, cartTotal, setLineQty, useCart } from '@/lib/cart';
-import { APP_SCHEME } from '@/lib/config';
 import { money, timeText } from '@/lib/format';
 import { guestStore, pickupSlots, rememberOrder } from '@/lib/orders';
+import { NEW_ORDER_RETURN_URL, payOrder } from '@/lib/payment';
+import { registerForPush } from '@/lib/push';
 import { useStore } from '@/lib/store';
 import { useTableContext } from '@/lib/table';
 import { type OrderMode, orderingModes, useVenue } from '@/lib/venue';
@@ -106,6 +106,7 @@ export default function CartScreen() {
           items: cart.lines.map((l) => ({ itemId: l.itemId, variantId: l.variantId, optionIds: l.optionIds, qty: l.qty, note: l.note })),
           note: cart.note.trim() || undefined,
           paymentMethod: payment,
+          returnUrl: payment === 'konnect' ? NEW_ORDER_RETURN_URL : undefined,
           pickupAt: activeMode === 'pickup' && pickupAt ? new Date(pickupAt) : undefined,
           guestName: isSignedIn ? undefined : name.trim(),
           guestPhone: normalized ?? undefined,
@@ -118,14 +119,15 @@ export default function CartScreen() {
       cartStore.set(EMPTY_CART);
       idem.current = Crypto.randomUUID();
       const target = `/order/${order.id}${token ? `?t=${encodeURIComponent(token)}` : ''}`;
-      if (payment === 'konnect' && order.paymentId) {
-        const returnUrl = `${APP_SCHEME}://order/${order.id}${token ? `?t=${encodeURIComponent(token)}` : ''}`;
-        const init = await endpoints.initPayment(order.paymentId, returnUrl, token);
-        router.replace(target as Href);
-        if (init.paymentUrl) await WebBrowser.openAuthSessionAsync(init.paymentUrl, returnUrl);
-        return;
-      }
+      // The order exists from here on: its page offers "Pay now" if the payment page cannot open.
       router.replace(target as Href);
+      if (payment === 'konnect' && order.paymentId) {
+        await payOrder({ id: order.id, paymentId: order.paymentId, paymentUrl: order.paymentUrl }, token).catch(() =>
+          Alert.alert(t('errors.generic')),
+        );
+      }
+      // Now the question makes sense to the customer: "tell me when it is ready".
+      void registerForPush(true);
     } catch (e) {
       Alert.alert(t('mobile.orderFailed'), orderErrorMessage(e, t, locale));
     } finally {

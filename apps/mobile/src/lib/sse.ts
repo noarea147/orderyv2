@@ -1,5 +1,7 @@
 import { fetch as expoFetch } from 'expo/fetch';
 
+import { NO_COOKIES } from '@/api/client';
+
 export type StreamState = 'connecting' | 'live' | 'polling' | 'closed';
 
 export interface SseMessage {
@@ -47,6 +49,7 @@ export function subscribeSse(
     onState(attempt === 0 ? 'connecting' : 'polling');
     try {
       const res = await expoFetch(url, {
+        ...NO_COOKIES,
         headers: { ...headers, Accept: 'text/event-stream' },
         signal: controller.signal,
       });

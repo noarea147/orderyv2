@@ -3,7 +3,6 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
 import * as Notifications from 'expo-notifications';
 import { type Href, router, useLocalSearchParams } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Platform, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
@@ -17,9 +16,9 @@ import { tableLabel } from '@/components/TableBanner';
 import { Text } from '@/components/Text';
 import { Card, EmptyState, ErrorState, Pill, Skeleton } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
-import { APP_SCHEME } from '@/lib/config';
 import { money, timeText } from '@/lib/format';
 import { tokenForOrder } from '@/lib/orders';
+import { payOrder } from '@/lib/payment';
 import { type StreamState, subscribeSse } from '@/lib/sse';
 import { colors, radius, spacing } from '@/theme';
 
@@ -61,6 +60,7 @@ export default function OrderScreen() {
   const { isSignedIn } = useAuth();
   const key = ['order', id];
   const prevStatus = useRef<OrderStatus | null>(null);
+  const [paying, setPaying] = useState(false);
 
   const stream = useOrderStream(id, token, (o) => qc.setQueryData(key, o));
   const q = useQuery({
@@ -138,11 +138,15 @@ export default function OrderScreen() {
 
   const pay = async () => {
     if (!order.paymentId) return;
-    const returnUrl = `${APP_SCHEME}://order/${id}${token ? `?t=${encodeURIComponent(token)}` : ''}`;
-    const init = await endpoints.initPayment(order.paymentId, returnUrl, token);
-    if (init.paymentUrl) await WebBrowser.openAuthSessionAsync(init.paymentUrl, returnUrl);
-    await endpoints.payment(order.paymentId, token).catch(() => undefined);
-    void q.refetch();
+    setPaying(true);
+    try {
+      await payOrder({ id, paymentId: order.paymentId }, token);
+    } catch {
+      Alert.alert(t('errors.generic'));
+    } finally {
+      setPaying(false);
+      void q.refetch();
+    }
   };
 
   return (
@@ -234,7 +238,7 @@ export default function OrderScreen() {
         ) : null}
       </Card>
 
-      {needsPayment ? <Button icon="card-outline" label={t('mobile.payNow')} onPress={() => void pay()} size="lg" /> : null}
+      {needsPayment ? <Button icon="card-outline" label={t('mobile.payNow')} loading={paying} onPress={() => void pay()} size="lg" /> : null}
       {canCancel ? <Button testID="cancel-order" label={t('order.cancel')} variant="outline" onPress={cancel} /> : null}
       <Button label={t('mobile.backToMenu')} variant="ghost" onPress={() => router.push(`/venue/${order.venueSlug}` as Href)} />
     </ScrollView>
