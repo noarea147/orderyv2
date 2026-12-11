@@ -33,6 +33,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: 'Ordery',
   slug: 'ordery',
+  owner: process.env.EAS_OWNER || 'noarea147',
   scheme,
   version: '1.0.0',
   orientation: 'portrait',
@@ -115,6 +116,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     apiUrl,
     appUrl,
     androidMaps: !!androidMapsKey,
-    eas: process.env.EAS_PROJECT_ID ? { projectId: process.env.EAS_PROJECT_ID } : undefined,
+    // EAS project @noarea147/ordery (not a secret). EAS_PROJECT_ID overrides it for another account.
+    eas: { projectId: process.env.EAS_PROJECT_ID || 'fb3782e4-7a19-4a26-8bf4-ba94d21551e3' },
   },
 });
