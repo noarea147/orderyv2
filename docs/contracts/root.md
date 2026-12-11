@@ -15,8 +15,9 @@ Workspaces: `apps/*`, `packages/*` (pnpm 9, `node-linker=hoisted` for Expo/Metro
 | -------------------------------------------- | ----------------------------------------------------------------- |
 | `pnpm dev`                                   | `dev` in every workspace (web on :3000 + Expo)                    |
 | `pnpm build` / `lint` / `typecheck` / `test` | the same-named script in every workspace that defines it          |
-| `pnpm ci`                                    | `pnpm lint && pnpm typecheck && pnpm test`                        |
+| `pnpm run ci`                                | `pnpm lint && pnpm typecheck && pnpm test`                        |
 | `pnpm e2e`                                   | `pnpm --filter @tawla/web e2e` (Playwright)                       |
+| `pnpm db:bootstrap [--admin <email>]`        | reference data of a real platform (no demo data), see db.md       |
 | `pnpm db:local`                              | `pnpm --filter @tawla/db db:local` (embedded Postgres, port 5432) |
 | `pnpm db:migrate` / `db:seed` / `db:reset`   | `pnpm --filter @tawla/db <same>`                                  |
 | `pnpm format` / `format:check`               | Prettier                                                          |
@@ -66,7 +67,14 @@ surprises (non-admins on `/admin` must get a real 404). ≈ 1 450 checks in ≈ 
 The `.env` lives at the repo root; workspaces must load it from there (e.g. `dotenv -e ../../.env`).
 Add new variables to `.env.example` (and note them in your contract).
 
+## Deployment files
+
+`apps/web/Dockerfile` (context = repo root; targets `runner`, `tools`), `.dockerignore`, `docker-compose.prod.yml` +
+`.env.production.example` + `deploy/` (Caddyfile, `minio-init.sh`, `release.sh` = migrate + bootstrap, shipped in the image as
+`/migrate/release.sh`), `fly.toml`, `apps/web/vercel.json` + `scripts/vercel-build.mjs`, `.github/workflows/ci.yml`.
+A new workspace package must be added to the `manifests` stage of the Dockerfile. How to use them: README, "Deploy".
+
 ## docker-compose
 
-`postgres:16-alpine` (5432, tawla/tawla/tawla), `minio` (9000 API, 9001 console, root `tawla` / `tawla-secret`) with a
+`postgres:16-alpine` (5432, tawla/tawla/tawla), `minio` (Chainguard image; 9000 API, 9001 console, root `tawla` / `tawla-secret`) with a
 one-shot `minio-init` that creates the public-read bucket `tawla`, `mailpit` (SMTP 1025, UI 8025).

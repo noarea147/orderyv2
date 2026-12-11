@@ -45,6 +45,9 @@ const nextConfig = {
   poweredByHeader: false,
   // Several dev servers can run side by side from this folder with NEXT_DIST_DIR=.next-<name>.
   ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
+  // Self-contained server for the Docker image (apps/web/Dockerfile). Opt-in: tracing creates symlinks
+  // that Windows refuses without admin rights, and Vercel does its own tracing.
+  ...(process.env.NEXT_OUTPUT === 'standalone' ? { output: 'standalone' } : {}),
   // Workspace packages are consumed as TypeScript source.
   transpilePackages: ['@tawla/shared', '@tawla/db', '@tawla/ui', '@tawla/pdf'],
   // Node-only packages that must stay out of the server bundle.
@@ -63,7 +66,10 @@ const nextConfig = {
   eslint: { ignoreDuringBuilds: true },
   outputFileTracingRoot: root,
   outputFileTracingIncludes: {
-    '/api/**': ['../../packages/pdf/fonts/**'],
+    // PDFs: our fonts, and the standard-font metrics pdfkit loads with a dynamic require().
+    '/api/**': ['../../packages/pdf/fonts/**', '../../node_modules/pdfkit/js/standard-fonts/**'],
+    // Open Graph images read the Cairo font from the same folder.
+    '/v/**': ['../../packages/pdf/fonts/Cairo-*.ttf'],
   },
   images: {
     remotePatterns: remotePatterns(),

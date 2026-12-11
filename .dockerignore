@@ -1,0 +1,32 @@
+# Build context of apps/web/Dockerfile (the context is the repository root).
+**/node_modules
+**/.next
+**/.next-*
+**/.turbo
+**/.expo
+**/coverage
+**/playwright-report
+**/test-results
+**/*.tsbuildinfo
+**/*.log
+**/next-env.d.ts
+.git
+.github
+.claude
+.pgdata
+.tools
+storage
+docs
+# Secrets never enter an image: they are given at run time.
+**/.env
+**/.env.*
+# Generated inside the image by `prisma generate`.
+packages/db/src/generated
+# Not needed to build the web app.
+apps/mobile/*
+!apps/mobile/package.json
+apps/web/e2e
+**/test
+**/*.md
+**/Dockerfile*
+docker-compose*.yml

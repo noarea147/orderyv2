@@ -1,0 +1,52 @@
+# Fly.io — run from the repository root (see README, "Deploy"):
+#   fly apps create <app> ; fly secrets set … ; fly deploy
+# Replace the app name and the two public URLs. Managed Postgres (Fly, Neon, Supabase) and R2/S3 are external.
+app = 'tawla-web'
+primary_region = 'cdg' # Paris, the closest region to Tunis with every service
+
+[build]
+  dockerfile = 'apps/web/Dockerfile'
+  [build.args]
+    NEXT_PUBLIC_APP_URL = 'https://tawla-web.fly.dev'
+    S3_PUBLIC_URL = 'https://media.example.com'
+
+[deploy]
+  # Runs in a temporary machine with the new image before any traffic moves to it.
+  release_command = 'sh /migrate/release.sh'
+  strategy = 'rolling'
+
+[env]
+  PORT = '3000'
+  NEXT_PUBLIC_APP_URL = 'https://tawla-web.fly.dev'
+  BETTER_AUTH_URL = 'https://tawla-web.fly.dev'
+  PAYMENT_MOCK = 'false'
+  STORAGE_DRIVER = 's3'
+  S3_PUBLIC_URL = 'https://media.example.com'
+  # Set by the Fly edge on every request; clients cannot forge it.
+  CLIENT_IP_HEADER = 'fly-client-ip'
+  RATE_LIMIT_DRIVER = 'postgres'
+  # Daily jobs from a timer in the process: keep one machine running.
+  IN_PROCESS_CRON = '1'
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = 'off'
+  auto_start_machines = true
+  min_machines_running = 1
+  [http_service.concurrency]
+    # Order boards and order tracking hold one streaming connection each.
+    type = 'connections'
+    soft_limit = 400
+    hard_limit = 500
+
+  [[http_service.checks]]
+    method = 'GET'
+    path = '/api/health'
+    interval = '30s'
+    timeout = '5s'
+    grace_period = '20s'
+
+[[vm]]
+  size = 'shared-cpu-1x'
+  memory = '1gb'

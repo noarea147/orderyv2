@@ -48,5 +48,6 @@ reads time from `now()` / `ctx.now`; money is integer millimes; user-facing stri
 
 All variables are in the root `.env.example`. In production the server refuses to start with dev
 secrets or `PAYMENT_MOCK=true`; set `CLIENT_IP_HEADER` or `TRUSTED_PROXY_HOPS` for rate limits and
-schedule `/api/cron/daily` (Vercel cron in `vercel.json`, crontab, or `IN_PROCESS_CRON=1`). See the
+schedule `/api/cron/daily` (Vercel cron in `vercel.json`, crontab, or `IN_PROCESS_CRON=1`). The production image is
+[`Dockerfile`](./Dockerfile), built from the repository root. See the
 root [README](../../README.md) for setup, seed accounts and deployment.

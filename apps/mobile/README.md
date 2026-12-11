@@ -54,7 +54,7 @@ Demo table QR: `tawla://q/seedtable00000000000T1` (Café Jasmin du Lac, table T1
 
 ## Builds (EAS)
 
-`eas.json` has three profiles: `development` (internal APK, LAN API URL), `preview` (internal APK,
+`eas.json` has three profiles, each reading the EAS environment of the same name: `development` (internal APK, LAN API URL), `preview` (internal APK,
 `https://staging.tawla.tn`) and `production` (store builds, `https://tawla.tn`, auto-increment).
 
 ```bash

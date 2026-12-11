@@ -224,7 +224,9 @@ export async function seedReferenceData(prisma: PrismaClient, options: Reference
   const templates = TEMPLATES.map((t) =>
     physicalMenuTemplateSchema.parse({
       ...t,
-      ...(options.demo ? { previewImage: `https://picsum.photos/seed/tawla-template-${t.code}/600/800` } : {}),
+      ...(options.demo
+        ? { previewImage: `https://picsum.photos/seed/tawla-template-${t.code}/600/800` }
+        : {}),
     }),
   );
   await whenEmpty(

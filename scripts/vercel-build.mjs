@@ -1,0 +1,35 @@
+#!/usr/bin/env node
+/**
+ * Build command of the Vercel project (`apps/web/vercel.json`).
+ *
+ * Production deployments first apply the pending migrations and make sure the reference data
+ * exists, then build. Preview deployments only build: they must not touch the schema of a database
+ * they may share. Set DIRECT_DATABASE_URL when DATABASE_URL goes through a transaction pooler (Neon
+ * "-pooler" host, Supabase port 6543): Prisma Migrate needs a session for its advisory lock.
+ */
+import { spawnSync } from 'node:child_process';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+function pnpm(args, env = process.env) {
+  const result = spawnSync('pnpm', args, {
+    cwd: root,
+    stdio: 'inherit',
+    shell: process.platform === 'win32',
+    env,
+  });
+  if (result.error) console.error(result.error.message);
+  if (result.status !== 0) process.exit(result.status ?? 1);
+}
+
+if (process.env.VERCEL_ENV === 'production') {
+  const env = {
+    ...process.env,
+    DATABASE_URL: process.env.DIRECT_DATABASE_URL || process.env.DATABASE_URL,
+  };
+  pnpm(['--filter', '@tawla/db', 'db:migrate'], env);
+  pnpm(['--filter', '@tawla/db', 'db:bootstrap'], env);
+}
+pnpm(['--filter', '@tawla/web', 'build']);

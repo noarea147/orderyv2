@@ -2,12 +2,14 @@
   "cli": { "version": ">= 16.0.0", "appVersionSource": "remote" },
   "build": {
     "development": {
+      "environment": "development",
       "developmentClient": false,
       "distribution": "internal",
       "android": { "buildType": "apk" },
       "env": { "EXPO_PUBLIC_API_URL": "http://192.168.1.10:3000" }
     },
     "preview": {
+      "environment": "preview",
       "distribution": "internal",
       "android": { "buildType": "apk" },
       "env": {
@@ -16,6 +18,7 @@
       }
     },
     "production": {
+      "environment": "production",
       "autoIncrement": true,
       "env": {
         "EXPO_PUBLIC_API_URL": "https://tawla.tn",
@@ -23,5 +26,9 @@
       }
     }
   },
-  "submit": { "production": {} }
+  "submit": {
+    "production": {
+      "android": { "track": "internal", "releaseStatus": "draft" }
+    }
+  }
 }

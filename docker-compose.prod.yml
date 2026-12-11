@@ -1,0 +1,139 @@
+# Tawla on one server: web app, PostgreSQL, MinIO (images) and Caddy (HTTPS).
+#
+#   cp .env.production.example .env.production     # then fill it in
+#   docker compose --env-file .env.production -f docker-compose.prod.yml up -d --build
+#
+# Every `up` runs the pending database migrations before the new web container starts.
+name: tawla-prod
+
+x-database-url: &database-url postgresql://tawla:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/tawla?schema=public
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tawla
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: tawla
+      TZ: UTC
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U tawla -d tawla']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Chainguard's build of MinIO (the project no longer publishes images); it includes the `mc` client.
+  # To control upgrades, set MINIO_IMAGE to a digest or to a copy in your own registry.
+  minio:
+    image: &minio-image ${MINIO_IMAGE:-cgr.dev/chainguard/minio:latest}
+    user: '0:0'
+    restart: unless-stopped
+    command: server /data
+    environment: &minio-env
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY_ID:?set S3_ACCESS_KEY_ID}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_ACCESS_KEY:?set S3_SECRET_ACCESS_KEY}
+    volumes:
+      - miniodata:/data
+    healthcheck:
+      test: ['CMD', 'mc', 'ready', 'local']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  minio-init:
+    image: *minio-image
+    depends_on:
+      minio: { condition: service_healthy }
+    environment:
+      <<: *minio-env
+      S3_BUCKET: ${S3_BUCKET:-tawla}
+    volumes:
+      - ./deploy/minio-init.sh:/minio-init.sh:ro
+    entrypoint: ['/bin/sh', '/minio-init.sh']
+
+  # One-shot job: migrations and reference data (deploy/release.sh), from the same image as the web app.
+  migrate:
+    image: ${WEB_IMAGE:-tawla-web}
+    pull_policy: never # built by the `web` service
+    depends_on:
+      postgres: { condition: service_healthy }
+    command: ['sh', '/migrate/release.sh']
+    environment:
+      DATABASE_URL: *database-url
+    healthcheck: { disable: true }
+
+  web:
+    image: ${WEB_IMAGE:-tawla-web}
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_APP_URL: &app-url ${APP_URL:-https://${DOMAIN:?set DOMAIN}}
+        NEXT_PUBLIC_IOS_APP_URL: ${NEXT_PUBLIC_IOS_APP_URL:-}
+        NEXT_PUBLIC_ANDROID_APP_URL: ${NEXT_PUBLIC_ANDROID_APP_URL:-}
+        S3_PUBLIC_URL: &s3-public-url ${APP_URL:-https://${DOMAIN}}/media
+        APP_VERSION: ${APP_VERSION:-}
+    restart: unless-stopped
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      minio-init: { condition: service_completed_successfully }
+    # Everything else of .env.production: Konnect, email, Google, push, AI, universal links…
+    env_file: ${ENV_FILE:-.env.production}
+    environment:
+      DATABASE_URL: *database-url
+      NEXT_PUBLIC_APP_URL: *app-url
+      BETTER_AUTH_URL: *app-url
+      STORAGE_DRIVER: s3
+      S3_ENDPOINT: http://minio:9000
+      S3_REGION: auto
+      S3_BUCKET: ${S3_BUCKET:-tawla}
+      S3_FORCE_PATH_STYLE: 'true'
+      S3_PUBLIC_URL: *s3-public-url
+      PAYMENT_MOCK: 'false'
+      # One proxy (Caddy) in front of the app.
+      TRUSTED_PROXY_HOPS: '1'
+      # A single web container: the daily jobs run from a timer inside it.
+      IN_PROCESS_CRON: '1'
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      web: { condition: service_healthy }
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL}
+      S3_BUCKET: ${S3_BUCKET:-tawla}
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+      - caddyconfig:/config
+
+  # Demo data, only on request. It TRUNCATES every table and needs an explicit confirmation:
+  #   docker compose --env-file .env.production -f docker-compose.prod.yml \
+  #     run --rm --build -e SEED_ALLOW_PRODUCTION=1 seed
+  seed:
+    profiles: [seed]
+    image: ${TOOLS_IMAGE:-tawla-tools}
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      target: tools
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: *database-url
+
+volumes:
+  pgdata:
+  miniodata:
+  caddydata:
+  caddyconfig:

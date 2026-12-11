@@ -5,6 +5,7 @@ node_modules
 .pgdata
 .env
 .env.local
+.env.production
 .env.*.local
 dist
 build

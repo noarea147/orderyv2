@@ -24,10 +24,16 @@ async function main(): Promise<void> {
   const prisma = createPrismaClient({ url });
   try {
     const { filled } = await seedReferenceData(prisma, { now: new Date() });
-    console.info(`[db:bootstrap] ${filled.length ? `filled: ${filled.join(', ')}` : 'reference data already there'}`);
+    console.info(
+      `[db:bootstrap] ${filled.length ? `filled: ${filled.join(', ')}` : 'reference data already there'}`,
+    );
     if (admin) {
-      const { count } = await prisma.user.updateMany({ where: { email: admin }, data: { role: 'admin' } });
-      if (count === 0) throw new Error(`no account with the email ${admin}: sign up on the site first`);
+      const { count } = await prisma.user.updateMany({
+        where: { email: admin },
+        data: { role: 'admin' },
+      });
+      if (count === 0)
+        throw new Error(`no account with the email ${admin}: sign up on the site first`);
       console.info(`[db:bootstrap] ${admin} is now an admin`);
     }
   } finally {

@@ -7,7 +7,10 @@ import { SEED_NOW } from './global-setup';
 const ROLLBACK = new Error('rollback');
 
 /** Runs `fn` in a transaction that is always rolled back: the seeded data stays as it was. */
-async function sandbox(prisma: PrismaClient, fn: (tx: PrismaClient) => Promise<void>): Promise<void> {
+async function sandbox(
+  prisma: PrismaClient,
+  fn: (tx: PrismaClient) => Promise<void>,
+): Promise<void> {
   await prisma
     .$transaction(
       async (tx) => {
@@ -56,7 +59,9 @@ describe('seedReferenceData (pnpm db:bootstrap)', () => {
       const { filled } = await seedReferenceData(tx, { now: SEED_NOW });
       expect(filled).toEqual([]);
       expect(await tx.neighborhood.findUnique({ where: { slug: removed.slug } })).toBeNull();
-      expect((await tx.plan.findUniqueOrThrow({ where: { code: 'pro' } })).priceMillimesMonthly).toBe(45_000);
+      expect(
+        (await tx.plan.findUniqueOrThrow({ where: { code: 'pro' } })).priceMillimesMonthly,
+      ).toBe(45_000);
     });
   });
 });
