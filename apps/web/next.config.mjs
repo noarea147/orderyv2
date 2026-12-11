@@ -20,6 +20,8 @@ function remotePatterns() {
   const patterns = [
     { protocol: 'https', hostname: 'picsum.photos' },
     { protocol: 'https', hostname: 'fastly.picsum.photos' },
+    // Vercel Blob public stores (STORAGE_DRIVER=blob).
+    { protocol: 'https', hostname: '*.public.blob.vercel-storage.com' },
   ];
   // Any local port, but only for development and the e2e build: in production these would let
   // `/_next/image` fetch arbitrary loopback services (blind SSRF).

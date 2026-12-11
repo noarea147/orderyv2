@@ -61,8 +61,15 @@ export const env = {
   get logLevel(): string {
     return str('LOG_LEVEL', 'info');
   },
-  get storageDriver(): 'local' | 's3' {
-    return str('STORAGE_DRIVER', 'local') === 's3' ? 's3' : 'local';
+  get storageDriver(): 'local' | 's3' | 'blob' {
+    const value = str('STORAGE_DRIVER', 'local');
+    return value === 's3' || value === 'blob' ? value : 'local';
+  },
+  get blob() {
+    return {
+      token: str('BLOB_READ_WRITE_TOKEN'),
+      publicUrl: trimSlash(str('BLOB_PUBLIC_URL')),
+    };
   },
   get storageLocalDir(): string {
     return str('STORAGE_LOCAL_DIR', './storage');
@@ -128,7 +135,10 @@ export const env = {
     return bool('RATE_LIMIT_DISABLED', false);
   },
   get upstash() {
-    return { url: trimSlash(str('UPSTASH_REDIS_REST_URL')), token: str('UPSTASH_REDIS_REST_TOKEN') };
+    return {
+      url: trimSlash(str('UPSTASH_REDIS_REST_URL')),
+      token: str('UPSTASH_REDIS_REST_TOKEN'),
+    };
   },
   get otpDriver(): string {
     return str('OTP_DRIVER', 'console');
@@ -154,7 +164,10 @@ export const env = {
    */
   get inProcessCron(): boolean {
     // Never by default under e2e: specs control time and expiry themselves.
-    return bool('IN_PROCESS_CRON', process.env.NODE_ENV === 'development' && process.env.E2E !== '1');
+    return bool(
+      'IN_PROCESS_CRON',
+      process.env.NODE_ENV === 'development' && process.env.E2E !== '1',
+    );
   },
   /** Who issues the platform invoices: name, then address / tax id lines, separated by `|`. */
   get invoiceIssuer(): string[] {
@@ -206,10 +219,13 @@ export function productionConfigProblems(source: NodeJS.ProcessEnv = process.env
     problems.push('BETTER_AUTH_SECRET must be a random value of at least 32 characters');
   }
   if (source.PAYMENT_MOCK === 'true' || source.PAYMENT_MOCK === '1') {
-    problems.push('PAYMENT_MOCK must be off in production (mock payments settle without any money)');
+    problems.push(
+      'PAYMENT_MOCK must be off in production (mock payments settle without any money)',
+    );
   }
   for (const name of ['KONNECT_WEBHOOK_SECRET', 'CRON_SECRET'] as const) {
-    if (DEV_SECRETS.has(source[name] ?? '')) problems.push(`${name} must not use its development value`);
+    if (DEV_SECRETS.has(source[name] ?? ''))
+      problems.push(`${name} must not use its development value`);
   }
   return problems;
 }

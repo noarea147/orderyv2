@@ -192,7 +192,9 @@ real deployment must set it. Comments and defaults are in [`.env.example`](./.en
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google button, hidden when empty | optional |
 | `OTP_DRIVER` | `console` is the only driver: no SMS gateway yet | — |
 | **Files** | | |
-| `STORAGE_DRIVER` | `local` or `s3` | `s3` recommended, required on Vercel and Fly |
+| `STORAGE_DRIVER` | `local`, `s3` or `blob` (Vercel Blob) | `blob` or `s3` on Vercel, `s3` on Fly |
+| `BLOB_READ_WRITE_TOKEN` | Vercel Blob token, added by Vercel when a Blob store is connected | with `blob` |
+| `BLOB_PUBLIC_URL` | public base of the store; read from the token when empty | optional |
 | `STORAGE_LOCAL_DIR` | folder of the `local` driver | with `local` |
 | `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET` | bucket (R2, S3, MinIO) | with `s3` |
 | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | its credentials | with `s3` |
@@ -307,13 +309,13 @@ Migrations alone leave the database without plans, prices or print templates; ea
 
 1. **Database** — create one on Neon or Supabase (region close to Paris). Keep two connection strings: the pooled one
    for the app and the direct one for migrations.
-2. **Images** — create a Cloudflare R2 bucket, connect a public domain to it (e.g. `media.example.com`), and an API token. Then
+2. **Images** — simplest: in the Vercel project, Storage → create a **Blob** store and connect it (it adds `BLOB_READ_WRITE_TOKEN`), then `STORAGE_DRIVER=blob`. Or create a Cloudflare R2 bucket, connect a public domain to it (e.g. `media.example.com`), and an API token. Then
    `S3_ENDPOINT=https://<account>.r2.cloudflarestorage.com`, `S3_REGION=auto`, `S3_PUBLIC_URL=https://media.example.com`.
 3. **Email** — verify your domain on Resend: `EMAIL_DRIVER=resend`, `RESEND_API_KEY`, `EMAIL_FROM`.
 4. **Project** — import the repository with **Root Directory `apps/web`**.
    [`apps/web/vercel.json`](./apps/web/vercel.json) already sets the install command, the build command and the cron.
 5. **Variables** — everything marked required above, plus `DIRECT_DATABASE_URL` (the direct connection string),
-   `RATE_LIMIT_DRIVER=postgres`, `STORAGE_DRIVER=s3` and `PUSH_DRIVER=expo`. Leave `PAYMENT_MOCK` out.
+   `RATE_LIMIT_DRIVER=postgres`, `STORAGE_DRIVER=blob` (or `s3`) and `PUSH_DRIVER=expo`. Leave `PAYMENT_MOCK` out.
 6. **Deploy.** Production builds migrate and bootstrap the database first; preview builds never touch it, so give them
    their own database.
 

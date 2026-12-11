@@ -10,7 +10,7 @@ node_modules
 dist
 build
 out
-storage/
+/storage/
 .expo
 coverage
 playwright-report

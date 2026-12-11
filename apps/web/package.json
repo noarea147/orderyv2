@@ -26,6 +26,7 @@
     "@tawla/pdf": "workspace:*",
     "@tawla/shared": "workspace:*",
     "@tawla/ui": "workspace:*",
+    "@vercel/blob": "^2.9.0",
     "better-auth": "~1.7.30",
     "dotenv": "^16.4.7",
     "heic-convert": "^2.1.0",
