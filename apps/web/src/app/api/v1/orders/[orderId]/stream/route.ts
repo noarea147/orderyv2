@@ -26,7 +26,12 @@ export const GET = route({
             event: 'order.updated',
             data: {
               type: 'order.updated',
-              order: toOrderDto(fresh, { staff: viewer === 'staff', paymentId: payment?.id ?? null }),
+              order: toOrderDto(fresh, {
+                staff: viewer === 'staff',
+                paymentId: payment?.id ?? null,
+                // Same as `GET /orders/:id`: the customer keeps the link to the payment page.
+                paymentUrl: payment?.status === 'pending' && viewer !== 'staff' ? payment.paymentUrl : null,
+              }),
               at: now.toISOString(),
             },
           },

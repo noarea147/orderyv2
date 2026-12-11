@@ -14,7 +14,7 @@ export const POST = route({
   auth: 'public',
   params: z.object({ orderId: idSchema }),
   query: z.object({ token: z.string().max(100).optional() }),
-  rateLimit: RATE_LIMITS.orders,
+  rateLimit: RATE_LIMITS.ordersCancel,
   response: orderViewSchema,
   handler: async ({ auth, params, request, url, now }) => {
     const { order, viewer } = await loadOrderForViewer(auth, params.orderId, accessTokenOf(request, url));

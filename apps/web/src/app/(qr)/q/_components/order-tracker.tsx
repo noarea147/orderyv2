@@ -118,7 +118,9 @@ export function OrderTracker({ initial, serverNow, accessToken, qrToken, themeCo
     url: `/api/v1/orders/${order.id}/stream${query}`,
     events: ['order.updated'],
     onEvent: ({ data }) => {
-      if (data.order) setOrder(data.order);
+      const next = data.order;
+      // Broadcast events do not carry the payment page link: keep the one we have.
+      if (next) setOrder((current) => (next.paymentUrl === undefined ? { ...next, paymentUrl: current.paymentUrl } : next));
     },
     poll: async () => {
       setOrder(await api.get<OrderView>(`/orders/${order.id}`, { query: { token: accessToken } }));
@@ -156,6 +158,8 @@ export function OrderTracker({ initial, serverNow, accessToken, qrToken, themeCo
   // Never promise a time that is already past.
   const readyBy = order.readyBy && Date.parse(order.readyBy) > Date.now() + clockOffsetMs ? new Date(order.readyBy) : null;
   const paymentFailed = paymentResult === 'failed' || order.paymentStatus === 'failed';
+  // An online order reaches the venue only once it is paid: say so instead of "waiting for the venue".
+  const awaitingPayment = order.status === 'pending' && order.paymentMethod === 'konnect' && order.paymentStatus === 'pending';
 
   const cancel = async () => {
     setCancelling(true);
@@ -220,7 +224,13 @@ export function OrderTracker({ initial, serverNow, accessToken, qrToken, themeCo
         <p className="mt-1 text-lg font-semibold" data-status={order.status}>
           {t(`order.status.${order.status}`)}
         </p>
-        {order.status === 'pending' ? <p className="mt-2 text-sm text-muted-foreground">{t('ordering.status.waiting')}</p> : null}
+        {awaitingPayment ? (
+          <p className="mt-2 text-sm font-medium" data-testid="order-payment-required">
+            {t('ordering.status.paymentRequired')}
+          </p>
+        ) : order.status === 'pending' ? (
+          <p className="mt-2 text-sm text-muted-foreground">{t('ordering.status.waiting')}</p>
+        ) : null}
         {readyBy ? (
           <p className="mt-2 text-sm text-muted-foreground" data-testid="order-ready-by">
             {t('ordering.status.readyAround', { time: timeFormat.format(readyBy) })}

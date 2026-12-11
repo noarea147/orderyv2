@@ -159,7 +159,14 @@ export const RATE_LIMITS = {
   auth: { name: 'auth', limit: 10, windowSec: 60, by: 'ip' },
   otp: { name: 'otp', limit: 5, windowSec: 600, by: 'ip' },
   reviews: { name: 'reviews', limit: 10, windowSec: 600, by: 'auto' },
-  orders: { name: 'orders', limit: 20, windowSec: 600, by: 'auto' },
+  /**
+   * Ceiling per caller. Guests are counted by IP, and a whole café (or a mobile carrier) shares
+   * one, so the budget that stops one person is `ordersPlace`, counted per table.
+   */
+  orders: { name: 'orders', limit: 60, windowSec: 600, by: 'auto' },
+  /** One table QR (dine-in) or one venue (pickup) within an IP; one signed-in customer. */
+  ordersPlace: { name: 'orders_place', limit: 12, windowSec: 600 },
+  ordersCancel: { name: 'orders_cancel', limit: 30, windowSec: 600, by: 'auto' },
   analytics: { name: 'analytics', limit: 120, windowSec: 60, by: 'ip' },
   uploads: { name: 'uploads', limit: 40, windowSec: 600, by: 'auto' },
   payments: { name: 'payments', limit: 30, windowSec: 600, by: 'auto' },

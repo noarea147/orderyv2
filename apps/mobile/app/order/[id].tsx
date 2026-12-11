@@ -77,11 +77,11 @@ export default function OrderScreen() {
   const q = useQuery({
     queryKey: key,
     queryFn: () => endpoints.order(id, token),
-    // 5 s polling fallback whenever the stream is not live.
+    // Polled every 5 s even while the stream is live: on a multi-instance server the change may be
+    // published where our stream is not connected.
     refetchInterval: (query) => {
       const s = query.state.data?.status;
-      if (s && ['served', 'cancelled', 'rejected'].includes(s)) return false;
-      return stream === 'live' ? false : 5000;
+      return s && ['served', 'cancelled', 'rejected'].includes(s) ? false : 5000;
     },
   });
   const order = q.data;
@@ -195,6 +195,11 @@ export default function OrderScreen() {
             icon={failed ? 'close-circle' : order.status === 'ready' ? 'checkmark-circle' : 'time'}
           />
         </View>
+        {needsPayment && order.status === 'pending' ? (
+          <Text weight="700" center testID="order-payment-required">
+            {t('ordering.status.paymentRequired')}
+          </Text>
+        ) : null}
         {order.status === 'ready' ? (
           <Text weight="700" center color={colors.success}>
             {order.type === 'pickup' ? t('order.readyPickup') : t('order.readyDineIn')}

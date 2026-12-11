@@ -1,4 +1,10 @@
-import { normalizeTunisianPhone, reorderChangeText } from '@tawla/shared';
+import {
+  type IdempotencySlot,
+  idempotencySlotFor,
+  normalizeTunisianPhone,
+  orderErrorNeedsNewKey,
+  reorderChangeText,
+} from '@tawla/shared';
 import * as Crypto from 'expo-crypto';
 import { type Href, router } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
@@ -49,6 +55,8 @@ export function orderErrorMessage(e: unknown, t: (k: string, p?: Record<string, 
       return t('errors.itemUnavailable', { item: (d.item as string) ?? '' });
     case 'RATE_LIMITED':
       return t('errors.rateLimited');
+    case 'PAYMENT_FAILED':
+      return t('ordering.checkout.onlinePaymentUnavailable');
     case 'NETWORK':
       return t('errors.network');
     default:
@@ -77,7 +85,7 @@ export default function CartScreen() {
   const [name, setName] = useState(guest.name);
   const [phone, setPhone] = useState(guest.phone || me?.phone || '');
   const [placing, setPlacing] = useState(false);
-  const idem = useRef<string>(Crypto.randomUUID());
+  const idem = useRef<IdempotencySlot | null>(null);
 
   const total = cartTotal(cart.lines);
   const slots = useMemo(() => pickupSlots(new Date(), venue?.ordering.pickupPrepMinutes ?? 15), [venue?.ordering.pickupPrepMinutes]);
@@ -98,26 +106,25 @@ export default function CartScreen() {
     }
     setPlacing(true);
     try {
-      const order = await endpoints.createOrder(
-        {
-          venueId: venue.id,
-          type: activeMode,
-          qrToken: activeMode === 'dine_in' ? table?.qrToken : undefined,
-          items: cart.lines.map((l) => ({ itemId: l.itemId, variantId: l.variantId, optionIds: l.optionIds, qty: l.qty, note: l.note })),
-          note: cart.note.trim() || undefined,
-          paymentMethod: payment,
-          returnUrl: payment === 'konnect' ? NEW_ORDER_RETURN_URL : undefined,
-          pickupAt: activeMode === 'pickup' && pickupAt ? new Date(pickupAt) : undefined,
-          guestName: isSignedIn ? undefined : name.trim(),
-          guestPhone: normalized ?? undefined,
-          idempotencyKey: idem.current,
-        },
-        idem.current,
-      );
+      const body = {
+        venueId: venue.id,
+        type: activeMode,
+        qrToken: activeMode === 'dine_in' ? table?.qrToken : undefined,
+        items: cart.lines.map((l) => ({ itemId: l.itemId, variantId: l.variantId, optionIds: l.optionIds, qty: l.qty, note: l.note })),
+        note: cart.note.trim() || undefined,
+        paymentMethod: payment,
+        returnUrl: payment === 'konnect' ? NEW_ORDER_RETURN_URL : undefined,
+        pickupAt: activeMode === 'pickup' && pickupAt ? new Date(pickupAt) : undefined,
+        guestName: isSignedIn ? undefined : name.trim(),
+        guestPhone: normalized ?? undefined,
+      };
+      // Same key for an identical retry only: another cart, mode or payment method is a new order.
+      idem.current = idempotencySlotFor(idem.current, body, () => Crypto.randomUUID());
+      const order = await endpoints.createOrder({ ...body, idempotencyKey: idem.current.key }, idem.current.key);
       const token = order.accessToken ?? null;
       rememberOrder({ id: order.id, number: order.number, venueName: order.venueName, accessToken: token, createdAt: order.createdAt });
       cartStore.set(EMPTY_CART);
-      idem.current = Crypto.randomUUID();
+      idem.current = null;
       const target = `/order/${order.id}${token ? `?t=${encodeURIComponent(token)}` : ''}`;
       // The order exists from here on: its page offers "Pay now" if the payment page cannot open.
       router.replace(target as Href);
@@ -129,6 +136,8 @@ export default function CartScreen() {
       // Now the question makes sense to the customer: "tell me when it is ready".
       void registerForPush(true);
     } catch (e) {
+      // A final answer: the next attempt is a new order. (Network errors keep the key.)
+      if (isApiError(e) && orderErrorNeedsNewKey(e)) idem.current = null;
       Alert.alert(t('mobile.orderFailed'), orderErrorMessage(e, t, locale));
     } finally {
       setPlacing(false);

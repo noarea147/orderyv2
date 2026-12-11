@@ -6,7 +6,7 @@
  * - the orders placed from this device (so a guest can find the tracking page again),
  * - small UI flags ("Get the app" banner dismissed).
  */
-import { readableTextOn } from '@tawla/shared';
+import { idempotencySlotFor, readableTextOn, type IdempotencySlot } from '@tawla/shared';
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 
 export interface CartLine {
@@ -148,14 +148,16 @@ export function useFlag(name: string): [boolean, () => void] {
 /** Stable per-checkout idempotency key: kept until the order succeeds, so retries never duplicate. */
 export function useIdempotencyKey(venueId: string) {
   const storageKey = `tawla.idem.${venueId}`;
-  const get = useCallback(() => {
-    let value = read<string | null>(storageKey, null);
-    if (!value) {
-      value = `qr-${crypto.randomUUID()}`;
-      write(storageKey, value);
-    }
-    return value;
-  }, [storageKey]);
+  /** Key for this request body: the same for an identical retry, a new one once the body changed. */
+  const get = useCallback(
+    (body: unknown) => {
+      const stored = read<IdempotencySlot | string | null>(storageKey, null);
+      const slot = idempotencySlotFor(typeof stored === 'object' ? stored : null, body, () => `qr-${crypto.randomUUID()}`);
+      if (slot !== stored) write(storageKey, slot);
+      return slot.key;
+    },
+    [storageKey],
+  );
   const reset = useCallback(() => write(storageKey, null), [storageKey]);
   return { get, reset };
 }

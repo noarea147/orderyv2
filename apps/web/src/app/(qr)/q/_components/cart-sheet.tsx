@@ -1,7 +1,7 @@
 'use client';
 
 import type { Locale, MenuDto, OrderType, PaymentMethod, QrContext } from '@tawla/shared';
-import { isTunisianPhone, TIME_ZONE } from '@tawla/shared';
+import { isTunisianPhone, orderErrorNeedsNewKey, TIME_ZONE } from '@tawla/shared';
 import {
   Button,
   FormField,
@@ -94,21 +94,18 @@ export function CartSheet({ open, onOpenChange, qrToken, venue, context, menus, 
     if (!validate() || cart.lines.length === 0 || belowMin) return;
     setSubmitting(true);
     try {
-      const order = await api.post<OrderView>(
-        '/orders',
-        {
-          venueId: venue.id,
-          type,
-          qrToken,
-          items: cart.lines.map((l) => ({ itemId: l.itemId, variantId: l.variantId, optionIds: l.optionIds, qty: l.qty, note: l.note })),
-          note: note.trim() || null,
-          paymentMethod: payment,
-          pickupAt: type === 'pickup' && pickupAt ? pickupAt : null,
-          guestName: name.trim() || null,
-          guestPhone: phone.trim() || null,
-        },
-        { headers: { 'idempotency-key': idem.get() } },
-      );
+      const body = {
+        venueId: venue.id,
+        type,
+        qrToken,
+        items: cart.lines.map((l) => ({ itemId: l.itemId, variantId: l.variantId, optionIds: l.optionIds, qty: l.qty, note: l.note })),
+        note: note.trim() || null,
+        paymentMethod: payment,
+        pickupAt: type === 'pickup' && pickupAt ? pickupAt : null,
+        guestName: name.trim() || null,
+        guestPhone: phone.trim() || null,
+      };
+      const order = await api.post<OrderView>('/orders', body, { headers: { 'idempotency-key': idem.get(body) } });
       deviceOrders.remember({
         id: order.id,
         token: order.accessToken ?? '',
@@ -131,8 +128,9 @@ export function CartSheet({ open, onOpenChange, qrToken, venue, context, menus, 
         return;
       }
       const details = (error.details ?? {}) as { reason?: string; item?: string; fieldErrors?: Record<string, string[]> };
-      // A final 4xx answer: the next attempt is a new order, so it gets a new key.
-      if (error.status >= 400 && error.status < 500 && error.code !== 'RATE_LIMITED') idem.reset();
+      // A final answer (refused, or the online payment could not start): the next attempt is a new
+      // order, so it gets a new key.
+      if (orderErrorNeedsNewKey(error)) idem.reset();
       switch (error.code) {
         case 'VALIDATION_ERROR': {
           const fields = error.fieldErrors;
@@ -157,6 +155,9 @@ export function CartSheet({ open, onOpenChange, qrToken, venue, context, menus, 
           return;
         case 'RATE_LIMITED':
           toast.error(t('errors.rateLimited'));
+          return;
+        case 'PAYMENT_FAILED':
+          toast.error(t('ordering.checkout.onlinePaymentUnavailable'));
           return;
         default:
           if (details.reason === 'min_order') {

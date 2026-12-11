@@ -1,6 +1,7 @@
 import { orderCreateSchema } from '@tawla/shared';
 import { z } from 'zod';
 import { RATE_LIMITS, route } from '@/server/api';
+import { enforceRateLimit } from '@/server/rate-limit';
 import { requestOrigin } from '@/server/http';
 import { createOrder } from '@/server/orders/create';
 import { orderViewSchema } from '@/server/orders/dto';
@@ -28,8 +29,13 @@ export const POST = route({
   rateLimit: RATE_LIMITS.orders,
   status: 201,
   response: orderViewSchema,
-  handler: async ({ body, auth, now, request }) => {
+  handler: async ({ body, auth, now, request, ip }) => {
     const { returnUrl, ...input } = body;
+    // Guests of one café share its IP: each table (or the venue, for pickup) has its own budget.
+    const scope = auth.user
+      ? `u:${auth.user.id}`
+      : `ip:${ip}:${input.type === 'dine_in' && input.qrToken ? input.qrToken : input.venueId}`;
+    await enforceRateLimit(RATE_LIMITS.ordersPlace, scope);
     const result = await createOrder(input, {
       auth,
       now,

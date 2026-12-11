@@ -6,6 +6,7 @@
  * and ASAP pickup, at the requested time for scheduled pickup, which must also respect the prep
  * time), item / variant / option validation and price recomputation, minimum order, idempotency.
  */
+import { createHash } from 'node:crypto';
 import { prisma, type Prisma } from '@tawla/db';
 import {
   getZonedParts,
@@ -17,7 +18,8 @@ import {
 import { trackEvent } from '../analytics';
 import type { AuthContext } from '../auth/context';
 import { ApiError } from '../errors';
-import { createPayment, initPayment } from '../payments';
+import { log } from '../logger';
+import { createPayment, initPayment, settlePayment } from '../payments';
 import { loadHours, openStatusOf } from '../public/hours';
 import { planHasOrdering } from '../public/venue';
 import { loadOrder, publishOrder, toOrderDto, type OrderRow, type OrderView } from './dto';
@@ -121,7 +123,78 @@ async function assertOpenAt(venueId: string, at: Date, reason: 'now' | 'pickup')
   );
 }
 
-async function replay(key: string, auth: AuthContext): Promise<CreateOrderResult | null> {
+/**
+ * What makes two requests "the same order": a retry with the same key but another cart, mode or
+ * payment method is a new order, never answered with the earlier one.
+ */
+function requestFingerprint(input: OrderCreateInput): string {
+  const payload = [
+    input.type,
+    input.qrToken ?? null,
+    input.paymentMethod,
+    input.pickupAt ? input.pickupAt.toISOString() : null,
+    input.note?.trim() || null,
+    input.guestName?.trim() || null,
+    input.guestPhone ?? null,
+    input.items.map((i) => [i.itemId, i.variantId ?? null, [...(i.optionIds ?? [])].sort(), i.qty, i.note?.trim() || null]),
+  ];
+  return createHash('sha256').update(JSON.stringify(payload)).digest('hex').slice(0, 16);
+}
+
+/**
+ * Opens the Konnect page of an order that is not paid yet. When the gateway cannot be reached the
+ * order is closed again (the venue never saw it) and its idempotency key released, so the customer
+ * can try again or choose cash; the error is passed on.
+ */
+async function startOnlinePayment(
+  order: OrderRow,
+  paymentId: string,
+  ctx: CreateOrderContext,
+  qrToken: string | null | undefined,
+): Promise<string | null> {
+  const user = ctx.auth.user;
+  try {
+    let template = ctx.returnUrl;
+    if (!template) {
+      const token =
+        qrToken ??
+        (await prisma.venue.findUnique({ where: { id: order.venueId }, select: { qrToken: true } }))?.qrToken ??
+        '';
+      template = `/q/${token}/order/{orderId}?t={accessToken}`;
+    }
+    const payment = await initPayment(paymentId, {
+      origin: ctx.origin,
+      returnUrl: template
+        .replaceAll('{orderId}', encodeURIComponent(order.id))
+        .replaceAll('{accessToken}', encodeURIComponent(order.accessToken)),
+      payer: {
+        name: order.guestName ?? user?.name ?? null,
+        email: user?.email ?? null,
+        phone: order.guestPhone ?? user?.phone ?? null,
+      },
+    });
+    return payment.paymentUrl;
+  } catch (error) {
+    try {
+      // The order payment hook cancels the (still unseen) order.
+      await settlePayment(paymentId, 'cancelled', { reason: 'init_failed' });
+      await prisma.order.updateMany({
+        where: { id: order.id, paymentStatus: { not: 'paid' } },
+        data: { idempotencyKey: null },
+      });
+    } catch (cleanupError) {
+      log().error({ err: cleanupError, orderId: order.id }, 'could not close an order whose payment page failed');
+    }
+    throw error;
+  }
+}
+
+async function replay(
+  key: string,
+  ctx: CreateOrderContext,
+  qrToken: string | null | undefined,
+): Promise<CreateOrderResult | null> {
+  const { auth } = ctx;
   const existing = await prisma.order.findUnique({ where: { idempotencyKey: key }, select: { id: true } });
   if (!existing) return null;
   const order = await loadOrder(existing.id);
@@ -134,12 +207,13 @@ async function replay(key: string, auth: AuthContext): Promise<CreateOrderResult
     where: { purpose: 'order', refId: order.id },
     orderBy: { createdAt: 'desc' },
   });
+  let paymentUrl = payment?.status === 'pending' ? payment.paymentUrl : null;
+  // The first attempt stopped between saving the order and opening its payment page.
+  if (payment?.status === 'pending' && payment.provider === 'konnect' && !paymentUrl && order.status === 'pending') {
+    paymentUrl = await startOnlinePayment(order, payment.id, ctx, qrToken);
+  }
   return {
-    order: toOrderDto(order, {
-      accessToken: true,
-      paymentId: payment?.id ?? null,
-      paymentUrl: payment?.status === 'pending' ? payment.paymentUrl : null,
-    }),
+    order: toOrderDto(order, { accessToken: true, paymentId: payment?.id ?? null, paymentUrl }),
     created: false,
   };
 }
@@ -151,9 +225,9 @@ export async function createOrder(input: OrderCreateInput, ctx: CreateOrderConte
 
   const rawKey = (ctx.idempotencyKey ?? input.idempotencyKey ?? '').trim();
   if (rawKey && (rawKey.length < 8 || rawKey.length > 80)) throw fieldError('idempotencyKey', 'invalid');
-  const key = rawKey ? `${input.venueId}:${rawKey}` : null;
+  const key = rawKey ? `${input.venueId}:${rawKey}:${requestFingerprint(input)}` : null;
   if (key) {
-    const previous = await replay(key, auth);
+    const previous = await replay(key, ctx, input.qrToken);
     if (previous) return previous;
   }
 
@@ -237,7 +311,8 @@ export async function createOrder(input: OrderCreateInput, ctx: CreateOrderConte
 
   // Prices: recomputed from the menu, never taken from the client.
   const catalog = await loadCatalog(venue.id, input.items.map((i) => i.itemId));
-  const priced = priceOrder(catalog, input.items, now);
+  // A scheduled pickup is served at its pickup time: that is when its menu must be on.
+  const priced = priceOrder(catalog, input.items, pickupAt ?? now);
   if (priced.totalMillimes < venue.minOrderMillimes) {
     throw new ApiError('BAD_REQUEST', 'The minimum order is not reached', {
       details: { reason: 'min_order', minOrderMillimes: venue.minOrderMillimes, totalMillimes: priced.totalMillimes },
@@ -307,7 +382,7 @@ export async function createOrder(input: OrderCreateInput, ctx: CreateOrderConte
   } catch (error) {
     // Two concurrent first attempts with the same key: the loser returns the winner's order.
     if (key && (error as { code?: string }).code === 'P2002') {
-      const previous = await replay(key, auth);
+      const previous = await replay(key, ctx, input.qrToken);
       if (previous) return previous;
     }
     throw error;
@@ -315,27 +390,14 @@ export async function createOrder(input: OrderCreateInput, ctx: CreateOrderConte
 
   if (created.replayed && key) {
     // A concurrent retry with the same key created it while we waited for the lock.
-    const previous = await replay(key, auth);
+    const previous = await replay(key, ctx, input.qrToken);
     if (previous) return previous;
   }
   const order = (await loadOrder(created.orderId)) as OrderRow;
 
   let paymentUrl: string | null = null;
   if (created.paymentId && input.paymentMethod === 'konnect') {
-    const qrToken = input.qrToken ?? venue.qrToken;
-    const returnUrl = (ctx.returnUrl || `/q/${qrToken}/order/{orderId}?t={accessToken}`)
-      .replaceAll('{orderId}', encodeURIComponent(order.id))
-      .replaceAll('{accessToken}', encodeURIComponent(order.accessToken));
-    const payment = await initPayment(created.paymentId, {
-      origin: ctx.origin,
-      returnUrl,
-      payer: {
-        name: order.guestName ?? user?.name ?? null,
-        email: user?.email ?? null,
-        phone: order.guestPhone ?? user?.phone ?? null,
-      },
-    });
-    paymentUrl = payment.paymentUrl;
+    paymentUrl = await startOnlinePayment(order, created.paymentId, ctx, input.qrToken ?? venue.qrToken);
   }
 
   trackEvent({

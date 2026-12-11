@@ -134,21 +134,27 @@ export async function markOrderItemUnavailable(
   options: { soldOut?: boolean } = {},
 ): Promise<OrderView> {
   const venue = await requireVenueAccessVia(auth, 'order:update_status', () => venueIdOfOrder(orderId));
-  const order = await loadOrder(orderId);
-  if (!order) throw new ApiError('NOT_FOUND', 'Order not found');
-  const line = order.items.find((i) => i.id === orderItemId);
-  if (!line) throw new ApiError('NOT_FOUND', 'Order line not found');
-  if (!['pending', 'accepted', 'preparing'].includes(order.status)) {
-    throw new ApiError('INVALID_TRANSITION', 'This order can no longer be changed', {
-      details: { from: order.status },
-    });
-  }
-  if (line.unavailable) return toOrderDto(order, { staff: true });
+  const before = await loadOrder(orderId);
+  if (!before) throw new ApiError('NOT_FOUND', 'Order not found');
+  if (!before.items.some((i) => i.id === orderItemId)) throw new ApiError('NOT_FOUND', 'Order line not found');
 
-  const remaining = order.items.map((i) => (i.id === line.id ? { ...i, unavailable: true } : i));
-  const total = totalOfLines(remaining);
-  let refundDueMillimes = order.refundDueMillimes;
-  await prisma.$transaction(async (tx) => {
+  // One change per order at a time: the row is locked and the lines read again inside the
+  // transaction, so two tablets striking different lines both count in the new total.
+  const outcome = await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT 1 FROM "Order" WHERE "id" = ${orderId} FOR UPDATE`;
+    const order = (await loadOrder(orderId, tx)) as OrderRow;
+    const line = order.items.find((i) => i.id === orderItemId);
+    if (!line) throw new ApiError('NOT_FOUND', 'Order line not found');
+    if (!['pending', 'accepted', 'preparing'].includes(order.status)) {
+      throw new ApiError('INVALID_TRANSITION', 'This order can no longer be changed', {
+        details: { from: order.status },
+      });
+    }
+    if (line.unavailable) return { order, line, changed: false as const };
+
+    const remaining = order.items.map((i) => (i.id === line.id ? { ...i, unavailable: true } : i));
+    const total = totalOfLines(remaining);
+    let refundDueMillimes = order.refundDueMillimes;
     await tx.orderItem.update({ where: { id: line.id }, data: { unavailable: true } });
     // Already paid (online or at the counter): what was paid beyond the new total is owed back.
     // Recorded on the payment (revenue stats subtract it) and on the order (shown to staff + guest).
@@ -180,7 +186,11 @@ export async function markOrderItemUnavailable(
     if (payment && total > 0) {
       await tx.payment.update({ where: { id: payment.id }, data: { amountMillimes: total } });
     }
+    return { order, line, changed: true as const, remaining, total, refundDueMillimes };
   });
+  const { order, line } = outcome;
+  if (!outcome.changed) return toOrderDto(order, { staff: true });
+  const { remaining, total, refundDueMillimes } = outcome;
   if (options.soldOut !== false && line.itemId) revalidateVenueMenu(venue.id);
   await audit(auth, 'order.item_unavailable', 'order', order.id, {
     orderItemId: line.id,

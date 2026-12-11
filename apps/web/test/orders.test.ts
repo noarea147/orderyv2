@@ -17,7 +17,12 @@ import { GET as exportRoute } from '@/app/api/v1/biz/venues/[venueId]/orders/exp
 import { POST as initRoute } from '@/app/api/v1/payments/[id]/init/route';
 import { POST as serviceRoute } from '@/app/api/v1/service-requests/route';
 import { PATCH as ackRoute } from '@/app/api/v1/biz/service-requests/[requestId]/route';
-import { settlePayment } from '@/server/payments';
+import { POST as refundRoute } from '@/app/api/v1/admin/payments/[paymentId]/refund/route';
+import { listRefundsDue } from '@/server/admin/refunds';
+import { adminDashboard } from '@/server/admin/stats';
+import { ApiError } from '@/server/errors';
+import { KonnectProvider, setPaymentProvider, settlePayment } from '@/server/payments';
+import { MemoryRateLimiter, setRateLimiter } from '@/server/rate-limit';
 import { planReorder } from '@/server/orders/reorder';
 import { priceOrder, type CatalogItem } from '@/server/orders/pricing';
 import { channels, subscribe, type SseEvent } from '@/server/sse';
@@ -375,7 +380,7 @@ describe('POST /orders', () => {
     expect(first.status).toBe(201);
     expect(second.body.id).toBe(first.body.id);
     expect(second.body.accessToken).toBe(first.body.accessToken);
-    const count = await prisma.order.count({ where: { idempotencyKey: `${VENUE}:${key}` } });
+    const count = await prisma.order.count({ where: { idempotencyKey: { startsWith: `${VENUE}:${key}:` } } });
     expect(count).toBe(1);
     const bodyKey = newKey();
     const [a, b] = await Promise.all([place({ body: { idempotencyKey: bodyKey } }), place({ body: { idempotencyKey: bodyKey } })]);
@@ -658,5 +663,208 @@ describe('service requests', () => {
       body: { status: 'acknowledged' },
     });
     expect(ack.body.status).toBe('acknowledged');
+  });
+});
+
+describe('online payment that cannot start', () => {
+  /** A gateway that refuses every new payment page. */
+  class DownKonnect extends KonnectProvider {
+    override async init(): Promise<never> {
+      throw new ApiError('PAYMENT_FAILED', 'The payment gateway is unreachable', { status: 502 });
+    }
+  }
+
+  it('closes the order, and the retry (same key) with cash is a new cash order', async () => {
+    const key = newKey();
+    setPaymentProvider('konnect', new DownKonnect());
+    let failed;
+    try {
+      failed = await place({ headers: { 'idempotency-key': key }, body: { paymentMethod: 'konnect', note: key } });
+    } finally {
+      setPaymentProvider('konnect', null);
+    }
+    expect(failed.status).toBe(502);
+    expect(failed.body.error.code).toBe('PAYMENT_FAILED');
+    // The order the venue never saw is closed and its key released.
+    const orphan = await prisma.order.findFirstOrThrow({ where: { venueId: VENUE, note: key } });
+    expect(orphan).toMatchObject({ status: 'cancelled', paymentStatus: 'cancelled', idempotencyKey: null });
+    expect((await prisma.payment.findFirstOrThrow({ where: { refId: orphan.id } })).status).toBe('cancelled');
+    expect(await prisma.order.count({ where: { idempotencyKey: { startsWith: `${VENUE}:${key}:` } } })).toBe(0);
+
+    // Same key, same cart, the gateway is back: a new order, not the closed one.
+    const retry = await place({ headers: { 'idempotency-key': key }, body: { paymentMethod: 'konnect', note: key } });
+    expect(retry.status).toBe(201);
+    expect(retry.body.status).toBe('pending');
+    expect(retry.body.paymentUrl).toBeTruthy();
+
+    // Same key but paying cash: never answered with the Konnect order.
+    const cash = await place({ headers: { 'idempotency-key': key }, body: { paymentMethod: 'cash' } });
+    expect(cash.status).toBe(201);
+    expect(cash.body.id).not.toBe(retry.body.id);
+    expect(cash.body.paymentMethod).toBe('cash');
+    // …and a changed cart is a new order too.
+    const other = await place({ headers: { 'idempotency-key': key }, body: { paymentMethod: 'cash', items: [{ ...EXPRESS, qty: 2 }] } });
+    expect(other.status).toBe(201);
+    expect(other.body.id).not.toBe(cash.body.id);
+    expect(other.body.totalMillimes).toBe(5600);
+  });
+
+  it('a replay opens the payment page when the first attempt never got that far', async () => {
+    const key = newKey();
+    const first = (await place({ headers: { 'idempotency-key': key }, body: { paymentMethod: 'konnect' } })).body;
+    await prisma.payment.update({ where: { id: first.paymentId! }, data: { paymentUrl: null, providerRef: null } });
+    const again = await place({ headers: { 'idempotency-key': key }, body: { paymentMethod: 'konnect' } });
+    expect(again.body.id).toBe(first.id);
+    expect(again.body.paymentUrl).toContain('/dev/konnect/');
+  });
+});
+
+describe('guest tracker payment state', () => {
+  it('keeps the payment page link in the first stream event for the guest, not for staff', async () => {
+    const order = (await place({ body: { paymentMethod: 'konnect' } })).body;
+    const firstEvent = async (request: Request) => {
+      const response = await streamRoute(request, { params: Promise.resolve({ orderId: order.id }) });
+      const reader = response.body!.getReader();
+      let text = '';
+      while (!text.includes('\n\n') || !text.includes('event: order.updated')) {
+        const chunk = await reader.read();
+        if (chunk.done) break;
+        text += new TextDecoder().decode(chunk.value);
+      }
+      const data = text.split('\n').find((l) => l.startsWith('data: {'))!;
+      return (JSON.parse(data.slice(6)) as { order: OrderView }).order;
+    };
+    const guestAbort = new AbortController();
+    const guest = await firstEvent(
+      new Request(`${ORIGIN}/api/v1/orders/${order.id}/stream?token=${order.accessToken}`, { signal: guestAbort.signal }),
+    );
+    guestAbort.abort();
+    expect(guest.paymentUrl).toBe(order.paymentUrl);
+    expect(guest.paymentStatus).toBe('pending');
+  });
+});
+
+describe('scheduled pickup and menu time windows', () => {
+  const PANCAKES = [{ itemId: 'seed_item_01_pancakes', qty: 1 }];
+
+  it('checks the menu window at the pickup time, not at the time of ordering', async () => {
+    // 11:00, breakfast is on, but the pickup is at 16:00 when it is over.
+    const tooLate = await place({ body: { type: 'pickup', qrToken: null, pickupAt: AFTERNOON, items: PANCAKES } });
+    expect(tooLate.status).toBe(409);
+    expect(tooLate.body.error.details?.reason).toBe('menu_not_active');
+    // 16:00, breakfast is over, but the pickup is tomorrow at 11:00.
+    const tomorrow = await place({
+      at: AFTERNOON,
+      body: { type: 'pickup', qrToken: null, pickupAt: '2026-11-19T10:00:00.000Z', items: PANCAKES },
+    });
+    expect(tomorrow.status).toBe(201);
+  });
+});
+
+describe('payment received after the order was cancelled', () => {
+  it('is recorded as owed back, shown to the admin, audited and notified', async () => {
+    const order = (await place({ body: { paymentMethod: 'konnect' } })).body;
+    const cancelled = await call<OrderView>(cancelRoute, `/api/v1/orders/${order.id}/cancel?token=${order.accessToken}`, {
+      method: 'POST',
+      params: { orderId: order.id },
+    });
+    expect(cancelled.body.status).toBe('cancelled');
+    const before = await adminDashboard(new Date(MORNING));
+
+    // The hosted page was still open and the guest paid on it.
+    const late = await settlePayment(order.paymentId!, 'paid', { late: true });
+    expect(late.changed).toBe(false);
+    expect(late.payment).toMatchObject({ status: 'paid', refundedMillimes: order.totalMillimes });
+    expect(late.payment.meta).toMatchObject({ refundDue: { reason: 'paid_after_cancel' } });
+    const stored = await prisma.order.findUniqueOrThrow({ where: { id: order.id } });
+    expect(stored).toMatchObject({ status: 'cancelled', paymentStatus: 'paid', refundDueMillimes: order.totalMillimes });
+
+    const due = await listRefundsDue();
+    expect(due.find((p) => p.id === order.paymentId)).toMatchObject({ amountMillimes: order.totalMillimes, purpose: 'order' });
+    const after = await adminDashboard(new Date(MORNING));
+    expect(after.queues.refundsDue).toBe(before.queues.refundsDue + 1);
+    // Money owed back is not revenue.
+    expect(after.revenueByPurpose.order).toBe(before.revenueByPurpose.order);
+    expect(
+      await prisma.auditLog.count({ where: { action: 'payment.refund_due', entity: 'payment', entityId: order.paymentId! } }),
+    ).toBe(1);
+    const admin = await prisma.user.findFirstOrThrow({ where: { role: 'admin' } });
+    const notes = await prisma.notification.findMany({ where: { userId: admin.id, type: 'system' } });
+    expect(notes.some((n) => (n.payload as { titleKey?: string }).titleKey === 'notifications.refundDue')).toBe(true);
+
+    // A second webhook changes nothing.
+    await settlePayment(order.paymentId!, 'paid');
+    expect(await prisma.auditLog.count({ where: { action: 'payment.refund_due', entityId: order.paymentId! } })).toBe(1);
+
+    const forbidden = await call(refundRoute, `/api/v1/admin/payments/${order.paymentId}/refund`, {
+      method: 'POST',
+      as: 'owner1',
+      params: { paymentId: order.paymentId! },
+      body: {},
+    });
+    expect(forbidden.status).toBe(403);
+    const refunded = await call(refundRoute, `/api/v1/admin/payments/${order.paymentId}/refund`, {
+      method: 'POST',
+      as: 'admin',
+      params: { paymentId: order.paymentId! },
+      body: {},
+    });
+    expect(refunded.status).toBe(200);
+    expect((await prisma.payment.findUniqueOrThrow({ where: { id: order.paymentId! } })).status).toBe('refunded');
+    expect((await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).paymentStatus).toBe('refunded');
+    expect((await listRefundsDue()).some((p) => p.id === order.paymentId)).toBe(false);
+  });
+});
+
+describe('lines marked unavailable at the same time', () => {
+  it('counts both in the new total and the pending payment', async () => {
+    const AMERICANO = { itemId: 'seed_item_01_americano', qty: 1 };
+    for (let round = 0; round < 3; round += 1) {
+      const order = (await place({ body: { items: [CAPPUCCINO, EXPRESS, AMERICANO] } })).body;
+      const express = order.items.find((i) => i.itemId === EXPRESS.itemId)!;
+      const americano = order.items.find((i) => i.itemId === AMERICANO.itemId)!;
+      const strike = (lineId: string, as: UserKey) =>
+        call<OrderView>(unavailableRoute, `/api/v1/biz/orders/${order.id}/items/${lineId}/unavailable`, {
+          method: 'POST',
+          as,
+          params: { orderId: order.id, orderItemId: lineId },
+          body: { soldOut: false },
+        });
+      const [a, b] = await Promise.all([strike(express.id, 'waiter'), strike(americano.id, 'manager')]);
+      expect(a.status).toBe(200);
+      expect(b.status).toBe(200);
+      const stored = await prisma.order.findUniqueOrThrow({ where: { id: order.id } });
+      expect(stored.totalMillimes).toBe(17400);
+      const payment = await prisma.payment.findFirstOrThrow({ where: { refId: order.id } });
+      expect(payment.amountMillimes).toBe(17400);
+    }
+  });
+});
+
+describe('order rate limit', () => {
+  it('counts guests per table inside one IP, and cancellations apart', async () => {
+    process.env.RATE_LIMIT_DISABLED = '';
+    setRateLimiter(new MemoryRateLimiter());
+    try {
+      const from = (qrToken: string) =>
+        place({ at: LATE, headers: { 'x-forwarded-for': '203.0.113.77' }, body: { qrToken } });
+      // The venue is closed at that hour: every attempt is refused, and still counted.
+      for (let i = 0; i < 12; i += 1) expect((await from(T1)).status).toBe(409);
+      const blocked = await from(T1);
+      expect(blocked.status).toBe(429);
+      expect(blocked.body.error.code).toBe('RATE_LIMITED');
+      // Another table behind the same Wi-Fi is not affected…
+      expect((await from(SEED_MAIN_VENUE.tableT2.qrToken)).status).toBe(409);
+      // …nor is cancelling an order.
+      const cancel = await call<ErrorBody>(cancelRoute, '/api/v1/orders/unknown_order_id/cancel', {
+        method: 'POST',
+        params: { orderId: 'unknown_order_id' },
+        headers: { 'x-forwarded-for': '203.0.113.77' },
+      });
+      expect(cancel.status).toBe(404);
+    } finally {
+      setRateLimiter(null);
+      process.env.RATE_LIMIT_DISABLED = '1';
+    }
   });
 });
