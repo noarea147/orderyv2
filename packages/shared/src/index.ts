@@ -6,6 +6,7 @@ export * from './constants';
 export * from './money';
 export * from './time';
 export * from './text';
+export * from './color';
 export * from './geo';
 export * from './ranking';
 export * from './priceLevel';

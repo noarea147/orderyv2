@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 import { env } from '@/server/env';
 
@@ -10,13 +11,15 @@ export const dynamic = 'force-dynamic';
 export default function DevLayout({ children }: { children: ReactNode }) {
   if (!env.devToolsEnabled) notFound();
   return (
-    <div className="min-h-dvh bg-muted/40">
-      <div className="border-b bg-warning px-4 py-2 text-center text-xs font-bold text-warning-foreground">
-        DEV TOOLS — not available in production
+    <NextIntlClientProvider>
+      <div className="min-h-dvh bg-muted/40">
+        <div className="border-b bg-warning px-4 py-2 text-center text-xs font-bold text-warning-foreground">
+          DEV TOOLS — not available in production
+        </div>
+        <main id="main" className="container max-w-4xl py-8">
+          {children}
+        </main>
       </div>
-      <main id="main" className="container max-w-4xl py-8">
-        {children}
-      </main>
-    </div>
+    </NextIntlClientProvider>
   );
 }

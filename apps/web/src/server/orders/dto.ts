@@ -11,7 +11,7 @@ import { channels, publish } from '../sse';
 export const ORDER_INCLUDE = {
   items: { orderBy: { id: 'asc' } },
   table: { select: { id: true, label: true, zone: true } },
-  venue: { select: { name: true, slug: true, themeColor: true } },
+  venue: { select: { name: true, slug: true, themeColor: true, pickupPrepMinutes: true } },
   user: { select: { name: true, phoneNumber: true } },
 } satisfies Prisma.OrderInclude;
 
@@ -23,6 +23,8 @@ export const orderViewSchema = orderDtoSchema.extend({
   paymentId: z.string().nullable().optional(),
   /** Lines still served (unavailable lines excluded) — equals `totalMillimes`. */
   itemCount: z.number().int(),
+  /** "As soon as possible" pickup being prepared: accepted time + the venue's preparation time. */
+  readyBy: z.string().nullable().optional(),
   /** Staff only: when the order was accepted / became ready. */
   acceptedAt: z.string().nullable().optional(),
   readyAt: z.string().nullable().optional(),
@@ -36,6 +38,15 @@ export interface DtoOptions {
   staff?: boolean;
   paymentUrl?: string | null;
   paymentId?: string | null;
+}
+
+/** Estimate for ASAP pickups only: scheduled ones have `pickupAt`, dine-in has no configured time. */
+export function estimateReadyBy(
+  order: Pick<OrderRow, 'type' | 'status' | 'pickupAt' | 'acceptedAt'> & { venue: { pickupPrepMinutes: number } },
+): Date | null {
+  if (order.type !== 'pickup' || order.pickupAt || !order.acceptedAt) return null;
+  if (order.status !== 'accepted' && order.status !== 'preparing') return null;
+  return new Date(order.acceptedAt.getTime() + order.venue.pickupPrepMinutes * 60_000);
 }
 
 export function toOrderDto(order: OrderRow, options: DtoOptions = {}): OrderView {
@@ -76,6 +87,7 @@ export function toOrderDto(order: OrderRow, options: DtoOptions = {}): OrderView
   return {
     ...dto,
     paymentId: options.paymentId ?? null,
+    readyBy: estimateReadyBy(order)?.toISOString() ?? null,
     itemCount: order.items.filter((i) => !i.unavailable).reduce((n, i) => n + i.qty, 0),
     ...(options.staff
       ? {

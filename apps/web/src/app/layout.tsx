@@ -5,6 +5,7 @@ import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import { Cairo, Inter } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { Providers } from '@/components/providers';
+import { ROOT_MESSAGE_KEYS, pickMessages } from '@/i18n/messages';
 import './globals.css';
 
 // Inter for Latin text, Cairo for Arabic (and as the Arabic fallback inside Latin pages).
@@ -39,7 +40,8 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const locale = await getLocale();
-  const messages = await getMessages();
+  // Only the namespaces of root-level client components; route groups add their own catalogue.
+  const messages = pickMessages(await getMessages(), ROOT_MESSAGE_KEYS);
   const t = await getTranslations('nav');
   return (
     <html lang={locale} dir={dirOf(locale)} className={`${inter.variable} ${cairo.variable}`}>

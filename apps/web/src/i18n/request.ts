@@ -4,21 +4,29 @@
  *   2. the `tawla_locale` cookie (language switcher, sign-in);
  *   3. the browser's `Accept-Language`;
  *   4. French.
+ * On the QR menu (`/q/<token>…`) the result is then limited to the languages the venue shows.
  * Messages are the shared catalogs of `@tawla/shared/i18n/{fr,ar,en}.json`.
  */
 import { TIME_ZONE } from '@tawla/shared/constants';
 import { getMessages, isLocale, localeFromAcceptLanguage, type Locale } from '@tawla/shared/i18n';
 import { getRequestConfig } from 'next-intl/server';
 import { cookies, headers } from 'next/headers';
-import { LOCALE_COOKIE, LOCALE_HEADER } from './config';
+import { allowedLocale, qrTokenFromPath, qrVenueLanguages } from '@/server/public/qr-locale';
+import { LOCALE_COOKIE, LOCALE_HEADER, PATHNAME_HEADER } from './config';
 
-export async function resolveRequestLocale(): Promise<Locale> {
+async function preferredLocale(): Promise<Locale> {
   const requestHeaders = await headers();
   const fromPath = requestHeaders.get(LOCALE_HEADER);
   if (isLocale(fromPath)) return fromPath;
   const fromCookie = (await cookies()).get(LOCALE_COOKIE)?.value;
   if (isLocale(fromCookie)) return fromCookie;
   return localeFromAcceptLanguage(requestHeaders.get('accept-language'));
+}
+
+export async function resolveRequestLocale(): Promise<Locale> {
+  const preferred = await preferredLocale();
+  const qrToken = qrTokenFromPath((await headers()).get(PATHNAME_HEADER));
+  return qrToken ? allowedLocale(preferred, await qrVenueLanguages(qrToken)) : preferred;
 }
 
 export default getRequestConfig(async () => {

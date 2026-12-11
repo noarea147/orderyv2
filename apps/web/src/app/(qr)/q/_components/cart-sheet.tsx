@@ -1,6 +1,6 @@
 'use client';
 
-import type { Locale, OrderType, PaymentMethod, QrContext } from '@tawla/shared';
+import type { Locale, MenuDto, OrderType, PaymentMethod, QrContext } from '@tawla/shared';
 import { isTunisianPhone, TIME_ZONE } from '@tawla/shared';
 import {
   Button,
@@ -22,7 +22,7 @@ import { useMemo, useState } from 'react';
 import { api, isApiClientError } from '@/lib/api-client';
 import type { OrderView } from '@/server/orders/dto';
 import { useCart, useDeviceOrders, useIdempotencyKey } from './store';
-import { money, type QrMenuVenue } from './types';
+import { cartLineLabels, money, type QrMenuVenue } from './types';
 
 interface Props {
   open: boolean;
@@ -30,6 +30,8 @@ interface Props {
   qrToken: string;
   venue: QrMenuVenue;
   context: QrContext;
+  /** Menus on screen: cart lines are shown in the current language. */
+  menus: MenuDto[];
   user: { name: string; phone: string | null } | null;
   /** serverNow − Date.now() at page load (the server clock may be mocked). */
   clockOffsetMs: number;
@@ -46,7 +48,7 @@ function pickupSlots(nowMs: number, prepMinutes: number, closesAt: string | null
   return slots;
 }
 
-export function CartSheet({ open, onOpenChange, qrToken, venue, context, user, clockOffsetMs }: Props) {
+export function CartSheet({ open, onOpenChange, qrToken, venue, context, menus, user, clockOffsetMs }: Props) {
   const locale = useLocale() as Locale;
   const t = useTranslations();
   const router = useRouter();
@@ -78,6 +80,7 @@ export function CartSheet({ open, onOpenChange, qrToken, venue, context, user, c
 
   const belowMin = cart.totalMillimes < venue.minOrderMillimes;
   const guest = user === null;
+  const lines = cart.lines.map((line) => ({ ...line, ...cartLineLabels(line, menus, locale) }));
 
   const validate = (): boolean => {
     const next: Record<string, string> = {};
@@ -178,7 +181,7 @@ export function CartSheet({ open, onOpenChange, qrToken, venue, context, user, c
         ) : (
           <>
             <ul className="divide-y rounded-xl border" aria-label={t('cart.title')}>
-              {cart.lines.map((line) => (
+              {lines.map((line) => (
                 <li key={line.key} className="flex items-start gap-3 p-3">
                   <div className="min-w-0 flex-1">
                     <p className="font-medium">{line.name}</p>

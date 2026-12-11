@@ -2,6 +2,7 @@
 
 import { adminClient, inferAdditionalFields, phoneNumberClient } from 'better-auth/client/plugins';
 import { createAuthClient } from 'better-auth/react';
+import { sameOriginPath } from './safe-path';
 
 /**
  * Browser client of Better Auth (same origin, cookie session):
@@ -24,6 +25,5 @@ export const authClient = createAuthClient({
 
 /** Only same-origin paths are accepted as post-login destinations (no open redirects). */
 export function safeNextPath(next: string | null | undefined, fallback = '/'): string {
-  if (!next) return fallback;
-  return /^\/(?![/\\])/.test(next) ? next : fallback;
+  return sameOriginPath(next) ?? fallback;
 }

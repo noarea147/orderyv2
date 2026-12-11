@@ -1,6 +1,7 @@
 import { Badge } from '@tawla/ui';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
+import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { AppShell, type ShellNavGroup } from '@/components/shell/app-shell';
@@ -46,28 +47,30 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   ];
 
   return (
-    <AppShell
-      root="/admin"
-      navLabel={tNav('admin')}
-      groups={groups}
-      sidebarTop={
-        <div className="px-1">
-          <Badge variant="warning">{tNav('admin')}</Badge>
-        </div>
-      }
-      topbarStart={<p className="truncate text-sm font-bold">{tNav('admin')}</p>}
-      topbarEnd={
-        <>
-          <LanguageSwitcher />
-          <UserMenu
-            user={{ name: ctx.user.name, email: ctx.user.email, avatar: ctx.user.avatar }}
-            showDashboard={false}
-            showAdmin={false}
-          />
-        </>
-      }
-    >
-      {children}
-    </AppShell>
+    <NextIntlClientProvider>
+      <AppShell
+        root="/admin"
+        navLabel={tNav('admin')}
+        groups={groups}
+        sidebarTop={
+          <div className="px-1">
+            <Badge variant="warning">{tNav('admin')}</Badge>
+          </div>
+        }
+        topbarStart={<p className="truncate text-sm font-bold">{tNav('admin')}</p>}
+        topbarEnd={
+          <>
+            <LanguageSwitcher />
+            <UserMenu
+              user={{ name: ctx.user.name, email: ctx.user.email, avatar: ctx.user.avatar }}
+              showDashboard={false}
+              showAdmin={false}
+            />
+          </>
+        }
+      >
+        {children}
+      </AppShell>
+    </NextIntlClientProvider>
   );
 }

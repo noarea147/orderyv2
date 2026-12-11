@@ -19,7 +19,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { useEffect, useId, useMemo, useState } from 'react';
 import type { CartLine } from './store';
-import { itemDescription, itemName, money, optionGroups, optionName, variantName } from './types';
+import { itemDescription, itemName, lineDetail, money, optionGroups, optionName, variantName } from './types';
 
 interface Props {
   item: MenuItemDto | null;
@@ -65,9 +65,6 @@ export function ItemSheet({ item, blockedReason, onClose, onAdd }: Props) {
   };
 
   const add = () => {
-    const detail = [variant ? variantName(variant, locale) : null, ...chosen.map((o) => optionName(o, locale))]
-      .filter(Boolean)
-      .join(' · ');
     onAdd({
       itemId: item.id,
       variantId: variant?.id ?? null,
@@ -75,7 +72,7 @@ export function ItemSheet({ item, blockedReason, onClose, onAdd }: Props) {
       qty,
       note: note.trim() || null,
       name: itemName(item, locale),
-      detail,
+      detail: lineDetail(variant, chosen, locale),
       unitMillimes: unit,
     });
   };

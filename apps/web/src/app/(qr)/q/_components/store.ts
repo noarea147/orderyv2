@@ -6,6 +6,7 @@
  * - the orders placed from this device (so a guest can find the tracking page again),
  * - small UI flags ("Get the app" banner dismissed).
  */
+import { readableTextOn } from '@tawla/shared';
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 
 export interface CartLine {
@@ -171,15 +172,7 @@ export function useTick(ms: number): number {
   return tick;
 }
 
-/** Readable text color (#fff or near-black) on a background color. */
+/** Readable text color (#fff or near-black) on a background color: whichever contrasts more (WCAG). */
 export function contrastOn(hex: string): string {
-  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
-  if (!m?.[1]) return '#ffffff';
-  const n = parseInt(m[1], 16);
-  const channel = (c: number) => {
-    const s = c / 255;
-    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-  };
-  const lum = 0.2126 * channel((n >> 16) & 255) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255);
-  return lum > 0.4 ? '#1c1917' : '#ffffff';
+  return readableTextOn(hex);
 }

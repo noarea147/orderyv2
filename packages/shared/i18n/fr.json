@@ -448,6 +448,10 @@
     "venueVerified": "{venue} est maintenant vérifié"
   },
   "qrMenu": {
+    "filters": "Filtrer",
+    "withoutAllergen": "Sans {allergen}",
+    "allergenNotice": "D’après les allergènes déclarés par l’établissement. En cas d’allergie, demandez confirmation au personnel.",
+    "noFilterMatch": "Aucun article ne correspond à ces filtres",
     "getTheApp": "Téléchargez l’application Tawla pour commander plus vite",
     "getApp": "Obtenir l’app",
     "dismiss": "Fermer",
@@ -2390,6 +2394,7 @@
       "checkItems": "Vérifiez les articles de votre commande"
     },
     "status": {
+      "readyAround": "Prête vers {time}",
       "backToMenu": "Retour à la carte",
       "waiting": "L’établissement va confirmer votre commande dans un instant",
       "progress": "Avancement de la commande",

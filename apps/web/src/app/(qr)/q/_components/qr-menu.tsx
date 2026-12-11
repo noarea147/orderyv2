@@ -1,14 +1,15 @@
 'use client';
 
-import { ITEM_TAG_LABELS, normalizeText, type Locale, type MenuDto, type MenuItemDto, type QrContext } from '@tawla/shared';
+import { ALLERGEN_LABELS, ITEM_TAG_LABELS, normalizeText, type Locale, type MenuDto, type MenuItemDto, type QrContext } from '@tawla/shared';
 import { Badge, Button, Input, cn } from '@tawla/ui';
-import { ChevronRight, MapPin, Search, ShoppingBag, Smartphone, X } from 'lucide-react';
+import { ChevronRight, MapPin, Search, ShoppingBag, SlidersHorizontal, Smartphone, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useMemo, useState, type CSSProperties } from 'react';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { CartSheet } from './cart-sheet';
+import { NO_DIET_FILTERS, availableDietFilters, matchesDiet, toggled } from './diet-filters';
 import { ItemSheet } from './item-sheet';
 import { ServiceButtons } from './service-buttons';
 import { contrastOn, useCart, useDeviceOrders, useFlag } from './store';
@@ -23,7 +24,8 @@ interface Props {
   menus: MenuDto[];
   serverNow: string;
   user: { name: string; phone: string | null } | null;
-  appLinks: { ios: string | null; android: string | null };
+  /** Store page for this visitor's platform; null hides the "Get the app" banner. */
+  appUrl: string | null;
 }
 
 const TRACK_WINDOW_MS = 12 * 3600_000;
@@ -41,7 +43,23 @@ function trackItemView(venueId: string, tableId: string | null, itemId: string) 
   }
 }
 
-export function QrMenu({ qrToken, venue, context, menus, serverNow, user, appLinks }: Props) {
+function FilterChip({ label, pressed, onToggle }: { label: string; pressed: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed}
+      onClick={onToggle}
+      className={cn(
+        'shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium',
+        pressed ? 'border-[var(--venue)] bg-[var(--venue)] text-[var(--venue-fg)]' : 'hover:bg-muted',
+      )}
+    >
+      {label}
+    </button>
+  );
+}
+
+export function QrMenu({ qrToken, venue, context, menus, serverNow, user, appUrl }: Props) {
   const locale = useLocale() as Locale;
   const t = useTranslations();
   const cart = useCart(venue.id);
@@ -49,6 +67,8 @@ export function QrMenu({ qrToken, venue, context, menus, serverNow, user, appLin
   const [appBannerDismissed, dismissAppBanner] = useFlag('app-banner');
   const [menuId, setMenuId] = useState(menus[0]?.id ?? null);
   const [query, setQuery] = useState('');
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [chosenFilters, setChosenFilters] = useState(NO_DIET_FILTERS);
   const [selected, setSelected] = useState<{ item: MenuItemDto; menu: MenuDto } | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [clockOffsetMs] = useState(() => Date.parse(serverNow) - Date.now());
@@ -68,20 +88,32 @@ export function QrMenu({ qrToken, venue, context, menus, serverNow, user, appLin
 
   const menu = menus.find((m) => m.id === menuId) ?? menus[0] ?? null;
   const normalizedQuery = normalizeText(query.trim());
+  const offered = useMemo(() => availableDietFilters(menu), [menu]);
+  // Another menu may not offer a chip picked earlier: only the visible ones filter.
+  const active = useMemo(
+    () => ({
+      tags: chosenFilters.tags.filter((x) => offered.tags.includes(x)),
+      without: chosenFilters.without.filter((x) => offered.without.includes(x)),
+    }),
+    [chosenFilters, offered],
+  );
+  const filterCount = active.tags.length + active.without.length;
   const sections = useMemo(() => {
     if (!menu) return [];
-    if (!normalizedQuery) return menu.sections;
+    if (!normalizedQuery && filterCount === 0) return menu.sections;
     return menu.sections
       .map((s) => ({
         ...s,
-        items: s.items.filter((i) =>
-          normalizeText(`${itemName(i, locale)} ${itemDescription(i, locale)} ${Object.values(i.name).join(' ')}`).includes(
-            normalizedQuery,
-          ),
+        items: s.items.filter(
+          (i) =>
+            matchesDiet(i, active) &&
+            normalizeText(`${itemName(i, locale)} ${itemDescription(i, locale)} ${Object.values(i.name).join(' ')}`).includes(
+              normalizedQuery,
+            ),
         ),
       }))
       .filter((s) => s.items.length > 0);
-  }, [menu, normalizedQuery, locale]);
+  }, [menu, normalizedQuery, locale, active, filterCount]);
 
   const recentOrders = deviceOrders.filter((o) => Date.now() + clockOffsetMs - Date.parse(o.at) < TRACK_WINDOW_MS);
 
@@ -100,7 +132,6 @@ export function QrMenu({ qrToken, venue, context, menus, serverNow, user, appLin
     '--venue-soft': `${venue.themeColor}1a`,
   } as CSSProperties;
 
-  const appUrl = appLinks.android ?? appLinks.ios ?? '/';
   const updatedDays = venue.menuUpdatedAt
     ? Math.max(0, Math.floor((Date.parse(serverNow) - Date.parse(venue.menuUpdatedAt)) / 86_400_000))
     : null;
@@ -114,7 +145,7 @@ export function QrMenu({ qrToken, venue, context, menus, serverNow, user, appLin
           ) : null}
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-black/0" />
           <div className="absolute end-3 top-3">
-            <LanguageSwitcher tone="inverse" />
+            <LanguageSwitcher tone="inverse" locales={venue.languages} />
           </div>
         </div>
         <div className="flex items-end gap-3 px-4">
@@ -169,7 +200,7 @@ export function QrMenu({ qrToken, venue, context, menus, serverNow, user, appLin
           </Link>
         ))}
 
-        {appBannerDismissed ? null : (
+        {appBannerDismissed || !appUrl ? null : (
           <div className="flex items-center gap-3 rounded-xl bg-secondary/10 px-4 py-3 text-sm">
             <Smartphone className="size-5 shrink-0 text-secondary" aria-hidden />
             <p className="flex-1">{t('qrMenu.getTheApp')}</p>
@@ -216,17 +247,53 @@ export function QrMenu({ qrToken, venue, context, menus, serverNow, user, appLin
             ))}
           </div>
         ) : null}
-        <div className="relative">
-          <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t('menu.searchPlaceholder')}
-            aria-label={t('menu.searchPlaceholder')}
-            className="ps-9"
-          />
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <Input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t('menu.searchPlaceholder')}
+              aria-label={t('menu.searchPlaceholder')}
+              className="ps-9"
+            />
+          </div>
+          {offered.tags.length + offered.without.length > 0 ? (
+            <Button
+              type="button"
+              variant="outline"
+              aria-expanded={filtersOpen}
+              aria-controls={filtersOpen ? 'diet-filters' : undefined}
+              onClick={() => setFiltersOpen((o) => !o)}
+              data-testid="diet-filters-toggle"
+            >
+              <SlidersHorizontal aria-hidden />
+              {t('qrMenu.filters')}
+              {filterCount > 0 ? <span className="ltr-nums">({filterCount})</span> : null}
+            </Button>
+          ) : null}
         </div>
+        {filtersOpen ? (
+          <div id="diet-filters" role="group" aria-label={t('qrMenu.filters')} className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1">
+            {offered.tags.map((tag) => (
+              <FilterChip
+                key={tag}
+                label={ITEM_TAG_LABELS[tag][locale]}
+                pressed={active.tags.includes(tag)}
+                onToggle={() => setChosenFilters((f) => ({ ...f, tags: toggled(f.tags, tag) }))}
+              />
+            ))}
+            {offered.without.map((allergen) => (
+              <FilterChip
+                key={allergen}
+                label={t('qrMenu.withoutAllergen', { allergen: ALLERGEN_LABELS[allergen][locale] })}
+                pressed={active.without.includes(allergen)}
+                onToggle={() => setChosenFilters((f) => ({ ...f, without: toggled(f.without, allergen) }))}
+              />
+            ))}
+          </div>
+        ) : null}
         {sections.length > 1 && !normalizedQuery ? (
           <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1">
             {sections.map((s) => (
@@ -243,10 +310,17 @@ export function QrMenu({ qrToken, venue, context, menus, serverNow, user, appLin
       </nav>
 
       <main id="main" className="space-y-8 px-4 pt-4">
+        {active.without.length > 0 ? (
+          <p className="rounded-xl border border-dashed px-4 py-3 text-sm text-muted-foreground" role="status">
+            {t('qrMenu.allergenNotice')}
+          </p>
+        ) : null}
         {!menu || menu.sections.length === 0 ? (
           <p className="py-12 text-center text-muted-foreground">{t('menu.empty')}</p>
         ) : sections.length === 0 ? (
-          <p className="py-12 text-center text-muted-foreground">{t('menu.noMatch', { query })}</p>
+          <p className="py-12 text-center text-muted-foreground">
+            {filterCount > 0 ? t('qrMenu.noFilterMatch') : t('menu.noMatch', { query })}
+          </p>
         ) : (
           sections.map((section) => (
             <section key={section.id} id={`sec-${section.id}`} className="scroll-mt-40" aria-labelledby={`h-${section.id}`}>
@@ -309,16 +383,18 @@ export function QrMenu({ qrToken, venue, context, menus, serverNow, user, appLin
           {updatedDays !== null ? (
             <p>{updatedDays === 0 ? t('ordering.qr.menuUpdatedToday') : t('ordering.qr.menuUpdated', { days: updatedDays })}</p>
           ) : null}
+          {/* Full page loads: these pages may be in another language / direction than this menu. */}
           <p>
-            <Link href={`/v/${venue.slug}`} className="underline-offset-2 hover:underline">
+            <a href={`/v/${venue.slug}`} className="underline-offset-2 hover:underline">
               {t('ordering.qr.venuePage')}
-            </Link>
+            </a>
           </p>
           {context.showBranding ? (
             <p>
-              <Link href="/" className="font-semibold underline-offset-2 hover:underline" data-testid="powered-by">
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- full page load on purpose, see above */}
+              <a href="/" className="font-semibold underline-offset-2 hover:underline" data-testid="powered-by">
                 {t('ordering.qr.poweredBy')}
-              </Link>
+              </a>
             </p>
           ) : null}
         </footer>
@@ -359,6 +435,7 @@ export function QrMenu({ qrToken, venue, context, menus, serverNow, user, appLin
           qrToken={qrToken}
           venue={venue}
           context={context}
+          menus={menus}
           user={user}
           clockOffsetMs={clockOffsetMs}
         />

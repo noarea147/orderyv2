@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { LOCALES, priceLevelSymbols, type Locale } from '@tawla/shared';
+import { LOCALES, priceLevelSymbols, readableTextOn, type Locale } from '@tawla/shared';
 import {
   Badge,
   Button,
@@ -332,6 +332,9 @@ function DisplaySection({ venue, canOverridePrice }: { venue: BizVenueDto; canOv
   const [color, setColor] = useState(venue.settings.themeColor);
   const [level, setLevel] = useState<string>(venue.priceLevelOverride ? String(venue.priceLevelOverride) : 'auto');
   const validColor = /^#[0-9a-fA-F]{6}$/.test(color);
+  // Same text colour as the QR menu picks on this background.
+  const previewColor = validColor ? color : '#0F766E';
+  const previewStyle = { background: previewColor, color: readableTextOn(previewColor) };
   const save = useDashMutation({
     mutationFn: async () => {
       await api.patch(`/biz/venues/${venue.id}/settings`, { languages, themeColor: color });
@@ -378,12 +381,12 @@ function DisplaySection({ venue, canOverridePrice }: { venue: BizVenueDto; canOv
             <Input aria-label={t('settings.themeColor')} dir="ltr" className="w-28 font-mono" value={color} maxLength={7} onChange={(e) => setColor(e.target.value)} />
           </div>
           <div className="overflow-hidden rounded-xl border" aria-hidden="true">
-            <div className="p-3 font-bold text-white" style={{ background: validColor ? color : '#0F766E' }}>
+            <div className="p-3 font-bold" style={previewStyle}>
               {venue.name}
             </div>
             <div className="flex items-center justify-between p-3 text-sm">
               <span>{t('settingsUi.previewItem')}</span>
-              <span className="rounded-full px-3 py-1 text-xs font-semibold text-white" style={{ background: validColor ? color : '#0F766E' }}>
+              <span className="rounded-full px-3 py-1 text-xs font-semibold" style={previewStyle}>
                 {t('settingsUi.previewAdd')}
               </span>
             </div>

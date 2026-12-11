@@ -46,3 +46,16 @@
   `refundDueMillimes`), shown on the board card, the QR tracking page and the app. Admin revenue by purpose is net of
   `refundedMillimes`; `refundedByPurpose` includes it. The money itself goes back at the counter / via the Konnect
   back-office (no refund API).
+- **Languages shown on the QR menu** (`Venue.languages`) are enforced in the i18n request config for `/q/<token>…`:
+  a visitor whose language is not shown gets the venue's first language, and the switcher only lists the shown ones
+  (hidden when there is just one). The public page `/v/<slug>` and the app keep following the visitor's language.
+- **Browser message subsets**: the root layout only ships `common/errors/nav`; each route group adds its own catalogue
+  (`src/i18n/messages.ts`). A client component of the QR menu that needs a new namespace must add it to
+  `QR_MESSAGE_KEYS` (`test/client-messages.test.ts` fails otherwise).
+- **App / store links**: `/.well-known/*` association files answer 404 until `IOS_TEAM_ID` / `ANDROID_SHA256_CERT` are
+  set (a broken file would be cached by Apple / Google). "Get the app" is hidden when the visitor's store has no URL.
+- **"Ready around …"** on the guest tracker exists for "as soon as possible" pickups only (accepted time + venue prep
+  time). No "n orders ahead": the guest stream only carries their own order, so the count would go stale.
+- **Order ready while the phone is locked**: the alert (chime, vibration, toast, tab title) is replayed when the guest
+  comes back to the page. Web Push for guests (service worker + VAPID) is not built in v1; signed-in app users get Expo push.
+- **Allergen chips** filter on what the venue declared and always show the "check with the staff" notice.

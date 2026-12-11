@@ -18,15 +18,17 @@ import { Check, ChefHat, CircleX, Clock, PartyPopper, Radio, ShoppingBag, Utensi
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { api } from '@/lib/api-client';
+import { playChime } from '@/lib/chime';
 import { useEventStream } from '@/lib/use-event-stream';
 import type { OrderView } from '@/server/orders/dto';
-import { contrastOn, useCart, useDeviceOrders } from './store';
+import { contrastOn, useCart, useDeviceOrders, useTick } from './store';
 import { money } from './types';
 
 interface Props {
   initial: OrderView;
+  serverNow: string;
   accessToken: string | null;
   qrToken: string;
   themeColor: string;
@@ -41,7 +43,50 @@ const STEP_ICON: Record<string, typeof Clock> = {
   served: UtensilsCrossed,
 };
 
-export function OrderTracker({ initial, accessToken, qrToken, themeColor, paymentResult }: Props) {
+/**
+ * "Order ready" alert: vibration, chime and toast. If the page was hidden at that moment (locked
+ * phone, other tab) it is repeated when the guest comes back, since nobody saw the first one.
+ */
+function useReadyAlert(notify: () => void): () => void {
+  const audio = useRef<AudioContext | null>(null);
+  const missed = useRef(false);
+  const notifyRef = useRef(notify);
+  notifyRef.current = notify;
+
+  const fire = useCallback(() => {
+    navigator.vibrate?.([200, 100, 200]);
+    playChime(audio.current);
+    notifyRef.current();
+  }, []);
+
+  useEffect(() => {
+    // Browsers only allow sound after a tap (on touch screens `pointerup` counts, `pointerdown` does not).
+    const unlock = () => {
+      if (!audio.current && typeof AudioContext !== 'undefined') audio.current = new AudioContext();
+      void audio.current?.resume();
+    };
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible' || !missed.current) return;
+      missed.current = false;
+      fire();
+    };
+    window.addEventListener('pointerup', unlock, { once: true });
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.removeEventListener('pointerup', unlock);
+      document.removeEventListener('visibilitychange', onVisible);
+      void audio.current?.close();
+      audio.current = null;
+    };
+  }, [fire]);
+
+  return useCallback(() => {
+    missed.current = document.visibilityState !== 'visible';
+    fire();
+  }, [fire]);
+}
+
+export function OrderTracker({ initial, serverNow, accessToken, qrToken, themeColor, paymentResult }: Props) {
   const locale = useLocale() as Locale;
   const t = useTranslations();
   const router = useRouter();
@@ -51,6 +96,11 @@ export function OrderTracker({ initial, accessToken, qrToken, themeColor, paymen
   const cart = useCart(order.venueId);
   const { orders: deviceOrders } = useDeviceOrders(order.venueId);
   const previous = useRef<OrderStatus>(initial.status);
+  const [clockOffsetMs] = useState(() => Date.parse(serverNow) - Date.now());
+  useTick(30_000);
+  const alertReady = useReadyAlert(() =>
+    toast.success(order.type === 'pickup' ? t('order.readyPickup') : t('order.readyDineIn')),
+  );
 
   const query = accessToken ? `?token=${encodeURIComponent(accessToken)}` : '';
   const status = useEventStream<{ order?: OrderView }>({
@@ -67,11 +117,21 @@ export function OrderTracker({ initial, accessToken, qrToken, themeColor, paymen
 
   useEffect(() => {
     if (previous.current !== order.status && order.status === 'ready') {
-      if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate?.([200, 100, 200]);
-      toast.success(order.type === 'pickup' ? t('order.readyPickup') : t('order.readyDineIn'));
+      alertReady();
     }
     previous.current = order.status;
-  }, [order.status, order.type, t]);
+  }, [order.status, alertReady]);
+
+  // Visible from the tab strip / app switcher while the guest is doing something else.
+  const readyTitle = order.status === 'ready' ? `● ${t('order.status.ready')} · ${order.number}` : null;
+  useEffect(() => {
+    if (!readyTitle) return;
+    const original = document.title;
+    document.title = readyTitle;
+    return () => {
+      document.title = original;
+    };
+  }, [readyTitle]);
 
   const closed = order.status === 'cancelled' || order.status === 'rejected';
   const stepIndex = (ORDER_BOARD_COLUMNS as readonly OrderStatus[]).indexOf(order.status);
@@ -82,6 +142,8 @@ export function OrderTracker({ initial, accessToken, qrToken, themeColor, paymen
     timeZone: TIME_ZONE,
   });
   const anyUnavailable = order.items.some((i) => i.unavailable);
+  // Never promise a time that is already past.
+  const readyBy = order.readyBy && Date.parse(order.readyBy) > Date.now() + clockOffsetMs ? new Date(order.readyBy) : null;
   const paymentFailed = paymentResult === 'failed' || order.paymentStatus === 'failed';
 
   const cancel = async () => {
@@ -134,6 +196,11 @@ export function OrderTracker({ initial, accessToken, qrToken, themeColor, paymen
           {t(`order.status.${order.status}`)}
         </p>
         {order.status === 'pending' ? <p className="mt-2 text-sm text-muted-foreground">{t('ordering.status.waiting')}</p> : null}
+        {readyBy ? (
+          <p className="mt-2 text-sm text-muted-foreground" data-testid="order-ready-by">
+            {t('ordering.status.readyAround', { time: timeFormat.format(readyBy) })}
+          </p>
+        ) : null}
         {order.status === 'ready' ? (
           <p className="mt-2 font-medium text-success">{order.type === 'pickup' ? t('order.readyPickup') : t('order.readyDineIn')}</p>
         ) : null}

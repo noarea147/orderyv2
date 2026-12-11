@@ -64,8 +64,9 @@ eas build -p ios --profile production && eas submit -p ios
 ```
 
 Universal links: `app.config.ts` declares `applinks:<APP host>` (iOS) and verified Android intent filters for
-`https://<APP host>/v/*` and `/q/*`. Serve `/.well-known/apple-app-site-association` and `assetlinks.json` from
-the web domain with the bundle id `tn.tawla.app` to activate them.
+`https://<APP host>/v/*` and `/q/*`. The web app serves `/.well-known/apple-app-site-association` and
+`/.well-known/assetlinks.json` for `tn.tawla.app` once `IOS_TEAM_ID` and `ANDROID_SHA256_CERT` are set on the web
+deployment (404 until then).
 
 Maps: `react-native-maps` with the default provider. iOS uses Apple Maps; on Android the map draws
 OpenStreetMap tiles (`UrlTile`, `mapType="none"`). Google Play builds still need a Maps SDK key in

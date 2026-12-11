@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { getSession } from '@/server/auth/session';
+import { serverNow } from '@/server/clock';
 import { isApiError } from '@/server/errors';
 import { loadOrderForViewer } from '@/server/orders/access';
 import { loadOrder, paymentOf, toOrderDto } from '@/server/orders/dto';
@@ -45,6 +46,7 @@ export default async function OrderStatusPage({ params, searchParams }: Props) {
         paymentId: payment?.id ?? null,
         paymentUrl: payment?.status === 'pending' ? payment.paymentUrl : null,
       })}
+      serverNow={(await serverNow()).toISOString()}
       accessToken={accessToken ?? null}
       qrToken={token}
       themeColor={venue?.themeColor ?? '#0F766E'}

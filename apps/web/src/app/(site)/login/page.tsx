@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { AuthCard } from '@/components/auth/auth-card';
 import { LoginForm } from '@/components/auth/login-form';
+import { sameOriginPath } from '@/lib/safe-path';
 import { getSession } from '@/server/auth/session';
 import { env } from '@/server/env';
 
@@ -15,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 function safeNext(next: string | string[] | undefined): string | null {
   const value = Array.isArray(next) ? next[0] : next;
-  return value && /^\/(?![/\\])/.test(value) ? value : null;
+  return sameOriginPath(value);
 }
 
 export default async function LoginPage({

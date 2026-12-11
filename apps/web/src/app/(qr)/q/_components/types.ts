@@ -1,5 +1,6 @@
-import type { ImageVariants, Locale, MenuItemDto, OptionDto, VariantDto } from '@tawla/shared';
+import type { ImageVariants, Locale, MenuDto, MenuItemDto, OptionDto, VariantDto } from '@tawla/shared';
 import { formatTND, pickTranslation } from '@tawla/shared';
+import type { CartLine } from './store';
 
 export interface QrMenuVenue {
   id: string;
@@ -8,6 +9,8 @@ export interface QrMenuVenue {
   logo: ImageVariants | null;
   cover: ImageVariants | null;
   themeColor: string;
+  /** Languages the venue shows its menu in (dashboard setting). */
+  languages: Locale[];
   taxServiceNote: string | null;
   minOrderMillimes: number;
   pickupPrepMinutes: number;
@@ -37,6 +40,31 @@ export function itemName(item: Pick<MenuItemDto, 'name'>, locale: Locale): strin
 
 export function itemDescription(item: Pick<MenuItemDto, 'description'>, locale: Locale): string {
   return item.description ? pickTranslation(item.description, locale) : '';
+}
+
+/** "Grand · Lait d'avoine" */
+export function lineDetail(variant: VariantDto | null, options: OptionDto[], locale: Locale): string {
+  return [variant ? variantName(variant, locale) : null, ...options.map((o) => optionName(o, locale))]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+/**
+ * Name and "variant · options" of a cart line in the current language, looked up in the menu on
+ * screen. A line whose item, variant or option left the menu keeps the text captured when added.
+ */
+export function cartLineLabels(
+  line: Pick<CartLine, 'itemId' | 'variantId' | 'optionIds' | 'name' | 'detail'>,
+  menus: MenuDto[],
+  locale: Locale,
+): { name: string; detail: string } {
+  const item = menus.flatMap((m) => m.sections.flatMap((s) => s.items)).find((i) => i.id === line.itemId);
+  if (!item) return { name: line.name, detail: line.detail };
+  const name = itemName(item, locale);
+  const variant = item.variants.find((v) => v.id === line.variantId) ?? null;
+  const options = item.options.filter((o) => line.optionIds.includes(o.id));
+  if ((line.variantId && !variant) || options.length !== line.optionIds.length) return { name, detail: line.detail };
+  return { name, detail: lineDetail(variant, options, locale) };
 }
 
 /** Lowest price customers can pay for an item (variants included). */

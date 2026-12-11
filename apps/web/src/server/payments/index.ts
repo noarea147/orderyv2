@@ -10,6 +10,7 @@
  */
 import { prisma, type Payment, type PaymentMethod, type PaymentPurpose, type Prisma } from '@tawla/db';
 import { APP_NAME, assertMillimes, type PaymentDto } from '@tawla/shared';
+import { sameOriginPath } from '@/lib/safe-path';
 import type { AuthContext } from '../auth/context';
 import { now as clockNow } from '../clock';
 import { env } from '../env';
@@ -109,7 +110,8 @@ function metaOf(payment: Payment): Record<string, unknown> {
 export function safeReturnUrl(returnUrl: string | undefined | null): string {
   if (!returnUrl) return '/';
   const value = returnUrl.trim();
-  if (/^\/(?![/\\])/.test(value)) return value;
+  const path = sameOriginPath(value);
+  if (path) return path;
   if (/^tawla:\/\//i.test(value)) return value;
   if (!env.isProduction && /^exp(\+[\w-]+)?:\/\//i.test(value)) return value;
   return '/';

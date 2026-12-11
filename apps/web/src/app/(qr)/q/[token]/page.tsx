@@ -1,8 +1,10 @@
 import { prisma, readImage } from '@tawla/db';
-import { describeOpenStatus, formatTimeHM, toLocale, type Locale } from '@tawla/shared';
+import { describeOpenStatus, formatTimeHM, isLocale, toLocale, type Locale } from '@tawla/shared';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
+import { storeLinkFor } from '@/lib/store-link';
 import { trackEvent } from '@/server/analytics';
 import { getSession } from '@/server/auth/session';
 import { serverNow } from '@/server/clock';
@@ -82,6 +84,7 @@ export default async function QrMenuPage({ params }: Props) {
     logo: readImage(venue.logo),
     cover: readImage(venue.coverImage),
     themeColor: venue.themeColor,
+    languages: venue.languages.filter(isLocale),
     taxServiceNote: venue.taxServiceNote,
     minOrderMillimes: venue.minOrderMillimes,
     pickupPrepMinutes: venue.pickupPrepMinutes,
@@ -100,6 +103,11 @@ export default async function QrMenuPage({ params }: Props) {
     },
   };
 
+  const appUrl = storeLinkFor((await headers()).get('user-agent'), {
+    ios: process.env.NEXT_PUBLIC_IOS_APP_URL || null,
+    android: process.env.NEXT_PUBLIC_ANDROID_APP_URL || null,
+  });
+
   return (
     <QrMenu
       qrToken={token}
@@ -108,10 +116,7 @@ export default async function QrMenuPage({ params }: Props) {
       menus={menu.menus}
       serverNow={now.toISOString()}
       user={auth.user ? { name: auth.user.name, phone: auth.user.phone ?? null } : null}
-      appLinks={{
-        ios: process.env.NEXT_PUBLIC_IOS_APP_URL ?? null,
-        android: process.env.NEXT_PUBLIC_ANDROID_APP_URL ?? null,
-      }}
+      appUrl={appUrl}
     />
   );
 }

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { AuthCard } from '@/components/auth/auth-card';
 import { SignupForm } from '@/components/auth/signup-form';
+import { sameOriginPath } from '@/lib/safe-path';
 import { getSession } from '@/server/auth/session';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -22,7 +23,7 @@ export default async function SignupPage({
 }) {
   const params = await searchParams;
   const rawNext = first(params.next);
-  const next = rawNext && /^\/(?![/\\])/.test(rawNext) ? rawNext : null;
+  const next = sameOriginPath(rawNext);
   const kind = first(params.as) === 'business' ? 'business' : 'customer';
 
   const session = await getSession();

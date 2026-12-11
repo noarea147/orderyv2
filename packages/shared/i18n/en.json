@@ -448,6 +448,10 @@
     "venueVerified": "{venue} is now verified"
   },
   "qrMenu": {
+    "filters": "Filter",
+    "withoutAllergen": "No {allergen}",
+    "allergenNotice": "Based on the allergens declared by the venue. If you have an allergy, please check with the staff.",
+    "noFilterMatch": "No item matches these filters",
     "getTheApp": "Get the Tawla app for faster ordering",
     "getApp": "Get the app",
     "dismiss": "Dismiss",
@@ -2383,6 +2387,7 @@
       "checkItems": "Please check the items of your order"
     },
     "status": {
+      "readyAround": "Ready around {time}",
       "backToMenu": "Back to the menu",
       "waiting": "The venue will confirm your order in a moment",
       "progress": "Order progress",

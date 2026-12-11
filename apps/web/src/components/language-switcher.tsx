@@ -26,10 +26,13 @@ const SHORT: Record<Locale, string> = { fr: 'FR', ar: 'ع', en: 'EN' };
  */
 export function LanguageSwitcher({
   tone = 'default',
+  locales = LOCALES,
   className,
 }: {
   /** `inverse` for dark surfaces. */
   tone?: 'default' | 'inverse';
+  /** Languages offered (QR menu: the ones the venue shows). Nothing is rendered for a single one. */
+  locales?: readonly Locale[];
   className?: string;
 }) {
   const locale = useLocale() as Locale;
@@ -46,6 +49,8 @@ export function LanguageSwitcher({
       else router.refresh();
     });
   };
+
+  if (locales.length < 2) return null;
 
   return (
     <DropdownMenu>
@@ -67,7 +72,7 @@ export function LanguageSwitcher({
       </DropdownMenuTrigger>
       <DropdownMenuContent className="min-w-[10rem]">
         <DropdownMenuRadioGroup value={locale} onValueChange={change}>
-          {LOCALES.map((code) => (
+          {locales.map((code) => (
             <DropdownMenuRadioItem key={code} value={code} lang={code} dir={code === 'ar' ? 'rtl' : 'ltr'}>
               {t(`languages.${code}`)}
             </DropdownMenuRadioItem>
