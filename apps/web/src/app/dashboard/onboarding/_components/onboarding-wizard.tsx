@@ -89,8 +89,11 @@ function StepCard({ title, description, children }: { title: string; description
   );
 }
 
-export function OnboardingWizard({ user, business, venue, initialStep, addingVenue }: OnboardingWizardProps) {
+export function OnboardingWizard({ user, business: loadedBusiness, venue, initialStep, addingVenue }: OnboardingWizardProps) {
   const t = useTranslations('dashboard');
+  // Kept here too: the next step must not stay blank if the router drops the refresh after saving.
+  const [savedBusiness, setSavedBusiness] = useState<BusinessValue | null>(null);
+  const business = savedBusiness ?? loadedBusiness;
   const [step, setStep] = useState<WizardStep>(initialStep);
   const index = STEPS.indexOf(step);
   const reachable = (s: WizardStep) =>
@@ -137,7 +140,14 @@ export function OnboardingWizard({ user, business, venue, initialStep, addingVen
       </nav>
 
       {step === 'account' || step === 'business' ? (
-        <BusinessStep user={user} business={business} onDone={() => go('venue')} />
+        <BusinessStep
+          user={user}
+          business={business}
+          onDone={(saved) => {
+            if (saved) setSavedBusiness(saved);
+            go('venue');
+          }}
+        />
       ) : null}
       {step === 'venue' && business ? (
         <VenueStep venue={venue} addingVenue={addingVenue} onDone={() => go('hours')} />
@@ -159,7 +169,7 @@ function BusinessStep({
 }: {
   user: OnboardingWizardProps['user'];
   business: BusinessValue | null;
-  onDone: () => void;
+  onDone: (saved?: BusinessValue) => void;
 }) {
   const t = useTranslations('dashboard');
   const tc = useTranslations('common');
@@ -194,10 +204,11 @@ function BusinessStep({
     setSaving(true);
     setFormError(null);
     try {
-      if (business) await api.patch(`/biz/businesses/${business.id}`, parsed.data);
-      else await api.post('/biz/businesses', parsed.data);
+      const saved = business
+        ? await api.patch<BusinessValue>(`/biz/businesses/${business.id}`, parsed.data)
+        : await api.post<BusinessValue>('/biz/businesses', parsed.data);
       router.refresh();
-      onDone();
+      onDone(saved);
     } catch (error) {
       if (isApiClientError(error) && error.code === 'CONFLICT') {
         router.refresh();
