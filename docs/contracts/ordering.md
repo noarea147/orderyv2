@@ -14,6 +14,7 @@ Server logic: `apps/web/src/server/orders/*` (importable from server components 
 | `GET /orders/:orderId` | customer who placed it, guest with `?token=` / `x-access-token`, venue staff (`order:board`), admin | — | `OrderView` (staff: + `customerPhone`, `acceptedAt`, `readyAt`) — 404 for everyone else |
 | `GET /orders/:orderId/stream` | same | `?token=` | SSE: `order.updated` `{ type, order: OrderView, at }`; the current state is sent first |
 | `POST /orders/:orderId/cancel` | customer / guest token | `?token=` | `OrderView` — only while `pending` (409 `INVALID_TRANSITION` after) |
+| `GET /orders/:orderId/reorder` | customer / guest token | `?token=` | `reorderResponseSchema` `{ venue, lines, changes }` — "Order again": what can be ordered now, re-priced, and what changed; writes nothing |
 | `GET /me/orders` | user | `cursor`, `limit` | `{ items: OrderView[], nextCursor }`, newest first |
 | `POST /service-requests` | public (10 / 10 min / IP) | `{ qrToken /* table token */, type: 'call_waiter' \| 'bill', paymentPreference?: 'cash' \| 'card', note? }` | `201 ServiceRequestDto`; an open request of the same type for the table (< 10 min) is returned instead of a new one; a venue (no table) token → 400 `details.reason='table_required'` |
 | `GET /service-requests/:requestId?qrToken=` | the table holding the QR | — | `ServiceRequestDto` (guest polls it to show "a waiter is on the way") |

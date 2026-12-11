@@ -2674,6 +2674,26 @@
         "failed": "فشل",
         "refunded": "مُسترجَع",
         "cancelled": "ملغى"
+      },
+      "downloadInvoice": "تنزيل الفاتورة {number}",
+      "invoicePdf": {
+        "title": "فاتورة",
+        "number": "الرقم",
+        "paidOn": "تاريخ الدفع",
+        "method": "طريقة الدفع",
+        "methods": {
+          "cash": "نقدًا",
+          "konnect": "عبر الإنترنت (Konnect)"
+        },
+        "from": "صادرة عن",
+        "billedTo": "إلى",
+        "taxId": "المعرّف الجبائي",
+        "description": "البيان",
+        "amount": "المبلغ",
+        "total": "المبلغ المدفوع",
+        "refunded": "المبلغ المسترجع",
+        "net": "الصافي",
+        "footer": "وثيقة أُنشئت آليًا وهي صالحة دون توقيع."
       }
     },
     "analytics": {

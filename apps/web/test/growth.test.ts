@@ -17,11 +17,12 @@ import { POST as cancelBoostRoute } from '@/app/api/v1/biz/boosts/[boostId]/canc
 import { POST as bannersRoute } from '@/app/api/v1/biz/banners/route';
 import { GET as subscriptionRoute, POST as changePlanRoute } from '@/app/api/v1/biz/subscription/route';
 import { GET as invoicesRoute } from '@/app/api/v1/biz/subscription/invoices/route';
+import { GET as invoicePdfRoute } from '@/app/api/v1/biz/subscription/invoices/[paymentId]/invoice.pdf/route';
 import { analyticsWindow, venueAnalytics } from '@/server/analytics/report';
 import { approveBanner } from '@/server/boosts/banners';
 import { expireBoosts } from '@/server/boosts/service';
 import { settlePayment } from '@/server/payments';
-import { call, type ErrorBody } from './helpers';
+import { ORIGIN, call, tokenFor, type ErrorBody, type UserKey } from './helpers';
 
 const NOW_HEADER = 'x-tawla-now';
 /** A moment after the seed (2026-11-18) where the tests own the calendar. */
@@ -437,6 +438,28 @@ describe('subscription: upgrade via payment, downgrade blockers, invoices', () =
     expect(invoices.body.items[0]?.status).toBe('paid');
     expect(invoices.body.items[0]?.number).toMatch(/^TWL-\d{6}-/);
 
+    // The invoice PDF: the owner only, and only for money received.
+    const id = res.body.payment.id;
+    const pdf = async (as: UserKey, locale = 'fr') =>
+      invoicePdfRoute(
+        new Request(`${ORIGIN}/api/v1/biz/subscription/invoices/${id}/invoice.pdf?locale=${locale}`, {
+          headers: { authorization: `Bearer ${await tokenFor(as)}` },
+        }),
+        { params: Promise.resolve({ paymentId: id }) },
+      );
+    for (const locale of ['fr', 'ar', 'en']) {
+      const file = await pdf('owner3', locale);
+      expect(file.status).toBe(200);
+      expect(file.headers.get('content-type')).toBe('application/pdf');
+      expect(file.headers.get('content-disposition')).toContain(`${invoices.body.items[0]?.number}.pdf`);
+      expect(Buffer.from(await file.arrayBuffer()).subarray(0, 5).toString('latin1')).toBe('%PDF-');
+    }
+    expect((await pdf('owner1')).status).toBe(404);
+    expect((await pdf('customer')).status).toBe(404);
+    await prisma.payment.update({ where: { id }, data: { status: 'pending' } });
+    expect((await pdf('owner3')).status).toBe(409);
+    await prisma.payment.update({ where: { id }, data: { status: 'paid' } });
+
     // Downgrade back to free: scheduled at period end (usage fits: 1 venue).
     const down = await call<{ action: string; effectiveAt: string }>(changePlanRoute, '/api/v1/biz/subscription', {
       method: 'POST',
@@ -530,7 +553,7 @@ describe('analytics aggregation on fixed data', () => {
 
   it('exports CSV on premium', async () => {
     const request = new Request(`http://localhost:3000/api/v1/biz/analytics/export?venueId=seed_venue_01&days=30`, {
-      headers: { authorization: `Bearer ${await (await import('./helpers')).tokenFor('owner1')}`, [NOW_HEADER]: T0.toISOString() },
+      headers: { authorization: `Bearer ${await tokenFor('owner1')}`, [NOW_HEADER]: T0.toISOString() },
     });
     const response = await analyticsExportRoute(request, { params: Promise.resolve({}) });
     expect(response.status).toBe(200);

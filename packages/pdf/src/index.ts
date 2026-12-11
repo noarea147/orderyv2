@@ -28,6 +28,7 @@ export {
   type SwapGuidePdfInput,
   type SwapGuidePdfSlot,
 } from './swapGuide';
+export { renderInvoicePdf, type InvoicePdfInput, type InvoiceParty } from './invoice';
 export {
   renderTableQrSheetPdf,
   tableQrSheetLayout,

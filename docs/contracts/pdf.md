@@ -180,6 +180,11 @@ Tiles at true size, butted together (0…9 then blanks), 3 mm bleed around the b
 `tileSheetLayout(input) → { sheet, columns, rows, perPage, pages, totalTiles }`; throws `RangeError` when a tile does
 not fit on the sheet.
 
+## `renderInvoicePdf(input: InvoicePdfInput): Promise<Buffer>`
+
+One A4 page in FR / AR / EN for a paid platform purchase: number, payment date and method, issuer and customer, lines in
+millimes, optional refund. Plain inputs, used by `apps/web/src/server/billing/invoice.ts`.
+
 ## `renderSwapGuidePdf(input: SwapGuidePdfInput): Promise<Buffer>`
 
 ```ts

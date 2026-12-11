@@ -156,6 +156,13 @@ export const env = {
     // Never by default under e2e: specs control time and expiry themselves.
     return bool('IN_PROCESS_CRON', process.env.NODE_ENV === 'development' && process.env.E2E !== '1');
   },
+  /** Who issues the platform invoices: name, then address / tax id lines, separated by `|`. */
+  get invoiceIssuer(): string[] {
+    return str('INVOICE_ISSUER')
+      .split('|')
+      .map((s) => s.trim())
+      .filter(Boolean);
+  },
   get cronSecret(): string {
     return str('CRON_SECRET');
   },

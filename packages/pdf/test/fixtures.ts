@@ -1,5 +1,6 @@
 import { computeDigitKit, computeSlotWidth, priceToTiles } from '@tawla/shared';
 import type {
+  InvoicePdfInput,
   MenuPdfSection,
   PdfTemplate,
   PhysicalMenuPdfInput,
@@ -226,3 +227,19 @@ export const TABLES = Array.from({ length: 14 }, (_, i) => ({
   zone: i < 8 ? 'Terrasse' : 'Salle',
   url: `https://tawla.tn/q/${'AbCdEfGhIjKlMnOpQrSt'}${String(i).padStart(2, '0')}`,
 }));
+
+export function invoiceInput(overrides: Partial<InvoicePdfInput> = {}): InvoicePdfInput {
+  return {
+    number: 'TWL-202612-AB12CD',
+    issuer: { name: 'Tawla', lines: ['tawla.tn'] },
+    customer: {
+      name: 'Société El Marsa SARL',
+      lines: ['Café El Marsa', 'contact@example.tn', '+216 20 123 456'],
+      taxId: '1234567/A/M/000',
+    },
+    paidAt: new Date('2026-12-10T23:30:00.000Z'),
+    paymentMethod: 'konnect',
+    items: [{ description: 'Abonnement', detail: 'Pro · renouvellement', amountMillimes: 39000 }],
+    ...overrides,
+  };
+}

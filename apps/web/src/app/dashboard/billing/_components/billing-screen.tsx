@@ -24,7 +24,7 @@ import {
   toast,
   type BadgeProps,
 } from '@tawla/ui';
-import { Check, Minus, Receipt } from 'lucide-react';
+import { Check, Download, Minus, Receipt } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Suspense, useState } from 'react';
 import { ConfirmDialog } from '@/components/dashboard/confirm-dialog';
@@ -32,10 +32,8 @@ import { useErrorMessage } from '@/components/dashboard/hooks';
 import { useGrowthFormat, useStartPayment } from '@/components/growth/format';
 import { PaymentReturnNotice } from '@/components/growth/payment-return';
 import { api } from '@/lib/api-client';
+import { hasInvoice, invoiceLabelText } from '@/lib/invoice-label';
 import type { BillingOverview, ChangePlanResult, DowngradeIssue, InvoiceView, PlanOption, PlanView } from '@/server/billing/service';
-
-const BOOST_TYPES = ['featured_home', 'top_search', 'map_pin', 'event_highlight'];
-const INVOICE_KINDS = ['upgrade', 'renewal', 'menu', 'refill_kit'];
 
 const KEYS = {
   overview: (businessId: string) => ['growth', businessId, 'billing'] as const,
@@ -446,9 +444,7 @@ function Invoices({ businessId }: { businessId: string }) {
   const t = useTranslations('growth.billing');
   const td = useTranslations('dashboard.billing');
   const tc = useTranslations('common');
-  const tb = useTranslations('dashboard.boosts.types');
-  const tp = useTranslations('pricing.plans');
-  const tpl = useTranslations('dashboard.boosts.placements');
+  const tRoot = useTranslations();
   const fmt = useGrowthFormat();
   const errorMessage = useErrorMessage();
   const invoices = useInfiniteQuery({
@@ -461,22 +457,6 @@ function Invoices({ businessId }: { businessId: string }) {
     getNextPageParam: (last) => last.nextCursor,
   });
   const items = invoices.data?.pages.flatMap((p) => p.items) ?? [];
-
-  /** Readable detail of a payment: the server label tokens (`type · venue`, `plan · kind`) translated. */
-  function label(invoice: InvoiceView): string {
-    if (!invoice.label) return '';
-    return invoice.label
-      .split(' · ')
-      .filter(Boolean)
-      .map((token) => {
-        if (BOOST_TYPES.includes(token)) return tb(token);
-        if (token === 'home_top' || token === 'search_inline') return tpl(token);
-        if (token === 'free' || token === 'pro' || token === 'premium') return tp(token);
-        if (INVOICE_KINDS.includes(token)) return t(`invoiceKinds.${token}`);
-        return token;
-      })
-      .join(' · ');
-  }
 
   return (
     <Card>
@@ -507,6 +487,7 @@ function Invoices({ businessId }: { businessId: string }) {
                   <TableHead>{tc('description')}</TableHead>
                   <TableHead className="text-end">{tc('total')}</TableHead>
                   <TableHead>{tc('status')}</TableHead>
+                  <TableHead />
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -516,11 +497,25 @@ function Invoices({ businessId }: { businessId: string }) {
                     <TableCell>{fmt.date(inv.paidAt ?? inv.createdAt)}</TableCell>
                     <TableCell>
                       <span className="font-medium">{td(`purposes.${inv.purpose}`)}</span>
-                      {inv.label ? <span className="block text-xs text-muted-foreground">{label(inv)}</span> : null}
+                      {inv.label ? <span className="block text-xs text-muted-foreground">{invoiceLabelText(inv.label, tRoot)}</span> : null}
                     </TableCell>
                     <TableCell className="text-end tabular-nums">{fmt.money(inv.amountMillimes)}</TableCell>
                     <TableCell>
                       <Badge variant={PAYMENT_VARIANT[inv.status] ?? 'neutral'}>{t(`paymentStatus.${inv.status}`)}</Badge>
+                    </TableCell>
+                    <TableCell className="text-end">
+                      {hasInvoice(inv.status) ? (
+                        <Button asChild variant="ghost" size="icon-sm">
+                          <a
+                            href={`/api/v1/biz/subscription/invoices/${inv.id}/invoice.pdf?locale=${fmt.locale}`}
+                            download
+                            aria-label={t('downloadInvoice', { number: inv.number })}
+                            title={t('downloadInvoice', { number: inv.number })}
+                          >
+                            <Download className="size-4" aria-hidden />
+                          </a>
+                        </Button>
+                      ) : null}
                     </TableCell>
                   </TableRow>
                 ))}

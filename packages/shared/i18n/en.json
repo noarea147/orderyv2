@@ -2662,6 +2662,26 @@
         "failed": "Failed",
         "refunded": "Refunded",
         "cancelled": "Cancelled"
+      },
+      "downloadInvoice": "Download invoice {number}",
+      "invoicePdf": {
+        "title": "Invoice",
+        "number": "Number",
+        "paidOn": "Paid on",
+        "method": "Payment method",
+        "methods": {
+          "cash": "Cash",
+          "konnect": "Online (Konnect)"
+        },
+        "from": "From",
+        "billedTo": "Billed to",
+        "taxId": "Tax ID",
+        "description": "Description",
+        "amount": "Amount",
+        "total": "Total paid",
+        "refunded": "Refunded",
+        "net": "Net",
+        "footer": "Generated automatically, valid without a signature."
       }
     },
     "analytics": {

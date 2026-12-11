@@ -2669,6 +2669,26 @@
         "failed": "Échoué",
         "refunded": "Remboursé",
         "cancelled": "Annulé"
+      },
+      "downloadInvoice": "Télécharger la facture {number}",
+      "invoicePdf": {
+        "title": "Facture",
+        "number": "Numéro",
+        "paidOn": "Payée le",
+        "method": "Mode de paiement",
+        "methods": {
+          "cash": "Espèces",
+          "konnect": "En ligne (Konnect)"
+        },
+        "from": "Émise par",
+        "billedTo": "Facturée à",
+        "taxId": "Matricule fiscal",
+        "description": "Description",
+        "amount": "Montant",
+        "total": "Total payé",
+        "refunded": "Remboursé",
+        "net": "Net",
+        "footer": "Document généré automatiquement, valable sans signature."
       }
     },
     "analytics": {

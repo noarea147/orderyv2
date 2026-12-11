@@ -10,6 +10,7 @@ import {
   PdfLayoutError,
   buildPartnerSpec,
   measureMenuLayout,
+  renderInvoicePdf,
   renderPhysicalMenuPdf,
   renderSwapGuidePdf,
   renderTableQrSheetPdf,
@@ -26,6 +27,7 @@ import {
   SLOT_WIDTH,
   TABLES,
   TEMPLATES,
+  invoiceInput,
   manySections,
   menuInput,
   swapGuideInput,
@@ -382,5 +384,19 @@ describe('buildPartnerSpec', () => {
         digitKit: DIGIT_KIT,
       }),
     ).toThrow(RangeError);
+  });
+});
+
+describe('renderInvoicePdf', () => {
+  it('renders one A4 page in every language, with or without a refund', async () => {
+    for (const locale of ['fr', 'ar', 'en'] as const) {
+      for (const refundedMillimes of [0, 4500]) {
+        const pdf = await renderInvoicePdf(invoiceInput({ locale, refundedMillimes }));
+        expectPdf(pdf);
+        expect(pageCount(pdf)).toBe(1);
+        expect(mediaBoxes(pdf)[0]?.width).toBeCloseTo(210 * MM, 0);
+        expect(mediaBoxes(pdf)[0]?.height).toBeCloseTo(297 * MM, 0);
+      }
+    }
   });
 });

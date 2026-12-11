@@ -6,13 +6,21 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import {
+  renderInvoicePdf,
   renderPhysicalMenuPdf,
   renderSwapGuidePdf,
   renderTableQrSheetPdf,
   renderTileSheetPdf,
   resolveTileMm,
 } from '../src/index';
-import { DIGIT_KIT, TABLES, TEMPLATES, menuInput, swapGuideInput } from '../test/fixtures';
+import {
+  DIGIT_KIT,
+  TABLES,
+  TEMPLATES,
+  invoiceInput,
+  menuInput,
+  swapGuideInput,
+} from '../test/fixtures';
 
 const out = resolve(process.argv[2] ?? join(tmpdir(), 'tawla-pdf-samples'));
 mkdirSync(out, { recursive: true });
@@ -75,6 +83,18 @@ const jobs: [string, () => Promise<Buffer>][] = [
         venueName: 'Café El Marsa',
         colorTheme: '#0f766e',
       }),
+  ],
+  ['invoice-fr.pdf', () => renderInvoicePdf(invoiceInput({ refundedMillimes: 4500 }))],
+  [
+    'invoice-ar.pdf',
+    () =>
+      renderInvoicePdf(
+        invoiceInput({
+          locale: 'ar',
+          refundedMillimes: 4500,
+          items: [{ description: 'اشتراك', detail: 'برو · تجديد', amountMillimes: 39000 }],
+        }),
+      ),
   ],
   ['swap-guide-fr.pdf', () => renderSwapGuidePdf(swapGuideInput())],
   ['swap-guide-ar.pdf', () => renderSwapGuidePdf(swapGuideInput({ locale: 'ar' }))],

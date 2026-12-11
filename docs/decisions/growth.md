@@ -30,5 +30,7 @@
   grace period), and a past-due business moving to a cheaper paid plan pays it first: no plan month is ever free.
 - Analytics windows are local days (today included) and the previous window is the same span shifted back, up to the
   same time of day, so mid-day deltas are fair. Periods are clamped server-side to the plan `analyticsDays`.
-- Invoices list all non-order payments of the business with a `TWL-yyyymm-XXXXXX` number; no PDF invoices in v1.
+- Invoices list all non-order payments of the business with a `TWL-yyyymm-XXXXXX` number. Paid and refunded ones have an A4 PDF
+  (FR / AR / EN) on the billing page. The issuer comes from `INVOICE_ISSUER` (legal name | address | tax id; default: app
+  name and site). No VAT line: the platform has no tax configuration, so amounts are printed as paid.
 - Client components import server DTO types with `import type` only (erased at build) to avoid duplicated wire types.
