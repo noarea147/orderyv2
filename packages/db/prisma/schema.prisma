@@ -657,6 +657,8 @@ model MenuItem {
   allergens     String[]
   /// false = sold out today.
   available     Boolean  @default(true)
+  /// When it was last marked sold out (cleared when available); the midnight reset relies on it.
+  soldOutAt     DateTime?
   order         Int      @default(0)
   /// Normalized `fr ar en` names for item search (see `normalizeText` in @tawla/shared).
   searchText    String   @default("")

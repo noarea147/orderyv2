@@ -1,6 +1,7 @@
 /**
  * Better Auth instance (email + password, optional Google OAuth, phone OTP, bearer tokens for the
- * mobile app, admin plugin for roles / bans / impersonation). Mounted at `/api/v1/auth/*`.
+ * mobile app, admin plugin for the role / ban fields only: its endpoints are off, see
+ * `ADMIN_PLUGIN_PATHS`). Mounted at `/api/v1/auth/*`.
  *
  * Cookies on web (`tawla.session_token`), `Authorization: Bearer <token>` on mobile: the token is
  * returned in the `set-auth-token` response header of every sign-in.
@@ -31,8 +32,21 @@ async function sendOtp(phone: string, code: string, purpose: 'verify' | 'reset')
   console.info(`[otp] ${formatTunisianPhone(phone)} → ${code} (${purpose})`);
 }
 
+const adminPlugin = admin({ defaultRole: 'customer', adminRoles: ['admin'] });
+
+/**
+ * Every HTTP endpoint of the admin plugin, switched off. Roles, bans, deletions and the owner view
+ * go through `/api/v1/admin/*`, which audits them, anonymizes reviews and keeps impersonation
+ * read-only; the plugin's `/admin/impersonate-user` would hand out a full owner session.
+ * Derived from the plugin, so an endpoint added by an upgrade is disabled too.
+ */
+export const ADMIN_PLUGIN_PATHS: string[] = Object.values(adminPlugin.endpoints)
+  .map((endpoint) => (endpoint as { path?: string }).path)
+  .filter((path): path is string => typeof path === 'string');
+
 function createAuth() {
   return betterAuth({
+    disabledPaths: ADMIN_PLUGIN_PATHS,
     appName: APP_NAME,
     baseURL: env.authUrl,
     basePath: AUTH_BASE_PATH,
@@ -95,7 +109,7 @@ function createAuth() {
       },
     },
     plugins: [
-      admin({ defaultRole: 'customer', adminRoles: ['admin'] }),
+      adminPlugin,
       phoneNumber({
         otpLength: 6,
         expiresIn: 300,

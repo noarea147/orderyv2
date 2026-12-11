@@ -1,6 +1,6 @@
 'use client';
 
-import { VENUE_SORTS, coarsenCoordinates, type VenueCard as VenueCardDto } from '@tawla/shared';
+import { VENUE_SORTS, coarsenCoordinates, type BannerDto, type VenueCard as VenueCardDto } from '@tawla/shared';
 import {
   Button,
   EmptyState,
@@ -19,8 +19,9 @@ import { List, Map as MapIcon, Search, SlidersHorizontal, X } from 'lucide-react
 import { useLocale, useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
 import { usePathname, useRouter } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { api } from '@/lib/api-client';
+import { SponsoredBanner } from '../sponsored-banner';
 import { VenueCard, VenueCardSkeleton } from '../venue-card';
 import { ExploreFilters } from './explore-filters';
 import { activeFilterCount, exploreQueryString, type ExploreParams } from './params';
@@ -34,7 +35,12 @@ export interface ExploreResult {
   items: VenueCardDto[];
   nextCursor: string | null;
   total: number;
+  /** Sponsored `search_inline` banner (first page only). */
+  banner?: BannerDto | null;
 }
+
+/** The inline banner comes after this many results (or after the last one). */
+const BANNER_POSITION = 3;
 
 export interface ExploreClientProps {
   params: ExploreParams;
@@ -337,15 +343,22 @@ export function ExploreClient({ params, result, pageSize }: ExploreClientProps) 
           ) : (
             <ul className={cn('grid grid-cols-1 gap-4 transition-opacity', pending && 'opacity-60')}>
               {venues.map((venue, index) => (
-                <li key={venue.id} data-venue-id={venue.id} className="min-w-0">
-                  <VenueCard
-                    venue={venue}
-                    layout="row"
-                    priority={index < 2}
-                    selected={venue.id === selectedId}
-                    onHover={setHoveredId}
-                  />
-                </li>
+                <Fragment key={venue.id}>
+                  <li data-venue-id={venue.id} className="min-w-0">
+                    <VenueCard
+                      venue={venue}
+                      layout="row"
+                      priority={index < 2}
+                      selected={venue.id === selectedId}
+                      onHover={setHoveredId}
+                    />
+                  </li>
+                  {result.banner && index === Math.min(BANNER_POSITION, venues.length) - 1 ? (
+                    <li className="min-w-0">
+                      <SponsoredBanner banner={result.banner} />
+                    </li>
+                  ) : null}
+                </Fragment>
               ))}
             </ul>
           )}

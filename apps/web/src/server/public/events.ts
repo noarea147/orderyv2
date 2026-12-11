@@ -174,7 +174,8 @@ export async function listEvents(
   );
   const boostOf = new Map<string, string>();
   for (const b of boosts) if (b.eventId && !boostOf.has(b.eventId)) boostOf.set(b.eventId, b.id);
-  const maxPinned = opts.maxPinned ?? 3;
+  // Every highlight sold for the area is pinned (bounded by the placement cap); 5 when it is unknown.
+  const maxPinned = opts.maxPinned ?? (area.governorate ? boostOf.size : 5);
   const pinned = occurrences.filter((o) => boostOf.has(o.row.id)).slice(0, maxPinned);
   const pinnedIds = new Set(pinned.map((o) => o.row.id));
   const ordered = [

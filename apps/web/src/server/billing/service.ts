@@ -8,7 +8,9 @@
  *   monthly period.
  * - Downgrade / cancellation: refused while usage exceeds the target limits (the owner sees what
  *   to remove), otherwise scheduled for the end of the period (`pendingPlanCode`), applied by the
- *   daily job. Cancelling = scheduling `free`.
+ *   daily job. Cancelling = scheduling `free`. A cheaper PAID plan is never free: after the switch
+ *   its first month is due (`past_due`, same grace as a renewal), and when no paid period is
+ *   running the switch itself goes through a payment.
  * - Renewal: at period end a paid plan becomes `past_due`; the owner pays the renewal from the
  *   billing page. After a 7-day grace period the business falls back to `free`.
  */
@@ -162,7 +164,11 @@ export function downgradeIssues(usage: Usage, target: PlanLimits): DowngradeIssu
   return issues;
 }
 
-/** Credit for the unused part of the current paid period (prorated, integer millimes). */
+/**
+ * Credit for the unused paid time of the current plan (prorated, integer millimes). After an early
+ * renewal the stored period starts in the future, so the time left can exceed one period: the rest
+ * of the old month is paid too and counts. Callers cap the credit at the target price.
+ */
 export function prorationCredit(
   sub: { status: string; currentPeriodStart: Date; currentPeriodEnd: Date } | null,
   currentPriceMillimes: number,
@@ -172,7 +178,16 @@ export function prorationCredit(
   const total = sub.currentPeriodEnd.getTime() - sub.currentPeriodStart.getTime();
   const left = sub.currentPeriodEnd.getTime() - now.getTime();
   if (total <= 0 || left <= 0) return 0;
-  return Math.floor((currentPriceMillimes * Math.min(left, total)) / total);
+  return Math.floor((currentPriceMillimes * left) / total);
+}
+
+/** Is a period the business paid for still running? */
+function paidPeriodRunning(
+  sub: { status: string; currentPeriodEnd: Date } | null,
+  currentPriceMillimes: number,
+  now: Date,
+): boolean {
+  return !!sub && sub.status === 'active' && currentPriceMillimes > 0 && sub.currentPeriodEnd.getTime() > now.getTime();
 }
 
 async function loadBusiness(businessId: string) {
@@ -186,7 +201,7 @@ async function loadBusiness(businessId: string) {
 
 export interface PlanOption extends PlanView {
   direction: 'current' | 'upgrade' | 'downgrade';
-  /** Upgrade: what would be charged now (after the credit). */
+  /** Charged now: an upgrade (after the credit), or a cheaper paid plan when no paid period runs. */
   amountDueMillimes: number | null;
   creditMillimes: number;
   issues: DowngradeIssue[];
@@ -241,7 +256,8 @@ export async function billingOverview(businessId: string, now: Date): Promise<Bi
     return {
       ...p,
       direction: 'downgrade',
-      amountDueMillimes: null,
+      amountDueMillimes:
+        p.priceMillimesMonthly > 0 && !paidPeriodRunning(sub, current.priceMillimesMonthly, now) ? p.priceMillimesMonthly : null,
       creditMillimes: 0,
       issues,
       canSwitch: !issues.some((i) => i.severity === 'blocker'),
@@ -287,6 +303,7 @@ export type ChangePlanResult =
   | { action: 'scheduled'; plan: PlanCode; effectiveAt: string }
   | { action: 'resumed'; plan: PlanCode };
 
+/** Puts the business on `plan` for a new period (paid plans: one month, already paid for). */
 async function applyPlan(
   tx: Prisma.TransactionClient,
   businessId: string,
@@ -374,8 +391,21 @@ export async function changePlan(
       details: { plan: target, issues: blockers },
     });
   }
-  const paidAndRunning = !!sub && sub.status === 'active' && current.priceMillimesMonthly > 0 && sub.currentPeriodEnd.getTime() > now.getTime();
-  if (!paidAndRunning) {
+  if (!sub || !paidPeriodRunning(sub, current.priceMillimesMonthly, now)) {
+    if (plan.priceMillimesMonthly > 0) {
+      // Nothing paid is left to run out (past due): the cheaper plan starts when it is paid.
+      const payment = await createPayment({
+        purpose: 'subscription',
+        refId: businessId,
+        amountMillimes: plan.priceMillimesMonthly,
+        provider: 'konnect',
+        userId: auth.user?.id ?? null,
+        businessId,
+        meta: { kind: 'change', plan: target, from: current.code },
+      });
+      await audit(auth, 'subscription.checkout', 'business', businessId, { to: target, amountMillimes: plan.priceMillimesMonthly });
+      return { action: 'payment', payment: toPaymentDto(payment), amountMillimes: plan.priceMillimesMonthly, creditMillimes: 0 };
+    }
     await prisma.$transaction(async (tx) => {
       await applyPlan(tx, businessId, plan, now);
       await enforceFeatures(tx, businessId, resolvePlanLimits(plan.code, plan.limits));
@@ -447,6 +477,7 @@ export async function fulfilSubscriptionPayment(payment: {
       : paidAt;
   await prisma.$transaction(async (tx) => {
     await applyPlan(tx, businessId, plan, start);
+    await enforceFeatures(tx, businessId, resolvePlanLimits(plan.code, plan.limits));
     await tx.auditLog.create({
       data: {
         actorLabel: 'payments',
@@ -506,11 +537,27 @@ export async function runSubscriptionRenewals(now: Date): Promise<{ switched: nu
       if (sub.pendingPlanCode) {
         const target = await prisma.plan.findUnique({ where: { code: sub.pendingPlanCode } });
         if (!target) continue;
+        const unpaid = target.priceMillimesMonthly > 0;
         await prisma.$transaction(async (tx) => {
-          await applyPlan(tx, sub.businessId, target, sub.currentPeriodEnd);
+          if (unpaid) {
+            // The old period is over and nobody paid the new plan yet: it starts past due, and the
+            // renewal payment opens its first month (or the grace period ends on `free`).
+            await tx.business.update({ where: { id: sub.businessId }, data: { planId: target.id } });
+            await tx.subscription.update({
+              where: { id: sub.id },
+              data: { planId: target.id, status: 'past_due', cancelAtPeriodEnd: false, pendingPlanCode: null },
+            });
+          } else {
+            await applyPlan(tx, sub.businessId, target, sub.currentPeriodEnd);
+          }
           await enforceFeatures(tx, sub.businessId, resolvePlanLimits(target.code, target.limits));
         });
         switched += 1;
+        if (unpaid) {
+          pastDue += 1;
+          await notifyOwner({ businessId: sub.businessId, type: 'system', key: 'planPastDue', params: { plan: pickPlanName(target), days: GRACE_DAYS }, url: '/dashboard/billing', email: true, push: true });
+          continue;
+        }
         await notifyOwner({ businessId: sub.businessId, type: 'system', key: 'planChanged', params: { plan: pickPlanName(target) }, url: '/dashboard/billing', email: true });
         continue;
       }

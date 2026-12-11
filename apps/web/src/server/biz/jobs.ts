@@ -31,10 +31,11 @@ export async function runDailyAvailabilityReset(
   const result = await prisma.menuItem.updateMany({
     where: {
       available: false,
-      updatedAt: { lt: midnight },
+      // `soldOutAt`, not `updatedAt`: editing the price of a sold-out item must not keep it off the menu.
+      OR: [{ soldOutAt: { lt: midnight } }, { soldOutAt: null, updatedAt: { lt: midnight } }],
       section: { menu: { venueId: { in: venues.map((v) => v.id) } } },
     },
-    data: { available: true },
+    data: { available: true, soldOutAt: null },
   });
   return { venues: venues.length, items: result.count };
 }

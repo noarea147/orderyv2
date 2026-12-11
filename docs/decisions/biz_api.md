@@ -29,6 +29,7 @@
   items and, by default, their variants; rounding to 100/500 millimes uses the shared helper.
 - **Availability reset at midnight only resets items marked sold out before today's local midnight**
   (Africa/Tunis). A late or repeated cron run therefore never undoes a sold-out set today — the job is idempotent.
+  The time is `MenuItem.soldOutAt` (not `updatedAt`, which any edit bumps).
 - **One cron endpoint** `/api/cron/daily` (Bearer `CRON_SECRET`, the Vercel Cron convention) runs the
   availability reset and the event archiving; without a secret it only runs outside production.
 - **Past events are archived** when `isEventPast()` says so (recurring events without COUNT/UNTIL never end);

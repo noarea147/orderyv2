@@ -12,17 +12,19 @@ import {
   addDaysToLocalDate,
   areaScopeKey,
   boostEnd,
-  checkBoostCap,
+  checkBoostCapGroups,
+  competingBoostGroups,
   ctrPercent,
   estimateReach,
   isBoostLive,
   localDayBounds,
   quoteBoost,
+  TOP_SEARCH_MAX_PINNED,
   toLocalDate,
   type AreaScope,
+  type BoostCapResult,
   type BoostDurationDays,
   type BoostPricingConfig,
-  type BoostWindow,
 } from '@tawla/shared';
 import { audit } from '../audit';
 import type { AuthContext } from '../auth/context';
@@ -98,12 +100,35 @@ export function localMonthStart(now: Date): Date {
   return localDayBounds(`${today.slice(0, 8)}01`).start;
 }
 
-/** Boosts of the same placement + area that may hold a slot (for the cap check). */
-async function slotHolders(db: Db, type: BoostType, scopeKey: string, now: Date, excludeId?: string): Promise<BoostWindow[]> {
-  const rows = await db.boost.findMany({
+/** Max boosts of a placement shown together in an area. */
+function placementCap(pricing: BoostPricingConfig, type: BoostType): number {
+  const cap = pricing.caps[type] ?? 5;
+  // Search never pins more than this, whatever the config says: a slot above it would not be shown.
+  return type === 'top_search' ? Math.min(cap, TOP_SEARCH_MAX_PINNED) : cap;
+}
+
+/**
+ * Serializes bookings and activations of a placement in a governorate (its neighborhoods share
+ * slots with the governorate-wide boosts) until the end of the transaction.
+ */
+async function lockPlacement(tx: Prisma.TransactionClient, type: BoostType, governorate: string): Promise<void> {
+  await tx.$queryRaw`SELECT 1 AS ok FROM pg_advisory_xact_lock(hashtext(${`boost:${type}:${governorate}`}))`;
+}
+
+/**
+ * Cap check of a window against every boost it would be shown with: active ones and bookings whose
+ * payment hold is still running. `excludeId` = the boost being paid / activated itself.
+ */
+async function checkSlot(
+  db: Db,
+  request: { type: BoostType; scope: AreaScope; startsAt: Date; durationDays: number; cap: number },
+  now: Date,
+  excludeId?: string,
+): Promise<BoostCapResult> {
+  const booked = await db.boost.findMany({
     where: {
-      type,
-      scopeKey,
+      type: request.type,
+      governorate: request.scope.governorate,
       endsAt: { gt: now },
       OR: [
         { status: 'active' },
@@ -111,10 +136,16 @@ async function slotHolders(db: Db, type: BoostType, scopeKey: string, now: Date,
       ],
       ...(excludeId ? { id: { not: excludeId } } : {}),
     },
-    select: { startsAt: true, endsAt: true, status: true },
+    select: { startsAt: true, endsAt: true, status: true, scopeKey: true },
   });
-  return rows;
+  return checkBoostCapGroups(competingBoostGroups(booked, request.scope), request.cap, request.startsAt, request.durationDays);
 }
+
+const scopeOf = (b: Pick<Boost, 'scopeKind' | 'governorate' | 'neighborhood'>): AreaScope => ({
+  kind: b.scopeKind,
+  governorate: b.governorate,
+  neighborhood: b.neighborhood,
+});
 
 /** Is the premium free monthly boost still unused this local month? */
 export async function freeMonthlyBoostState(
@@ -250,16 +281,14 @@ export async function quote(request: BoostRequest, now: Date, db: Db = prisma): 
   const scopeKey = areaScopeKey(scope);
   const event = await checkEvent(request, venue.id, now, db);
   const startsAt = resolveStart(request.startsAt, now);
-  const [pricing, holders, perk, reach] = await Promise.all([
-    boostPricing(db),
-    slotHolders(db, request.type, scopeKey, now),
+  const pricing = await boostPricing(db);
+  const cap = placementCap(pricing, request.type);
+  const [capCheck, perk, reach] = await Promise.all([
+    checkSlot(db, { type: request.type, scope, startsAt, durationDays: request.durationDays, cap }, now),
     freeMonthlyBoostState(venue.businessId, now, db),
     estimateDailyImpressions(request.type, scope, scopeKey, now, db),
   ]);
   const base = quoteBoost({ type: request.type, scopeKind: scope.kind, durationDays: request.durationDays }, pricing);
-  const cap = pricing.caps[request.type] ?? 5;
-  const capCheck = checkBoostCap(holders, cap, startsAt, request.durationDays);
-
   let discount = 0;
   const perkEligible = request.type === 'featured_home' && perk.available && perk.days > 0;
   if (perkEligible) {
@@ -391,6 +420,12 @@ export async function requireBoost(auth: AuthContext, boostId: string, action: '
   return { boostId: boost.id, venue };
 }
 
+function capReached(slot: BoostCapResult): ApiError {
+  return new ApiError('BOOST_CAP_REACHED', 'This placement is full for these dates', {
+    details: { cap: slot.cap, concurrent: slot.concurrent, nextAvailableStart: slot.nextAvailableStart.toISOString() },
+  });
+}
+
 export interface CreateBoostResult {
   boost: BoostView;
   /** Null when nothing has to be paid (free monthly boost). */
@@ -398,7 +433,7 @@ export interface CreateBoostResult {
 }
 
 /**
- * Books a boost. The cap is re-checked under a per-area advisory lock, so two owners racing for
+ * Books a boost. The cap is re-checked under a per-placement advisory lock, so two owners racing for
  * the last slot cannot both get it. Paid boosts start as `pending_payment` with a Konnect payment;
  * free (premium perk) boosts are active immediately.
  */
@@ -413,17 +448,11 @@ export async function createBoost(
   }
   const result = await prisma.$transaction(async (tx) => {
     const q = await quote(request, now, tx);
-    await tx.$queryRaw`SELECT 1 AS ok FROM pg_advisory_xact_lock(hashtext(${`boost:${q.type}:${q.scopeKey}`}))`;
+    await lockPlacement(tx, q.type, q.scope.governorate);
     // Re-check inside the lock (the quote above may have raced with another purchase).
-    const pricing = await boostPricing(tx);
-    const holders = await slotHolders(tx, q.type, q.scopeKey, now);
     const startsAt = new Date(q.startsAt);
-    const cap = checkBoostCap(holders, pricing.caps[q.type] ?? q.cap, startsAt, request.durationDays);
-    if (!cap.ok) {
-      throw new ApiError('BOOST_CAP_REACHED', 'This placement is full for these dates', {
-        details: { cap: cap.cap, concurrent: cap.concurrent, nextAvailableStart: cap.nextAvailableStart.toISOString() },
-      });
-    }
+    const slot = await checkSlot(tx, { type: q.type, scope: q.scope, startsAt, durationDays: request.durationDays, cap: q.cap }, now);
+    if (!slot.ok) throw capReached(slot);
     const free = q.priceMillimes === 0;
     const boost = await tx.boost.create({
       data: {
@@ -484,7 +513,10 @@ export async function createBoost(
   };
 }
 
-/** (Re)opens the Konnect payment of an unpaid boost (e.g. after a failed attempt). */
+/**
+ * (Re)opens the Konnect payment of an unpaid boost (e.g. after a failed attempt). Once its hold is
+ * over the slot may be gone: then 409 `BOOST_CAP_REACHED` with the next available start.
+ */
 export async function boostPayment(boostId: string, userId: string | null, now: Date) {
   const boost = await prisma.boost.findUnique({ where: { id: boostId }, include: { venue: { select: { businessId: true } } } });
   if (!boost) throw new ApiError('NOT_FOUND', 'Boost not found');
@@ -493,6 +525,12 @@ export async function boostPayment(boostId: string, userId: string | null, now: 
   }
   if (boost.createdAt.getTime() < now.getTime() - PENDING_EXPIRY_MS) {
     throw new ApiError('CONFLICT', 'This booking expired, please book again', { details: { reason: 'expired' } });
+  }
+  if (!holdsSlot(boost, now)) {
+    const startsAt = boost.startsAt.getTime() < now.getTime() ? now : boost.startsAt;
+    const cap = placementCap(await boostPricing(), boost.type);
+    const slot = await checkSlot(prisma, { type: boost.type, scope: scopeOf(boost), startsAt, durationDays: boost.durationDays, cap }, now, boost.id);
+    if (!slot.ok) throw capReached(slot);
   }
   const payment = await createPayment({
     purpose: 'boost',
@@ -506,9 +544,16 @@ export async function boostPayment(boostId: string, userId: string | null, now: 
   return toPaymentDto(payment);
 }
 
+/** Does an unpaid booking still reserve its slot? */
+function holdsSlot(boost: Pick<Boost, 'createdAt'>, now: Date): boolean {
+  return boost.createdAt.getTime() > now.getTime() - PENDING_HOLD_MS;
+}
+
 /**
  * Payment hook: activates the boost. When the payment arrives after the planned start, the window
- * is moved so the owner still gets the full duration. Idempotent.
+ * is moved so the owner still gets the full duration. The cap holds for the final window too: paid
+ * within the hold, the boost falls back to the window it reserved; paid later, with the slot gone,
+ * it is scheduled for the next free one (the owner may still cancel it and be refunded). Idempotent.
  */
 export async function activatePaidBoost(boostId: string, paidAt: Date): Promise<void> {
   const boost = await prisma.boost.findUnique({ where: { id: boostId }, include: { venue: { select: { businessId: true, name: true, slug: true } } } });
@@ -517,11 +562,19 @@ export async function activatePaidBoost(boostId: string, paidAt: Date): Promise<
     return;
   }
   if (boost.status === 'active' || boost.status === 'ended') return;
-  const startsAt = boost.startsAt.getTime() < paidAt.getTime() ? paidAt : boost.startsAt;
-  await prisma.boost.update({
-    where: { id: boost.id },
-    data: { status: 'active', startsAt, endsAt: boostEnd(startsAt, boost.durationDays) },
+  const cap = placementCap(await boostPricing(), boost.type);
+  const startsAt = await prisma.$transaction(async (tx) => {
+    await lockPlacement(tx, boost.type, boost.governorate);
+    const wanted = boost.startsAt.getTime() < paidAt.getTime() ? paidAt : boost.startsAt;
+    const slot = await checkSlot(tx, { type: boost.type, scope: scopeOf(boost), startsAt: wanted, durationDays: boost.durationDays, cap }, paidAt, boost.id);
+    const start = slot.ok ? wanted : holdsSlot(boost, paidAt) ? boost.startsAt : slot.nextAvailableStart;
+    const updated = await tx.boost.updateMany({
+      where: { id: boost.id, status: boost.status },
+      data: { status: 'active', startsAt: start, endsAt: boostEnd(start, boost.durationDays) },
+    });
+    return updated.count === 0 ? null : start;
   });
+  if (!startsAt) return;
   await notifyOwner({
     businessId: boost.venue.businessId,
     type: 'boost_started',

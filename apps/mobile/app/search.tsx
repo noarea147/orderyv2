@@ -17,6 +17,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { endpoints } from '@/api/endpoints';
+import { BannerAd } from '@/components/BannerAd';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Text } from '@/components/Text';
@@ -40,6 +41,8 @@ import { STORAGE_KEYS, getJson, setJson } from '@/lib/storage';
 import { TAP, colors, radius, spacing } from '@/theme';
 
 const SORTS: Sort[] = ['recommended', 'distance', 'rating', 'price'];
+/** The sponsored inline banner comes after this many results (or after the last one). */
+const BANNER_POSITION = 3;
 
 function useDebounced<T>(value: T, ms = 300): T {
   const [v, setV] = useState(value);
@@ -224,6 +227,7 @@ export default function SearchScreen() {
     return (results.data?.pages ?? []).flatMap((p) => p.items).filter((v) => (seen.has(v.id) ? false : (seen.add(v.id), true)));
   }, [results.data]);
   const total = results.data?.pages[0]?.total ?? 0;
+  const banner = results.data?.pages[0]?.banner ?? null;
   const count = activeFilterCount(filters);
   const center = loc.origin ?? DEFAULT_MAP_CENTER;
 
@@ -313,7 +317,14 @@ export default function SearchScreen() {
           testID="search-results"
           data={items}
           keyExtractor={(v) => v.id}
-          renderItem={({ item }) => <VenueRow card={item} placement="top_search" />}
+          renderItem={({ item, index }) => (
+            <>
+              <VenueRow card={item} placement="top_search" />
+              {banner && index === Math.min(BANNER_POSITION, items.length) - 1 ? (
+                <BannerAd banner={banner} testID="search-banner" />
+              ) : null}
+            </>
+          )}
           ItemSeparatorComponent={Divider}
           keyboardShouldPersistTaps="handled"
           onEndReachedThreshold={0.4}

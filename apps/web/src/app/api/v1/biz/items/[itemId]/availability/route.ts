@@ -13,9 +13,9 @@ export const PATCH = route({
   auth: 'user',
   params: z.object({ itemId: idSchema }),
   body: itemAvailabilitySchema,
-  handler: async ({ auth, params, body }) => {
+  handler: async ({ auth, params, body, now }) => {
     await requireAccessTo(auth, 'item', params.itemId, 'menu:availability');
-    await setAvailability([params.itemId], body.available);
+    await setAvailability([params.itemId], body.available, now);
     await audit(auth, 'item.availability', 'menu_item', params.itemId, body);
     return loadItem(params.itemId);
   },

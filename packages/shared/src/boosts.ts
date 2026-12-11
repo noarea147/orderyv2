@@ -150,12 +150,71 @@ export function checkBoostCap(
   };
 }
 
+/** A booked boost with its area, for {@link competingBoostGroups}. */
+export interface ScopedBoostWindow extends BoostWindow {
+  scopeKey: string;
+}
+
+/**
+ * Boosts competing with a booking for the same shelf. A viewer of a neighborhood sees its own
+ * boosts AND those of the whole governorate, so the cap applies to both together:
+ * - a neighborhood booking competes with that neighborhood + the governorate;
+ * - a governorate booking is shown in every neighborhood: one group per booked neighborhood, each
+ *   with the governorate-wide boosts.
+ * `booked` = boosts of the same type in the same governorate (any scope).
+ */
+export function competingBoostGroups<T extends ScopedBoostWindow>(
+  booked: readonly T[],
+  scope: AreaScope,
+): T[][] {
+  const govKey = areaScopeKey({ kind: 'governorate', governorate: scope.governorate });
+  const wide = booked.filter((b) => b.scopeKey === govKey);
+  const hoodKeys =
+    scope.kind === 'neighborhood'
+      ? [areaScopeKey(scope)]
+      : [...new Set(booked.map((b) => b.scopeKey).filter((key) => key !== govKey))];
+  if (hoodKeys.length === 0) return [wide];
+  return hoodKeys.map((key) => [...wide, ...booked.filter((b) => b.scopeKey === key)]);
+}
+
+/** {@link checkBoostCap} over several groups: the booking must fit under the cap in each of them. */
+export function checkBoostCapGroups(
+  groups: readonly (readonly BoostWindow[])[],
+  cap: number,
+  requestedStart: Date,
+  durationDays: number,
+): BoostCapResult {
+  const peak = (start: Date): number =>
+    Math.max(
+      0,
+      ...groups.map((g) => maxConcurrentBoosts(g, start, boostEnd(start, durationDays))),
+    );
+  const concurrent = peak(requestedStart);
+  if (concurrent < cap) return { ok: true, concurrent, cap, nextAvailableStart: requestedStart };
+  if (cap <= 0) throw new RangeError('cap must be positive');
+  const ends = new Set(
+    groups
+      .flat()
+      .filter(occupiesSlot)
+      .map((b) => toMs(b.endsAt))
+      .filter((t) => t > requestedStart.getTime()),
+  );
+  const sorted = [...ends].sort((a, b) => a - b);
+  const next = sorted.find((t) => peak(new Date(t)) < cap) ?? sorted[sorted.length - 1];
+  return {
+    ok: false,
+    concurrent,
+    cap,
+    nextAvailableStart: new Date(next ?? requestedStart.getTime()),
+  };
+}
+
 export interface BoostPricingConfig {
   /** Price for a neighborhood-scope boost, per type and duration (millimes). */
   prices: Record<BoostType, Record<BoostDurationDays, Millimes>>;
   /** Multiplier applied for governorate scope, in percent (250 = ×2.5). */
   governorateMultiplierPercent: number;
-  /** Max simultaneously active boosts per placement, per area. */
+  /** Max simultaneously active boosts per placement, per area (governorate + neighborhood scopes together). */
   caps: Record<BoostType, number>;
 }
 

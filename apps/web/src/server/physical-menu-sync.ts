@@ -63,6 +63,14 @@ export function physicalSlotLabel(
   };
 }
 
+/**
+ * Items created after this moment are "added" to the printed menu. The approval re-checks that the
+ * proof matches the selected content, so what existed then and is not printed was left out on purpose.
+ */
+export function layoutCutoff(order: { proofApprovedAt: Date | null; createdAt: Date }): Date {
+  return order.proofApprovedAt ?? order.createdAt;
+}
+
 function shownMillimes(tiles: string, format: PriceSlotFormat): number | null {
   try {
     return tilesToMillimes(tiles, format);
@@ -87,6 +95,7 @@ export async function recomputePhysicalMenuSync(
       sectionsIncluded: true,
       itemsIncluded: true,
       createdAt: true,
+      proofApprovedAt: true,
       outOfSyncCount: true,
       layoutChanged: true,
       slots: {
@@ -132,7 +141,8 @@ export async function recomputePhysicalMenuSync(
   }
 
   // What the printed scope contains today: the printed items still in the included sections, plus
-  // items created in those sections after the order (the owner may have deselected older ones).
+  // items created in those sections since the proof was approved (older ones that are not printed
+  // were left out by the owner).
   const printedItemIds = new Set(
     order.slots.map((s) => s.itemId).filter((id): id is string => !!id),
   );
@@ -141,7 +151,7 @@ export async function recomputePhysicalMenuSync(
     const items = await db.menuItem.findMany({
       where: {
         sectionId: { in: [...sections] },
-        OR: [{ id: { in: [...printedItemIds] } }, { createdAt: { gt: order.createdAt } }],
+        OR: [{ id: { in: [...printedItemIds] } }, { createdAt: { gt: layoutCutoff(order) } }],
       },
       select: { id: true, variants: { select: { id: true }, orderBy: { order: 'asc' } } },
     });

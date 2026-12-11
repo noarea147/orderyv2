@@ -169,7 +169,7 @@ export async function markOrderItemUnavailable(
     if (options.soldOut !== false && line.itemId) {
       await tx.menuItem.updateMany({
         where: { id: line.itemId, section: { menu: { venueId: venue.id } } },
-        data: { available: false },
+        data: { available: false, soldOutAt: now },
       });
     }
     // Keep a pending payment in step with the new total.

@@ -27,7 +27,7 @@ import { audit } from '../audit';
 import { ApiError } from '../errors';
 import { saveFile } from '../images';
 import { createPayment, toPaymentDto } from '../payments';
-import { recomputePhysicalMenuSync } from '../physical-menu-sync';
+import { layoutCutoff, recomputePhysicalMenuSync } from '../physical-menu-sync';
 import {
   markOrderPaid,
   orderView,
@@ -144,7 +144,7 @@ async function layoutDiff(
     const items = await prisma.menuItem.findMany({
       where: {
         sectionId: { in: order.sectionsIncluded },
-        OR: [{ id: { in: [...printedItems] } }, { createdAt: { gt: order.createdAt } }],
+        OR: [{ id: { in: [...printedItems] } }, { createdAt: { gt: layoutCutoff(order) } }],
       },
       select: { id: true, name: true, variants: { select: { id: true, name: true } } },
       orderBy: [{ order: 'asc' }],

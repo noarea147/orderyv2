@@ -1,4 +1,5 @@
 import type {
+  BannerDto,
   EventDto,
   NotificationDto,
   OrderDto,
@@ -22,6 +23,8 @@ export interface Area {
 export interface VenueSearchResponse extends Paginated<VenueCard> {
   total: number;
   area: Area;
+  /** Sponsored `search_inline` banner (first page of list searches only). */
+  banner?: BannerDto | null;
 }
 
 export interface ReviewsResponse extends Paginated<ReviewDto & { markedHelpful?: boolean }> {

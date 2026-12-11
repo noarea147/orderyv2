@@ -418,13 +418,23 @@ function PlanCard({ plan, data, businessId, canManage }: { plan: PlanOption; dat
               <span className="block">{t('upgradeExplain', { amount: fmt.money(plan.amountDueMillimes ?? plan.priceMillimesMonthly) })}</span>
               {plan.creditMillimes > 0 ? <span className="block">{t('creditExplain', { credit: fmt.money(plan.creditMillimes) })}</span> : null}
             </span>
+          ) : plan.amountDueMillimes ? (
+            t('upgradeExplain', { amount: fmt.money(plan.amountDueMillimes) })
           ) : paidRunning && data.subscription ? (
-            t('downgradeExplain', { date: fmt.date(data.subscription.currentPeriodEnd) })
+            plan.priceMillimesMonthly > 0 ? (
+              t('downgradePaidExplain', {
+                date: fmt.date(data.subscription.currentPeriodEnd),
+                plan: planName(plan),
+                price: fmt.money(plan.priceMillimesMonthly),
+              })
+            ) : (
+              t('downgradeExplain', { date: fmt.date(data.subscription.currentPeriodEnd) })
+            )
           ) : (
             t('downgradeNow')
           )
         }
-        confirmLabel={plan.direction === 'upgrade' ? t('goToPayment') : t('confirmChange')}
+        confirmLabel={plan.amountDueMillimes ? t('goToPayment') : t('confirmChange')}
         loading={busy}
         onConfirm={() => void change()}
       />

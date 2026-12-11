@@ -1,6 +1,6 @@
 'use client';
 
-import { adminClient, inferAdditionalFields, phoneNumberClient } from 'better-auth/client/plugins';
+import { inferAdditionalFields, phoneNumberClient } from 'better-auth/client/plugins';
 import { createAuthClient } from 'better-auth/react';
 import { sameOriginPath } from './safe-path';
 
@@ -18,7 +18,6 @@ export const authClient = createAuthClient({
   basePath: '/api/v1/auth',
   plugins: [
     phoneNumberClient(),
-    adminClient(),
     inferAdditionalFields({ user: { locale: { type: 'string', required: false } } }),
   ],
 });

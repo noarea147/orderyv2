@@ -5,6 +5,7 @@ import { ExternalLink } from 'lucide-react';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 import { LanguageSwitcher } from '@/components/language-switcher';
+import { NotificationBell } from '@/components/notification-bell';
 import { AppShell, type ShellNavGroup } from '@/components/shell/app-shell';
 import { VenueSwitcher } from '@/components/shell/venue-switcher';
 import { UserMenu } from '@/components/user-menu';
@@ -70,6 +71,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
         topbarStart={venue ? <p className="truncate text-sm font-bold">{venue.name}</p> : null}
         topbarEnd={
           <>
+            <NotificationBell />
             <LanguageSwitcher />
             <UserMenu
               user={{ name: ctx.user.name, email: ctx.user.email, avatar: ctx.user.avatar }}

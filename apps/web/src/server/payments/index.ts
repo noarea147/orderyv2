@@ -84,6 +84,33 @@ export async function createPayment(input: CreatePaymentInput): Promise<Payment>
   });
 }
 
+/**
+ * Closes the other open payments of a purchase so it can only be paid once (method switch, or paid
+ * through another payment). The provider is asked first: money that already arrived is settled as
+ * paid, not cancelled. Returns that payment when there is one.
+ */
+export async function closeOpenPayments(
+  ref: { purpose: PaymentPurpose; refId: string; exceptId?: string },
+  reason: string,
+): Promise<Payment | null> {
+  const open = await prisma.payment.findMany({
+    where: {
+      purpose: ref.purpose,
+      refId: ref.refId,
+      status: 'pending',
+      ...(ref.exceptId ? { id: { not: ref.exceptId } } : {}),
+    },
+    select: { id: true },
+  });
+  let paid: Payment | null = null;
+  for (const { id } of open) {
+    const checked = await reconcilePayment(id);
+    const final = checked.status === 'pending' ? (await settlePayment(id, 'cancelled', { reason })).payment : checked;
+    if (final.status === 'paid') paid = final;
+  }
+  return paid;
+}
+
 export function toPaymentDto(payment: Payment): PaymentDto {
   return {
     id: payment.id,
@@ -239,7 +266,13 @@ export async function settlePayment(
   });
   const payment = await prisma.payment.findUnique({ where: { id: paymentId } });
   if (!payment) throw new ApiError('NOT_FOUND', 'Payment not found');
-  if (updated.count === 0) return { payment, changed: false };
+  if (updated.count === 0) {
+    if (outcome === 'paid' && payment.status === 'cancelled') {
+      // The payer finished a hosted page we had already closed: the money must be given back.
+      log().error({ paymentId, purpose: payment.purpose, refId: payment.refId }, 'cancelled payment was paid: refund it');
+    }
+    return { payment, changed: false };
+  }
 
   log().info({ paymentId, purpose: payment.purpose, outcome, amountMillimes: payment.amountMillimes }, 'payment settled');
   await runHooks(outcome === 'paid' ? 'succeeded' : 'failed', payment);
@@ -337,5 +370,10 @@ export async function handleKonnectWebhook(input: KonnectWebhookInput): Promise<
     return (await settlePayment(payment.id, status, { mock: true, status })).payment;
   }
 
+  if (payment.status === 'cancelled') {
+    // Closed on our side (method switched, booking expired) while the hosted page stayed open.
+    const late = await getPaymentProvider('konnect').verify(input.paymentRef);
+    return late.status === 'paid' ? (await settlePayment(payment.id, 'paid', late.raw)).payment : payment;
+  }
   return reconcilePayment(payment.id);
 }

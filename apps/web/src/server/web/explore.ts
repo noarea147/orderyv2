@@ -19,19 +19,20 @@ export function parseExploreQuery(params: ExploreParams, limit = 30): VenueSearc
   return venueSearchQuerySchema.parse({ limit });
 }
 
-export type SerializableSearchResult = Pick<VenueSearchResult, 'items' | 'nextCursor' | 'total'> & {
+export type SerializableSearchResult = Pick<VenueSearchResult, 'items' | 'nextCursor' | 'total' | 'banner'> & {
   area: { governorate: string | null; neighborhood: string | null };
 };
 
 export async function runSearch(
   query: VenueSearchQuery,
-  opts: { locale: Locale; now: Date },
+  opts: { locale: Locale; now: Date; withBanner?: boolean },
 ): Promise<SerializableSearchResult> {
-  const result = await searchVenues(query, { locale: opts.locale, now: opts.now, source: 'web' });
+  const result = await searchVenues(query, { locale: opts.locale, now: opts.now, source: 'web', withBanner: opts.withBanner });
   return {
     items: result.items,
     nextCursor: result.nextCursor,
     total: result.total,
+    banner: result.banner,
     area: { governorate: result.area.governorate, neighborhood: result.area.neighborhood },
   };
 }

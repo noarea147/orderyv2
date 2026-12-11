@@ -28,11 +28,11 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
 export default async function ExplorePage({ searchParams }: { searchParams: SearchParams }) {
   const params = normalizeExploreParams(await searchParams);
   const [locale, now] = await Promise.all([pageLocale(), serverNow()]);
-  const result = await runSearch(parseExploreQuery(params, PAGE_SIZE), { locale, now });
+  const result = await runSearch(parseExploreQuery(params, PAGE_SIZE), { locale, now, withBanner: true });
   return (
     <ExploreClient
       params={params}
-      result={{ items: result.items, nextCursor: result.nextCursor, total: result.total }}
+      result={{ items: result.items, nextCursor: result.nextCursor, total: result.total, banner: result.banner }}
       pageSize={PAGE_SIZE}
     />
   );

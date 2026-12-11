@@ -97,7 +97,7 @@ may call `revalidateVenueMenu(venueId)` to drop entries early (no-op outside Nex
   15-min slots, guest name + phone, cash / Konnect, note; `place-order`), "Call the waiter" / "Request the bill"
   (`call-waiter`, `request-bill`; table QR only), dismissible "Get the app" banner, "Powered by Tawla"
   (`powered-by`, free plan), links to orders placed from this device (`track-order-link`). Venue QR (no table):
-  pickup only when enabled, otherwise browse only. Records `qr_scan` (source `qr`) and `item_view`.
+  pickup only when enabled, otherwise browse only. Records `qr_scan` (source `qr`, once per 30-minute visit) and `item_view`.
 - `/q/[token]/order/[orderId]?t=<accessToken>`: live status (`data-testid="order-status"`, `[data-status]`,
   `order-total`), SSE with 5 s polling fallback, progress steps, payment state (reconciles Konnect on return
   `?payment=success|failed`), cancel while pending (`cancel-order`), "Order again" refills the cart.

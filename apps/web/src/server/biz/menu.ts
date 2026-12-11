@@ -222,6 +222,7 @@ export async function createItem(
         tags: [...new Set(input.tags)],
         allergens: [...new Set(input.allergens)],
         available: input.available,
+        soldOutAt: input.available ? null : at,
         order,
         searchText: itemSearchText(name),
         createdAt: at,
@@ -276,7 +277,10 @@ export async function updateItem(
         ...(input.photo !== undefined ? { photo: input.photo ?? Prisma.DbNull } : {}),
         ...(input.tags !== undefined ? { tags: [...new Set(input.tags)] } : {}),
         ...(input.allergens !== undefined ? { allergens: [...new Set(input.allergens)] } : {}),
-        ...(input.available !== undefined ? { available: input.available } : {}),
+        // Saving the form of an item that is already sold out keeps the original time.
+        ...(input.available !== undefined && input.available !== before.available
+          ? availabilityData(input.available, at)
+          : {}),
         ...(moving
           ? {
               sectionId: input.sectionId,
@@ -527,14 +531,20 @@ export async function reorderItems(
 
 // ── Availability ─────────────────────────────────────────────────────────────
 
+/** `available` + `soldOutAt`, always written together (the midnight reset reads the latter). */
+export function availabilityData(available: boolean, at: Date) {
+  return { available, soldOutAt: available ? null : at };
+}
+
 export async function setAvailability(
   itemIds: readonly string[],
   available: boolean,
+  at: Date,
   db: Db = prisma,
 ) {
   const result = await db.menuItem.updateMany({
     where: { id: { in: [...itemIds] } },
-    data: { available },
+    data: availabilityData(available, at),
   });
   return result.count;
 }
@@ -543,7 +553,7 @@ export async function setAvailability(
 export async function resetVenueAvailability(venueId: string, db: Db = prisma): Promise<number> {
   const result = await db.menuItem.updateMany({
     where: { section: { menu: { venueId } }, available: false },
-    data: { available: true },
+    data: { available: true, soldOutAt: null },
   });
   return result.count;
 }

@@ -34,7 +34,7 @@ import { audit } from '../audit';
 import { ApiError } from '../errors';
 import { saveFile } from '../images';
 import { log } from '../logger';
-import { createPayment, toPaymentDto } from '../payments';
+import { closeOpenPayments, createPayment, toPaymentDto } from '../payments';
 import { recomputePhysicalMenuSync } from '../physical-menu-sync';
 import { requireVenueAccess, requireVenueAccessVia } from '../rbac';
 import { getStorage, keyFromUrl } from '../storage';
@@ -833,7 +833,8 @@ export interface PayResult {
 /**
  * Stores the shipping address and starts the payment. Konnect: the client inits the payment and
  * redirects; the order becomes `paid` from the payment hook. Cash on delivery: the order is
- * confirmed (`paid`) at once and its payment stays `pending` until delivery.
+ * confirmed (`paid`) at once and its payment stays `pending` until delivery. A payment opened with
+ * the other method is closed first, so the order can only be paid once.
  */
 export async function payOrder(
   auth: AuthContext,
@@ -846,6 +847,24 @@ export async function payOrder(
     throw new ApiError('INVALID_TRANSITION', 'Approve the proof before paying', { details: { status: order.status } });
   }
   if (order.priceMillimes <= 0) throw new ApiError('BAD_REQUEST', 'Nothing to pay');
+  const reusable = await prisma.payment.findFirst({
+    where: {
+      purpose: 'physical_menu',
+      refId: id,
+      provider: input.paymentMethod,
+      amountMillimes: order.priceMillimes,
+      status: 'pending',
+    },
+    orderBy: { createdAt: 'desc' },
+    select: { id: true },
+  });
+  const alreadyPaid = await closeOpenPayments(
+    { purpose: 'physical_menu', refId: id, exceptId: reusable?.id },
+    'payment_method_changed',
+  );
+  if (alreadyPaid) {
+    throw new ApiError('CONFLICT', 'This order is already paid', { details: { reason: 'already_paid' } });
+  }
   await prisma.physicalMenuOrder.update({
     where: { id },
     data: {
@@ -898,8 +917,13 @@ export async function markOrderPaid(
     if (order.kind === 'menu') await recomputePhysicalMenuSync(id);
     await notifyStatus(id, 'paid');
   } else if (options.paymentStatus === 'paid' && order.paymentStatus !== 'paid') {
-    await prisma.physicalMenuOrder.update({ where: { id }, data: { paymentStatus: 'paid' } });
+    await prisma.physicalMenuOrder.update({
+      where: { id },
+      data: { paymentStatus: 'paid', ...(options.method ? { paymentMethod: options.method } : {}) },
+    });
   }
+  // Paid: nothing else may be collected for this order (e.g. cash at delivery after a card payment).
+  if (options.paymentStatus === 'paid') await closeOpenPayments({ purpose: 'physical_menu', refId: id }, 'paid_otherwise');
 }
 
 export { readKit };

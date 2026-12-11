@@ -3,7 +3,9 @@ import {
   areaScopeKey,
   bayesianAverage,
   checkBoostCap,
+  checkBoostCapGroups,
   checkPlanFeature,
+  competingBoostGroups,
   checkPlanLimit,
   clampAnalyticsDays,
   ctrPercent,
@@ -277,6 +279,28 @@ describe('boost cap', () => {
     expect(checkBoostCap(existing, 1, day(8), 3).ok).toBe(true); // starts exactly when the other ends
     expect(maxConcurrentBoosts([win(1, 5), win(5, 9)], day(1), day(9))).toBe(1);
     expect(() => nextAvailableStart([], 0, day(1), 3)).toThrow(RangeError);
+  });
+
+  it('shares the cap between a governorate and each of its neighborhoods', () => {
+    const at = (scopeKey: string, from: number, to: number) => ({ ...win(from, to), scopeKey });
+    const booked = [
+      at('gov:tunis', 1, 8),
+      at('hood:tunis:la marsa', 1, 10),
+      at('hood:tunis:la marsa', 3, 6),
+      at('hood:tunis:lac 1', 1, 8),
+    ];
+    const check = (scope: Parameters<typeof competingBoostGroups>[1], cap: number) =>
+      checkBoostCapGroups(competingBoostGroups(booked, scope), cap, day(2), 3);
+    const marsa = { kind: 'neighborhood', governorate: 'tunis', neighborhood: 'La Marsa' } as const;
+    const gov = { kind: 'governorate', governorate: 'tunis' } as const;
+    expect(check(marsa, 4)).toMatchObject({ ok: true, concurrent: 3 });
+    expect(check(marsa, 3)).toMatchObject({ ok: false, concurrent: 3, nextAvailableStart: day(6) });
+    expect(check({ ...marsa, neighborhood: 'Lac 1' }, 3)).toMatchObject({ ok: true, concurrent: 2 });
+    // Governorate-wide = shown in every neighborhood: the fullest one decides, not the sum.
+    expect(check(gov, 4)).toMatchObject({ ok: true, concurrent: 3 });
+    expect(check(gov, 3)).toMatchObject({ ok: false, nextAvailableStart: day(6) });
+    expect(competingBoostGroups([], gov)).toEqual([[]]);
+    expect(checkBoostCapGroups([[]], 1, day(1), 3)).toMatchObject({ ok: true, concurrent: 0 });
   });
 
   it('isBoostLive, scopes and quotes', () => {

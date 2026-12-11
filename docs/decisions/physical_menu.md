@@ -45,3 +45,7 @@
   from a blob URL; it is rate-limited (40 / min / user).
 - **Notifications**: every status change after payment notifies the owner + managers in their own locale (in-app
   + email, push on shipped / delivered). Draft / proof / approve are the owner's own actions and are not notified.
+- **One open payment per order**: choosing another method closes the previous payment (after asking the provider
+  whether it was paid), and a successful payment cancels the others, so nothing is collected twice.
+- **"Layout changed" counts items created after the proof approval** (`layoutCutoff`): approval re-checks that the
+  proof matches the selection, so older items that are not printed were left out on purpose.

@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
+import { QR_SCAN_HEADER } from '@/i18n/config';
 import { storeLinkFor } from '@/lib/store-link';
 import { trackEvent } from '@/server/analytics';
 import { getSession } from '@/server/auth/session';
@@ -68,14 +69,19 @@ export default async function QrMenuPage({ params }: Props) {
   const status = openStatusOf(ctx.venueId, hours);
   const label = describeOpenStatus(status, now);
 
-  trackEvent({
-    venueId: ctx.venueId,
-    type: 'qr_scan',
-    source: 'qr',
-    tableId: ctx.table?.id ?? null,
-    meta: { via: 'web_menu' },
-    at: now,
-  });
+  const requestHeaders = await headers();
+  // Every refresh, language switch and "back to menu" renders this page again: the middleware says
+  // which render is the actual scan.
+  if (requestHeaders.get(QR_SCAN_HEADER) === '1') {
+    trackEvent({
+      venueId: ctx.venueId,
+      type: 'qr_scan',
+      source: 'qr',
+      tableId: ctx.table?.id ?? null,
+      meta: { via: 'web_menu' },
+      at: now,
+    });
+  }
 
   const data: QrMenuVenue = {
     id: venue.id,
@@ -103,7 +109,7 @@ export default async function QrMenuPage({ params }: Props) {
     },
   };
 
-  const appUrl = storeLinkFor((await headers()).get('user-agent'), {
+  const appUrl = storeLinkFor(requestHeaders.get('user-agent'), {
     ios: process.env.NEXT_PUBLIC_IOS_APP_URL || null,
     android: process.env.NEXT_PUBLIC_ANDROID_APP_URL || null,
   });

@@ -11,8 +11,8 @@ import { colors, radius, spacing } from '@/theme';
 
 import { SponsoredBadge } from './ui';
 
-/** Sponsored banner (home_top). Impressions are counted server-side; clicks here. */
-export function BannerAd({ banner }: { banner: BannerDto }) {
+/** Sponsored banner (home_top, search_inline). Impressions are counted server-side; clicks here. */
+export function BannerAd({ banner, testID = 'home-banner' }: { banner: BannerDto; testID?: string }) {
   const { t } = useTranslation();
   const onPress = () => {
     if (banner.venueId) {
@@ -23,7 +23,7 @@ export function BannerAd({ banner }: { banner: BannerDto }) {
   };
   return (
     <Pressable
-      testID="home-banner"
+      testID={testID}
       onPress={onPress}
       accessibilityRole="link"
       accessibilityLabel={t('common.sponsored')}

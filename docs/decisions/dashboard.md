@@ -24,3 +24,6 @@
 - Reviews offer three reply templates (thank / apologise / welcome back) personalised with the author name.
 - Phone staff invites return a link that can be shared with a prefilled WhatsApp message (wa.me).
 - Venue deletion requires typing the slug (mirrors the API's `?confirm=<slug>`).
+- **Notification bell** in the dashboard header (`NotificationBell`): unread badge polled every minute, latest messages
+  rendered from `payload.titleKey` in the current language, links limited to same-origin paths.
+- **Unanswered orders ring again** every 30 s after one minute in Pending (sound toggle respected), and the column pulses.

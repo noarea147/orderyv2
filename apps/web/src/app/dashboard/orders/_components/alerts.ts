@@ -3,6 +3,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { playChime } from '@/lib/chime';
 
+/** An order nobody accepted for this long rings again… */
+export const REMIND_AFTER_MS = 60_000;
+/** …this often, until it is accepted or rejected. */
+export const REMIND_EVERY_MS = 30_000;
+
+/** Orders still waiting for an answer after {@link REMIND_AFTER_MS}. */
+export function overdueOrders<T extends { status: string; createdAt: string }>(orders: readonly T[], nowMs: number): T[] {
+  return orders.filter((o) => o.status === 'pending' && nowMs - Date.parse(o.createdAt) >= REMIND_AFTER_MS);
+}
+
 /**
  * New-order alerts for the board: a short chime (Web Audio, no asset to download) and a
  * browser notification when the tab is in the background. Browsers only allow audio after a user
@@ -64,4 +74,18 @@ export function useOrderAlerts() {
   );
 
   return { soundOn, toggleSound, permission, requestPermission, alert, chime };
+}
+
+/** Calls `remind` now and every {@link REMIND_EVERY_MS} while `active`. */
+export function useReminder(active: boolean, remind: () => void) {
+  const latest = useRef(remind);
+  useEffect(() => {
+    latest.current = remind;
+  });
+  useEffect(() => {
+    if (!active) return undefined;
+    latest.current();
+    const id = setInterval(() => latest.current(), REMIND_EVERY_MS);
+    return () => clearInterval(id);
+  }, [active]);
 }

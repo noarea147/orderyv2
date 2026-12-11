@@ -13,7 +13,7 @@ export const POST = route({
   auth: 'user',
   params: z.object({ venueId: idSchema }),
   body: z.object({ itemIds: z.array(idSchema).min(1).max(500), available: z.boolean() }),
-  handler: async ({ auth, params, body }) => {
+  handler: async ({ auth, params, body, now }) => {
     const venue = await requireVenueAccess(auth, params.venueId, 'menu:availability');
     const owned = await prisma.menuItem.count({
       where: { id: { in: body.itemIds }, section: { menu: { venueId: venue.id } } },
@@ -23,7 +23,7 @@ export const POST = route({
         details: { field: 'itemIds' },
       });
     }
-    const updated = await setAvailability(body.itemIds, body.available);
+    const updated = await setAvailability(body.itemIds, body.available, now);
     await audit(auth, 'item.availability_bulk', 'venue', venue.id, body);
     return { updated };
   },

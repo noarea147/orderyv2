@@ -6,20 +6,19 @@
  * (`event_highlight` boosts first) · top rated in the area (Bayesian average) · new on Tawla.
  * Sponsored placements served are counted as impressions server-side.
  */
-import { type Prisma, prisma, readImage } from '@tawla/db';
+import { type Prisma, prisma } from '@tawla/db';
 import {
   bayesianAverage,
   boundingBox,
   haversineKm,
-  scopeCoversLocation,
   translate,
-  type BannerDto,
   type HomeFeed,
   type HomeQuery,
   type LatLng,
   type Locale,
   type VenueCard,
 } from '@tawla/shared';
+import { liveBanner } from './banners';
 import { boostsForArea, liveBoosts, recordImpressions } from './boosts';
 import { loadCardRows, toCard, type CardRow } from './cards';
 import { areaLabel, resolveArea, type AnalyticsSourceCode, type Area } from './context';
@@ -27,6 +26,10 @@ import { listEvents } from './events';
 import { loadHours, openStatusOf, type HoursBundle } from './hours';
 
 const SECTION_SIZE = 10;
+/**
+ * Size the "featured" section fills up to with boosts of the surroundings. Boosts sold for the area
+ * shown are never dropped: their number is bounded by the placement cap.
+ */
 const FEATURED_MAX = 8;
 /** "Near you" radius; widened when it holds too few venues. */
 const NEAR_RADII_KM = [3, 8, 20];
@@ -72,51 +75,6 @@ async function areaVenueIds(area: Area, origin: LatLng | null): Promise<string[]
   return rows.map((r) => r.id);
 }
 
-async function liveBanner(area: Area, now: Date): Promise<BannerDto | null> {
-  const rows = await prisma.banner.findMany({
-    where: {
-      placement: 'home_top',
-      // `approved` = approved by the admin but not paid yet (growth area): never shown.
-      status: 'active',
-      startsAt: { lte: now },
-      endsAt: { gt: now },
-    },
-    orderBy: [{ impressions: 'asc' }, { id: 'asc' }],
-    include: {
-      targetVenue: { select: { slug: true, status: true } },
-      venue: { select: { slug: true, status: true } },
-    },
-    take: 50,
-  });
-  const banner = rows.find((b) => {
-    const scope = { kind: b.scopeKind, governorate: b.governorate, neighborhood: b.neighborhood };
-    if (b.venue && b.venue.status !== 'published') return false;
-    return area.governorate ? scopeCoversLocation(scope, area) : true;
-  });
-  const image = banner ? readImage(banner.image) : null;
-  if (!banner || !image) return null;
-  const target = banner.targetVenue?.status === 'published' ? banner.targetVenue.slug : null;
-  return {
-    id: banner.id,
-    venueId: banner.venueId,
-    image,
-    targetUrl: banner.targetUrl,
-    targetVenueSlug: target ?? (banner.venue?.status === 'published' ? banner.venue.slug : null),
-    placement: banner.placement,
-    scope: {
-      kind: banner.scopeKind,
-      governorate: banner.governorate,
-      neighborhood: banner.neighborhood,
-    },
-    startsAt: banner.startsAt.toISOString(),
-    endsAt: banner.endsAt.toISOString(),
-    status: banner.status,
-    impressions: banner.impressions,
-    clicks: banner.clicks,
-    sponsored: true,
-  };
-}
-
 export async function homeFeed(query: HomeQuery, opts: HomeOptions): Promise<HomeFeed> {
   const { now, locale } = opts;
   const origin: LatLng | null =
@@ -126,7 +84,7 @@ export async function homeFeed(query: HomeQuery, opts: HomeOptions): Promise<Hom
   const [nearIds, featuredBoosts, banner, events] = await Promise.all([
     areaVenueIds(area, origin),
     liveBoosts('featured_home', now),
-    liveBanner(area, now),
+    liveBanner('home_top', area, now),
     listEvents(
       {
         limit: SECTION_SIZE,
@@ -147,8 +105,9 @@ export async function homeFeed(query: HomeQuery, opts: HomeOptions): Promise<Hom
     area.governorate && !area.neighborhood
       ? featuredBoosts.filter((b) => b.scope.governorate === area.governorate)
       : boostsForArea(featuredBoosts, area, true);
+  const soldForArea = new Set(boostsForArea(featured, area).map((b) => b.id));
   const featuredByVenue = new Map<string, string>();
-  for (const b of featured)
+  for (const b of [...featured].sort((x, y) => Number(soldForArea.has(y.id)) - Number(soldForArea.has(x.id))))
     if (!featuredByVenue.has(b.venueId)) featuredByVenue.set(b.venueId, b.id);
 
   const allIds = [...new Set([...nearIds, ...featuredByVenue.keys()])];
@@ -181,8 +140,12 @@ export async function homeFeed(query: HomeQuery, opts: HomeOptions): Promise<Hom
   const featuredCards = [...featuredByVenue.entries()]
     .map(([venueId, boostId]) => ({ row: byId.get(venueId), boostId }))
     .filter((f): f is { row: CardRow; boostId: string } => Boolean(f.row))
+    .sort(
+      (a, b) =>
+        Number(soldForArea.has(b.boostId)) - Number(soldForArea.has(a.boostId)) || dist(a.row) - dist(b.row),
+    )
+    .slice(0, Math.max(FEATURED_MAX, soldForArea.size))
     .sort((a, b) => dist(a.row) - dist(b.row))
-    .slice(0, FEATURED_MAX)
     .map((f) => card(f.row, hours, { sponsored: true, boostId: f.boostId }));
 
   const nearRows = nearIds.map((id) => byId.get(id)).filter((r): r is CardRow => Boolean(r));

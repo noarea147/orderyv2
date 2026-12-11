@@ -28,7 +28,7 @@ import { useEventStream } from '@/lib/use-event-stream';
 import type { BoardResponse } from '@/server/orders/board';
 import type { OrderView } from '@/server/orders/dto';
 import type { ServiceRequestDto } from '@/server/orders/service-requests';
-import { useOrderAlerts } from './alerts';
+import { overdueOrders, useOrderAlerts, useReminder } from './alerts';
 import { formatMoney } from './format';
 import { OrderCard } from './order-card';
 import type { OrdersScreenProps } from './orders-screen';
@@ -68,6 +68,10 @@ export function OrderBoard({ venueId, venueName, permissions, features }: Orders
     const id = setInterval(() => setNowMs(Date.now()), 30_000);
     return () => clearInterval(id);
   }, []);
+
+  // A missed order keeps ringing until someone answers it.
+  const overdue = overdueOrders(board.data?.orders ?? [], nowMs + offset).length;
+  useReminder(overdue > 0, () => alerts.alert(to('waitingReminder', { count: overdue }), venueName));
 
   const highlight = useCallback((id: string) => {
     setFresh((s) => new Set(s).add(id));
@@ -323,7 +327,14 @@ export function OrderBoard({ venueId, venueName, permissions, features }: Orders
               );
             return (
               <section key={column} aria-labelledby={`col-${column}`} className="flex min-h-[60vh] flex-col rounded-2xl bg-muted/50 p-3" data-testid={`column-${column}`}>
-                <h2 id={`col-${column}`} className="mb-3 flex items-center justify-between px-1 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+                <h2
+                  id={`col-${column}`}
+                  className={cn(
+                    'mb-3 flex items-center justify-between rounded-lg px-1 text-sm font-semibold uppercase tracking-wide text-muted-foreground',
+                    column === 'pending' && overdue > 0 && 'bg-warning/30 text-foreground motion-safe:animate-pulse',
+                  )}
+                  data-overdue={column === 'pending' && overdue > 0 ? overdue : undefined}
+                >
                   {t(`columns.${column}`)}
                   <span className="ltr-nums rounded-full bg-card px-2 py-0.5 text-xs">{orders.length}</span>
                 </h2>

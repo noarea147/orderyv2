@@ -19,6 +19,7 @@ import {
   pickTranslation,
   sortVenues,
   tokenize,
+  type BannerDto,
   type LatLng,
   type Locale,
   type Paginated,
@@ -29,6 +30,7 @@ import {
 } from '@tawla/shared';
 import { ApiError } from '../errors';
 import { decodeOffset, paginateOffset } from '../pagination';
+import { liveBanner } from './banners';
 import { boostsForArea, liveBoosts, recordImpressions } from './boosts';
 import { loadCardRows, planPriorityOf, toCard, type CardRow } from './cards';
 import { resolveArea, type AnalyticsSourceCode, type Area } from './context';
@@ -42,6 +44,8 @@ export interface SearchOptions {
   locale: Locale;
   now: Date;
   source: AnalyticsSourceCode;
+  /** The caller renders `search_inline` banners: add one to the first page and count its impression. */
+  withBanner?: boolean;
 }
 
 export interface VenueSearchResult extends Paginated<VenueCard> {
@@ -49,6 +53,8 @@ export interface VenueSearchResult extends Paginated<VenueCard> {
   total: number;
   /** Area used for sponsored placements (explicit params, bbox center or coordinates). */
   area: Area;
+  /** Sponsored `search_inline` banner, first page of list searches only (never for a map viewport). */
+  banner: BannerDto | null;
 }
 
 interface Bbox {
@@ -330,12 +336,20 @@ export async function searchVenues(
     });
   });
 
+  const banner =
+    opts.withBanner && offset === 0 && !mapMode && items.length > 0
+      ? await liveBanner('search_inline', area, now)
+      : null;
+
   recordImpressions(
-    items
-      .filter((c) => c.sponsored && c.boostId)
-      .map((c) => ({ venueId: c.id, boostId: c.boostId })),
+    [
+      ...items
+        .filter((c) => c.sponsored && c.boostId)
+        .map((c) => ({ venueId: c.id, boostId: c.boostId })),
+      ...(banner ? [{ venueId: banner.venueId ?? '', bannerId: banner.id }] : []),
+    ],
     opts.source,
     now,
   );
-  return { items, nextCursor: page.nextCursor, total: ranked.length, area };
+  return { items, nextCursor: page.nextCursor, total: ranked.length, area, banner };
 }

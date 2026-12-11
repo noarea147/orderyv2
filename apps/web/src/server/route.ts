@@ -193,6 +193,11 @@ export function route<
           if (auth.user.banned) throw new ApiError('FORBIDDEN', 'This account is suspended');
           if (config.auth === 'admin' && auth.user.role !== 'admin') throw new ApiError('FORBIDDEN');
         }
+        // Impersonation is read-only (spec §10). No endpoint creates such sessions any more; this
+        // also covers those issued earlier or inserted by hand.
+        if (auth.session?.impersonatedBy && method !== 'GET' && method !== 'HEAD') {
+          throw new ApiError('FORBIDDEN', 'An impersonated session is read-only');
+        }
 
         const rawParams = (await segment?.params) ?? {};
         const params = (config.params ? parseWith(config.params, rawParams, 'params') : undefined) as Output<PS>;

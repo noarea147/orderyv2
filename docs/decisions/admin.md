@@ -22,3 +22,6 @@
 - **Pricing config** is replaced as a whole (`PUT`) and must list every known size and material — a partial object could silently
   drop a price. Plan limits are sent whole as well. The free plan stays at 0 DT and active.
 - Physical orders and templates admin pages are owned by the physical-menu area; the admin nav only links to them.
+- **The HTTP endpoints of Better Auth's admin plugin are disabled** (`ADMIN_PLUGIN_PATHS`); the plugin only provides
+  the role / ban fields. Every admin action goes through `/api/v1/admin/*` (guards + audit log), and `route()` refuses
+  non-GET requests of a session that carries `impersonatedBy`.
