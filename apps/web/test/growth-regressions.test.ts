@@ -429,14 +429,21 @@ describe('physical menu: one payment, and no false "layout changed"', () => {
     expect(cash.body.order).toMatchObject({ status: 'paid', paymentStatus: 'pending', paymentMethod: 'cash' });
     expect(await statuses(orderId)).toEqual({ konnect: 'cancelled', cash: 'pending' });
 
-    // Finishing the old card page changes nothing.
-    expect((await settlePayment(card.body.payment.id, 'paid')).changed).toBe(false);
+    // Finishing the old card page fulfils nothing, but the money is on record as owed back.
+    const late = await settlePayment(card.body.payment.id, 'paid');
+    expect(late.changed).toBe(false);
+    expect(late.payment).toMatchObject({ status: 'paid', refundedMillimes: late.payment.amountMillimes });
+    expect(late.payment.meta).toMatchObject({ refundDue: { reason: 'paid_after_cancel' } });
+    expect(await prisma.physicalMenuOrder.findUniqueOrThrow({ where: { id: orderId } })).toMatchObject({
+      paymentStatus: 'pending',
+      paymentMethod: 'cash',
+    });
 
     for (const status of ['in_production', 'shipped', 'delivered']) {
       const res = await call(adminPatchPhysical, '/x', { as: 'admin', method: 'PATCH', params: { orderId }, body: { status } });
       expect(res.status, status).toBe(200);
     }
-    expect(await statuses(orderId)).toEqual({ konnect: 'cancelled', cash: 'paid' });
+    expect(await statuses(orderId)).toEqual({ konnect: 'paid', cash: 'paid' });
   });
 
   it('a card payment that still succeeds cancels the cash to collect', async () => {

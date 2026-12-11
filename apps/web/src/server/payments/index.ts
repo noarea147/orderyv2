@@ -9,13 +9,15 @@
  *   // webhook → settlePayment(…, 'paid') → onPaymentSucceeded('boost') handlers run
  */
 import { prisma, type Payment, type PaymentMethod, type PaymentPurpose, type Prisma } from '@tawla/db';
-import { APP_NAME, assertMillimes, type PaymentDto } from '@tawla/shared';
+import { APP_NAME, assertMillimes, formatTND, toLocale, translate, type PaymentDto } from '@tawla/shared';
 import { sameOriginPath } from '@/lib/safe-path';
+import { audit } from '../audit';
 import type { AuthContext } from '../auth/context';
 import { now as clockNow } from '../clock';
 import { env } from '../env';
 import { ApiError } from '../errors';
 import { log } from '../logger';
+import { notify } from '../notifications';
 import './hooks';
 import { getPaymentProvider, MOCK_REF_PREFIX, verifyMockSignature } from './provider';
 import { hooksFor } from './registry';
@@ -295,7 +297,7 @@ export async function settlePayment(
   if (updated.count === 0) {
     if (outcome === 'paid' && payment.status === 'cancelled') {
       // The payer finished a hosted page we had already closed: the money must be given back.
-      log().error({ paymentId, purpose: payment.purpose, refId: payment.refId }, 'cancelled payment was paid: refund it');
+      return { payment: await recordLatePayment(payment, raw, at), changed: false };
     }
     return { payment, changed: false };
   }
@@ -304,6 +306,73 @@ export async function settlePayment(
   await runHooks(outcome === 'paid' ? 'succeeded' : 'failed', payment);
   const fresh = await prisma.payment.findUnique({ where: { id: paymentId } });
   return { payment: fresh ?? payment, changed: true };
+}
+
+/** `Payment.meta.refundDue.reason` of money that arrived for a purchase we had already closed. */
+export const REFUND_DUE_PAID_AFTER_CANCEL = 'paid_after_cancel';
+
+/** Prisma filter: paid payments whose whole amount is waiting to be given back by an admin. */
+export const REFUND_DUE_WHERE = {
+  status: 'paid',
+  meta: { path: ['refundDue', 'reason'], equals: REFUND_DUE_PAID_AFTER_CANCEL },
+} satisfies Prisma.PaymentWhereInput;
+
+/**
+ * Money arrived on a payment we had cancelled (order cancelled, method switched, booking expired
+ * while the hosted page stayed open). Nothing is fulfilled, but the money is recorded: the payment
+ * becomes `paid` with its whole amount owed back (`refundedMillimes`, so revenue stays right) and
+ * `meta.refundDue`, which puts it in the admin "payments to refund" list; an audit entry is
+ * written and the admins are notified. An order shows the amount as owed back to its customer.
+ */
+async function recordLatePayment(payment: Payment, raw: unknown, at: Date): Promise<Payment> {
+  const flagged = await prisma.payment.updateMany({
+    where: { id: payment.id, status: 'cancelled' },
+    data: {
+      status: 'paid',
+      paidAt: at,
+      refundedMillimes: payment.amountMillimes,
+      meta: {
+        ...metaOf(payment),
+        refundDue: { reason: REFUND_DUE_PAID_AFTER_CANCEL, at: at.toISOString() },
+      } as Prisma.InputJsonValue,
+      ...(raw === undefined ? {} : { raw: JSON.parse(JSON.stringify(raw)) as Prisma.InputJsonValue }),
+    },
+  });
+  const fresh = (await prisma.payment.findUnique({ where: { id: payment.id } })) ?? payment;
+  if (flagged.count === 0) return fresh;
+  log().error(
+    { paymentId: payment.id, purpose: payment.purpose, refId: payment.refId, amountMillimes: payment.amountMillimes },
+    'cancelled payment was paid: refund it',
+  );
+  try {
+    if (payment.purpose === 'order') {
+      await prisma.order.updateMany({
+        where: { id: payment.refId, paymentStatus: { notIn: ['paid', 'refunded'] } },
+        data: { paymentStatus: 'paid', refundDueMillimes: payment.amountMillimes },
+      });
+    }
+    await audit({ id: null, label: 'system' }, 'payment.refund_due', 'payment', payment.id, {
+      purpose: payment.purpose,
+      refId: payment.refId,
+      amountMillimes: payment.amountMillimes,
+      reason: REFUND_DUE_PAID_AFTER_CANCEL,
+    });
+    const admins = await prisma.user.findMany({ where: { role: 'admin' }, select: { id: true, locale: true } });
+    for (const admin of admins) {
+      const locale = toLocale(admin.locale);
+      const params = { amount: formatTND(payment.amountMillimes, locale) };
+      await notify(admin.id, 'system', {
+        titleKey: 'notifications.refundDue',
+        params,
+        title: translate(locale, 'notifications.refundDue', params),
+        body: translate(locale, 'notifications.refundDueBody'),
+        url: '/admin/payments',
+      });
+    }
+  } catch (error) {
+    log().error({ err: error, paymentId: payment.id }, 'could not report a payment that must be refunded');
+  }
+  return fresh;
 }
 
 /** Runs the success handlers of an already paid payment again (they are idempotent). */

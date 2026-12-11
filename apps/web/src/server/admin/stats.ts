@@ -3,6 +3,7 @@
  * revenue by purpose from settled `Payment` rows (paid minus refunded), with a monthly series.
  */
 import { prisma } from '@tawla/db';
+import { countRefundsDue } from './refunds';
 import { PAYMENT_PURPOSES, getZonedParts, zonedTimeToUtc, type PaymentPurpose } from '@tawla/shared';
 
 export interface AdminDashboard {
@@ -25,6 +26,8 @@ export interface AdminDashboard {
     flaggedReviews: number;
     physicalToFulfil: number;
     pendingCashPayments: number;
+    /** Money received for purchases that were already closed. */
+    refundsDue: number;
   };
 }
 
@@ -69,6 +72,7 @@ export async function adminDashboard(now: Date): Promise<AdminDashboard> {
     reportedReviews,
     flaggedReviews,
     pendingCash,
+    refundsDue,
   ] = await Promise.all([
     prisma.venue.groupBy({ by: ['status'], _count: { _all: true } }),
     prisma.venue.count({ where: { verified: true } }),
@@ -102,6 +106,7 @@ export async function adminDashboard(now: Date): Promise<AdminDashboard> {
     prisma.review.count({ where: { reports: { some: { resolvedAt: null } } } }),
     prisma.review.count({ where: { status: 'flagged' } }),
     prisma.payment.count({ where: { provider: 'cash', status: 'pending', purpose: { not: 'order' } } }),
+    countRefundsDue(),
   ]);
 
   const byStatus = Object.fromEntries(venueGroups.map((g) => [g.status, g._count._all])) as Record<string, number>;
@@ -169,6 +174,7 @@ export async function adminDashboard(now: Date): Promise<AdminDashboard> {
       flaggedReviews,
       physicalToFulfil,
       pendingCashPayments: pendingCash,
+      refundsDue,
     },
   };
 }

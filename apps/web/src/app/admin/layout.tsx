@@ -35,6 +35,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         { href: '/admin/boosts', label: t('boosts'), icon: 'boosts' },
         { href: '/admin/physical-orders', label: t('physicalOrders'), icon: 'physicalMenu' },
         { href: '/admin/templates', label: t('templates'), icon: 'templates' },
+        { href: '/admin/payments', label: t('payments'), icon: 'billing' },
       ],
     },
     {

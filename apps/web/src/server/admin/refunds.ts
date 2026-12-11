@@ -8,7 +8,7 @@ import { prisma, type Payment, type Prisma } from '@tawla/db';
 import type { AuditActor } from '../audit';
 import { audit } from '../audit';
 import { ApiError } from '../errors';
-import { markRefunded } from '../payments';
+import { markRefunded, REFUND_DUE_WHERE } from '../payments';
 import { getPaymentProvider } from '../payments/provider';
 
 export interface RefundOutcome {
@@ -47,6 +47,13 @@ export async function refundPayment(
       ) as Prisma.InputJsonValue,
     },
   });
+  if (payment.purpose === 'order') {
+    // A closed order whose money came in late: its customer has now been given it back.
+    await prisma.order.updateMany({
+      where: { id: payment.refId, status: { in: ['cancelled', 'rejected'] }, paymentStatus: 'paid' },
+      data: { paymentStatus: 'refunded' },
+    });
+  }
   await audit(options.actor, 'payment.refund', 'payment', payment.id, {
     purpose: payment.purpose,
     refId: payment.refId,
@@ -62,4 +69,46 @@ function readRefundMeta(payment: Payment): { mode: 'refunded' | 'manual' } | nul
   const refund = meta?.refund as { mode?: string } | undefined;
   if (refund?.mode === 'refunded' || refund?.mode === 'manual') return { mode: refund.mode };
   return null;
+}
+
+export interface RefundDueRow {
+  id: string;
+  purpose: Payment['purpose'];
+  provider: Payment['provider'];
+  amountMillimes: number;
+  providerRef: string | null;
+  refId: string;
+  /** Order number + venue, for order payments. */
+  label: string | null;
+  paidAt: string | null;
+}
+
+/** Money received for a purchase that was already closed: the admin gives it back, then marks it. */
+export async function listRefundsDue(limit = 200): Promise<RefundDueRow[]> {
+  const payments = await prisma.payment.findMany({
+    where: REFUND_DUE_WHERE,
+    orderBy: { paidAt: 'desc' },
+    take: limit,
+  });
+  const orders = await prisma.order.findMany({
+    where: { id: { in: payments.filter((p) => p.purpose === 'order').map((p) => p.refId) } },
+    select: { id: true, number: true, venue: { select: { name: true } } },
+  });
+  return payments.map((p) => {
+    const order = p.purpose === 'order' ? orders.find((o) => o.id === p.refId) : undefined;
+    return {
+      id: p.id,
+      purpose: p.purpose,
+      provider: p.provider,
+      amountMillimes: p.amountMillimes,
+      providerRef: p.providerRef,
+      refId: p.refId,
+      label: order ? `${order.number} · ${order.venue.name}` : null,
+      paidAt: p.paidAt ? p.paidAt.toISOString() : null,
+    };
+  });
+}
+
+export function countRefundsDue(): Promise<number> {
+  return prisma.payment.count({ where: REFUND_DUE_WHERE });
 }

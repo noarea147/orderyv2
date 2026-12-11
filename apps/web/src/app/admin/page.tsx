@@ -36,6 +36,7 @@ export default async function AdminHomePage() {
     { label: t('dashboard.queuePhysical'), count: data.queues.physicalToFulfil, href: '/admin/physical-orders' },
     { label: t('dashboard.queueUnverified'), count: data.venues.unverifiedPublished, href: '/admin/venues?verified=false&status=published' },
     { label: t('dashboard.queueCash'), count: data.queues.pendingCashPayments, href: '/admin/physical-orders?paymentStatus=pending' },
+    { label: t('dashboard.queueRefunds'), count: data.queues.refundsDue, href: '/admin/payments' },
   ];
 
   return (
