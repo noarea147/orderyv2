@@ -2719,5 +2719,43 @@
         "qr": "QR codes"
       }
     }
+  },
+  "accountDelete": {
+    "footerLink": "Supprimer mon compte",
+    "title": "Supprimer votre compte",
+    "metaDescription": "Comment supprimer votre compte {app} et vos données personnelles : ce qui est supprimé, ce qui est conservé et pourquoi.",
+    "intro": "Vous pouvez supprimer à tout moment votre compte {app} et les données personnelles qui y sont liées, depuis l’application ou depuis cette page.",
+    "deletedTitle": "Ce qui est supprimé",
+    "d1": "Votre compte et votre profil : nom, adresse e-mail, numéro de téléphone, photo de profil, langue et préférences de notification.",
+    "d2": "Vos moyens de connexion (mot de passe, Google, téléphone) et vos sessions ouvertes sur tous vos appareils.",
+    "d3": "Vos favoris et les établissements que vous suivez.",
+    "d4": "Vos notifications et les jetons de notification push de vos appareils.",
+    "d5": "Vos votes « utile » sur les avis et, le cas échéant, vos rôles d’équipe dans des établissements.",
+    "d6": "Les codes de vérification et de réinitialisation du mot de passe en attente, envoyés à votre e-mail ou à votre téléphone.",
+    "keptTitle": "Ce qui est conservé, et pourquoi",
+    "k1": "Vos avis restent publiés (note, texte et photos) mais apparaissent sous le nom « {deletedUser} » et ne sont plus liés à vous, pour que les notes des établissements restent justes pour les autres clients.",
+    "k2": "Vos commandes passées restent dans l’historique de l’établissement (articles, prix, total, date) car il en a besoin pour sa comptabilité. Votre nom, votre numéro de téléphone et le lien avec votre compte en sont retirés.",
+    "k3": "Les signalements d’avis que vous avez envoyés restent à l’équipe de modération, sans votre nom.",
+    "k4": "Un journal interne garde la trace de la suppression d’un compte (son identifiant technique et la date), sans votre nom, votre e-mail ni votre numéro de téléphone.",
+    "whenTitle": "Délai",
+    "whenBody": "La suppression est immédiate et définitive : elle ne peut pas être annulée, et vous êtes déconnecté.",
+    "businessNote": "Si vous possédez un établissement sur {app}, supprimez-le ou transférez-le d’abord : le compte d’un propriétaire ne peut pas être supprimé tant que son établissement existe.",
+    "howTitle": "Comment supprimer votre compte",
+    "appTitle": "Dans l’application {app}",
+    "appBody": "Ouvrez l’onglet « {tab} », touchez « {button} » puis confirmez.",
+    "webTitle": "Sur cette page",
+    "signedInAs": "Vous êtes connecté en tant que {name}.",
+    "button": "Supprimer mon compte",
+    "confirmTitle": "Supprimer définitivement votre compte ?",
+    "confirmBody": "Vos données personnelles seront effacées immédiatement et vous serez déconnecté. Cette action est irréversible.",
+    "confirmButton": "Oui, supprimer mon compte",
+    "doneTitle": "Votre compte a été supprimé",
+    "doneBody": "Vos données personnelles ont été effacées et vous avez été déconnecté. Merci d’avoir utilisé {app}.",
+    "signedOutBody": "Connectez-vous au compte que vous souhaitez supprimer, puis confirmez la suppression sur cette page.",
+    "loginCta": "Me connecter pour supprimer mon compte",
+    "contactTitle": "Vous ne pouvez pas vous connecter ?",
+    "contactBody": "Écrivez à <mail>{email}</mail> depuis l’adresse e-mail ou le numéro de téléphone de votre compte en demandant sa suppression. Nous le supprimerons après avoir vérifié qu’il vous appartient.",
+    "privacyLink": "Politique de confidentialité",
+    "privacyCta": "Comment supprimer votre compte et vos données"
   }
 }

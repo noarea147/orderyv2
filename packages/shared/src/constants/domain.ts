@@ -3,6 +3,8 @@
 /** Product name. Change it here only. */
 export const APP_NAME = 'Ordery';
 export const APP_NAME_AR = 'أوردري';
+/** Public support address (account deletion requests, help). */
+export const SUPPORT_EMAIL = 'support@ordery.app';
 export const APP_SCHEME = 'tawla';
 export const CURRENCY = 'TND';
 export const TIME_ZONE = 'Africa/Tunis';

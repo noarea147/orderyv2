@@ -28,6 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl('/legal/terms'), changeFrequency: 'yearly', priority: 0.2 },
     { url: absoluteUrl('/legal/privacy'), changeFrequency: 'yearly', priority: 0.2 },
     { url: absoluteUrl('/legal/sponsored'), changeFrequency: 'yearly', priority: 0.2 },
+    { url: absoluteUrl('/account/delete'), changeFrequency: 'yearly', priority: 0.2 },
   ];
 
   const venuePages: MetadataRoute.Sitemap = venues.map((v) => {

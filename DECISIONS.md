@@ -71,6 +71,9 @@ This page is the consolidated view, by theme. The full records, with the reasoni
 - **Locale in a cookie, no prefixed routing**, except the SEO listings and the hreflang venue pages.
 - **Explore keeps its state in the URL**; filtered URLs are `noindex`, the listing pages are the indexable entries.
 - **Location is opt-in and rounded to about 1 km** before it leaves the device, never stored.
+- **`/account/delete` is the public account-deletion URL** (Google Play): readable signed out, deletes through
+  `DELETE /api/v1/me` when signed in. Its fallback address is `SUPPORT_EMAIL = support@ordery.app`: no support
+  address existed under the new name (the legal pages still say `legal@tawla.tn`), so that mailbox must exist.
 
 ## 5. Menu and dashboard
 

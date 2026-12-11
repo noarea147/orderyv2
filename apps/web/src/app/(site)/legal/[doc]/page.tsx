@@ -63,7 +63,14 @@ export default async function LegalPage({ params }: Props) {
           ))}
         </ol>
         {doc === 'privacy' ? (
-          <p className="rounded-xl border-s-4 border-secondary bg-secondary/5 p-4 text-sm">{t('legal.inpdp')}</p>
+          <>
+            <p className="rounded-xl border-s-4 border-secondary bg-secondary/5 p-4 text-sm">{t('legal.inpdp')}</p>
+            <p>
+              <Link href="/account/delete" className="font-semibold text-primary hover:underline">
+                {t('accountDelete.privacyCta')}
+              </Link>
+            </p>
+          </>
         ) : null}
         <footer className="space-y-2 border-t pt-6 text-sm text-muted-foreground">
           <p>{t('web.legal.contact')}</p>

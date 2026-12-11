@@ -29,6 +29,7 @@ export async function SiteFooter() {
         { href: '/legal/terms', label: t('legal.terms') },
         { href: '/legal/privacy', label: t('legal.privacy') },
         { href: '/legal/sponsored', label: t('legal.sponsoredPolicy') },
+        { href: '/account/delete', label: t('accountDelete.footerLink') },
       ],
     },
   ];

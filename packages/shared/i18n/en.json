@@ -2712,5 +2712,43 @@
         "qr": "QR codes"
       }
     }
+  },
+  "accountDelete": {
+    "footerLink": "Delete my account",
+    "title": "Delete your account",
+    "metaDescription": "How to delete your {app} account and personal data: what is deleted, what is kept and why.",
+    "intro": "You can delete your {app} account and the personal data attached to it at any time, from the app or from this page.",
+    "deletedTitle": "What is deleted",
+    "d1": "Your account and profile: name, email address, phone number, profile picture, language and notification preferences.",
+    "d2": "Your sign-in methods (password, Google, phone) and your open sessions on every device.",
+    "d3": "Your favorites and the places you follow.",
+    "d4": "Your notifications and the push notification tokens of your devices.",
+    "d5": "Your “helpful” votes on reviews and, if you had any, your staff roles at venues.",
+    "d6": "Pending verification and password-reset codes sent to your email address or phone.",
+    "keptTitle": "What is kept, and why",
+    "k1": "Your reviews stay published (rating, text and photos) but are shown as “{deletedUser}” and are no longer linked to you, so that venue ratings stay fair for other customers.",
+    "k2": "Your past orders stay in the venue’s order history (items, prices, total, date) because the venue needs them for its accounting. Your name, your phone number and the link to your account are removed from them.",
+    "k3": "Reports you sent about reviews stay with the moderation team, without your name.",
+    "k4": "An internal log records that an account was deleted (its technical identifier and the date), without your name, email or phone number.",
+    "whenTitle": "How long it takes",
+    "whenBody": "Deletion is immediate and final: it cannot be undone, and you are signed out.",
+    "businessNote": "If you own a business on {app}, delete it or transfer it first: a business owner’s account cannot be deleted while the business exists.",
+    "howTitle": "How to delete your account",
+    "appTitle": "In the {app} app",
+    "appBody": "Open the “{tab}” tab, tap “{button}” and confirm.",
+    "webTitle": "On this page",
+    "signedInAs": "You are signed in as {name}.",
+    "button": "Delete my account",
+    "confirmTitle": "Delete your account for good?",
+    "confirmBody": "Your personal data will be erased right away and you will be signed out. This cannot be undone.",
+    "confirmButton": "Yes, delete my account",
+    "doneTitle": "Your account was deleted",
+    "doneBody": "Your personal data has been erased and you have been signed out. Thank you for using {app}.",
+    "signedOutBody": "Sign in to the account you want to delete, then confirm the deletion on this page.",
+    "loginCta": "Sign in to delete my account",
+    "contactTitle": "Can’t sign in?",
+    "contactBody": "Write to <mail>{email}</mail> from the email address or phone number of your account and ask us to delete it. We will delete it once we have checked that the account is yours.",
+    "privacyLink": "Privacy policy",
+    "privacyCta": "How to delete your account and data"
   }
 }
