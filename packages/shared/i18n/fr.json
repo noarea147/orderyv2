@@ -428,7 +428,7 @@
     "permissionTitle": "Accès à la caméra requis",
     "permissionBody": "Ordery utilise la caméra uniquement pour scanner les QR codes.",
     "allowCamera": "Autoriser la caméra",
-    "notTawla": "Ce n’est pas un QR cod'Ordery",
+    "notTawla": "Ce n’est pas un QR code Ordery",
     "notFound": "Ce QR code n’est plus actif"
   },
   "profile": {
