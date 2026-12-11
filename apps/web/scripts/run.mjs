@@ -38,6 +38,18 @@ if (bin === 'next') {
   const command = args[0];
   if (command === 'build' || command === 'start') process.env.NODE_ENV = 'production';
   else if (command === 'dev') process.env.NODE_ENV = 'development';
+  // `WEB_PORT=3500 pnpm dev` moves the web server off its default port (3000) without touching
+  // Expo, which shares the environment of `pnpm dev` (a plain PORT would reach Metro too).
+  const webPort = process.env.WEB_PORT;
+  if ((command === 'dev' || command === 'start') && webPort) {
+    if (!/^\d+$/.test(webPort)) {
+      console.error(`WEB_PORT must be a port number, got "${webPort}"`);
+      process.exit(2);
+    }
+    const i = args.findIndex((a) => a === '--port' || a === '-p');
+    if (i >= 0) args.splice(i, 2, '--port', webPort);
+    else args.push('--port', webPort);
+  }
 }
 
 const require = createRequire(join(appDir, 'package.json'));

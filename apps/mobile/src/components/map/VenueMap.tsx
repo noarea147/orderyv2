@@ -1,4 +1,4 @@
-import type { VenueCard } from '@tawla/shared';
+import { type Locale, SPONSORED_LABEL, type VenueCard, labelOf } from '@tawla/shared';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet, View } from 'react-native';
@@ -10,6 +10,7 @@ import { colors } from '@/theme';
 
 import { Icon } from '../Icon';
 import { Text } from '../Text';
+import { SponsoredBadge } from '../ui';
 import { VenueMapList } from './VenueMapList';
 import type { MapRegion, VenueMapProps } from './types';
 
@@ -21,7 +22,7 @@ function zoomOf(region: MapRegion): number {
 
 /**
  * OpenStreetMap-based venue map (react-native-maps, default provider) with client-side clustering.
- * Boosted `map_pin` venues get a highlighted terracotta pin with a star.
+ * Boosted `map_pin` venues get a highlighted terracotta pin with a star and the "Sponsorisé" label.
  */
 export function VenueMap(props: VenueMapProps) {
   const { t } = useTranslation();
@@ -40,6 +41,8 @@ function NativeVenueMap({
   showsUserLocation,
   testID,
 }: VenueMapProps) {
+  const { i18n } = useTranslation();
+  const sponsoredLabel = labelOf(SPONSORED_LABEL, i18n.language as Locale);
   const ref = useRef<MapView>(null);
   const [region, setRegion] = useState<MapRegion>(initialRegion);
 
@@ -124,16 +127,19 @@ function NativeVenueMap({
               e.stopPropagation();
               onSelect(v);
             }}
-            accessibilityLabel={v.name}
+            accessibilityLabel={highlighted ? `${v.name} — ${sponsoredLabel}` : v.name}
           >
-            <View
-              style={[
-                styles.pin,
-                highlighted && styles.pinBoosted,
-                selected && styles.pinSelected,
-              ]}
-            >
-              <Icon name={highlighted ? 'star' : 'cafe'} size={highlighted ? 16 : 14} color="#fff" />
+            <View style={styles.pinWrap}>
+              <View
+                style={[
+                  styles.pin,
+                  highlighted && styles.pinBoosted,
+                  selected && styles.pinSelected,
+                ]}
+              >
+                <Icon name={highlighted ? 'star' : 'cafe'} size={highlighted ? 16 : 14} color="#fff" />
+              </View>
+              {highlighted ? <SponsoredBadge style={styles.pinBadge} /> : null}
             </View>
           </Marker>
         );
@@ -164,6 +170,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  pinWrap: { alignItems: 'center' },
+  pinBadge: { marginTop: 2 },
   pinBoosted: { width: 38, height: 38, borderRadius: 19, backgroundColor: colors.primary },
   pinSelected: { transform: [{ scale: 1.25 }], borderColor: colors.warning },
 });

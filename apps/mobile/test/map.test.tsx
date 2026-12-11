@@ -12,8 +12,11 @@ import { card } from './fixtures';
 const mockNativeMap = jest.fn((_props: object) => null);
 jest.mock('react-native-maps', () => ({
   __esModule: true,
-  default: (props: object) => mockNativeMap(props),
-  Marker: () => null,
+  default: (props: { children?: unknown }) => {
+    mockNativeMap(props);
+    return props.children ?? null;
+  },
+  Marker: ({ children }: { children?: unknown }) => children ?? null,
   UrlTile: () => null,
 }));
 jest.mock('expo-constants', () => ({
@@ -41,5 +44,32 @@ describe('maps in an Android build without a Google Maps key', () => {
     expect(screen.getByText('Café El Marsa')).toBeTruthy();
     expect(screen.getByText(/map is not available/)).toBeTruthy();
     expect(mockNativeMap).not.toHaveBeenCalled();
+  });
+});
+
+describe('native map pins', () => {
+  const os = Platform.OS;
+  beforeAll(() => {
+    Platform.OS = 'ios';
+  });
+  afterAll(() => {
+    Platform.OS = os;
+  });
+
+  it('labels boosted map_pin venues "Sponsorisé" and leaves the others unlabelled', async () => {
+    await render(
+      <I18nextProvider i18n={i18n}>
+        <VenueMap
+          venues={[
+            card({ id: 'v1', lat: 36.88, lng: 10.32, highlightedPin: true, sponsored: true, boostId: 'b1' }),
+            card({ id: 'v2', name: 'Café Lac', lat: 36.84, lng: 10.24 }),
+          ]}
+          initialRegion={regionAround(36.86, 10.28, 0.12)}
+          onSelect={jest.fn()}
+        />
+      </I18nextProvider>,
+    );
+    expect(mockNativeMap).toHaveBeenCalled();
+    expect(screen.getAllByTestId('sponsored-badge')).toHaveLength(1);
   });
 });

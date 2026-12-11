@@ -18,7 +18,7 @@ function pnpm(args: string[]): void {
 export default function globalSetup(): void {
   if (process.env.E2E_SKIP_SEED === '1') return;
   const database = process.env.DATABASE_URL ? new URL(process.env.DATABASE_URL).pathname.slice(1) : '(.env)';
-  console.log(`[e2e] migrating and seeding database ${database}`);
+  console.info(`[e2e] migrating and seeding database ${database}`);
   pnpm(['--filter', '@tawla/db', 'db:migrate']);
   pnpm(['--filter', '@tawla/db', 'db:seed']);
 }

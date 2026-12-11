@@ -29,7 +29,7 @@ seeded role, GETs every page route (fr + `tawla_locale=ar`) and every GET operat
 exits 1 on 5xx, error overlays / "Application error", missing `dir="rtl"`, soft or unexpected 404s and RBAC
 surprises (non-admins on `/admin` must get a real 404). ≈ 1 450 checks in ≈ 45 s.
 
-`pnpm dev` on Windows: the fallback runs `pnpm -r --parallel run dev` → Next on :3000 and `expo start` (Metro on
+`pnpm dev` on Windows: the fallback runs `pnpm -r --parallel run dev` → Next on :3000 (`WEB_PORT` overrides it for `next dev`/`next start`) and `expo start` (Metro on
 :8081) side by side; stop it with Ctrl+C (or `taskkill /T /F /PID <pid>` when started detached).
 
 `dev|build|lint|typecheck|test` go through `scripts/task.mjs <task>`: it runs `turbo run <task>` and falls back to

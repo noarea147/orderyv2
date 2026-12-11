@@ -42,7 +42,7 @@ pnpm db:seed
 pnpm dev
 ```
 
-`pnpm dev` starts the web app on <http://localhost:3000> and Expo (Metro on 8081; press `a`, `i`, or scan the code).
+`pnpm dev` starts the web app on <http://localhost:3000> and Expo (Metro on 8081; press `a`, `i`, or scan the code). Port 3000 taken? `WEB_PORT=3500 pnpm dev` moves the web app (Expo keeps 8081).
 No `.env` is needed: the defaults are the development values. To change one, `cp .env.example .env` and edit it.
 
 By default images are written to `./storage` and emails are shown at [`/dev/mailbox`](http://localhost:3000/dev/mailbox).
