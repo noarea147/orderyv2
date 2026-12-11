@@ -365,6 +365,8 @@ function pathParam(path, name, ctx) {
     if (path.startsWith('/api/v1/biz/orders')) return SEED.bizOrderId;
     return ctx.customerOrderId;
   }
+  // Seeded paid subscription payment of the crawled owner's business (invoice PDF).
+  if (name === 'paymentId') return ctx.paymentId;
   if (name === 'id') {
     if (path.startsWith('/api/v1/events')) return ctx.eventId;
     if (path.startsWith('/api/v1/reviews')) return ctx.reviewId;
@@ -405,7 +407,8 @@ function apiExpect(path) {
   }
   if (path.startsWith('/api/v1/biz/'))
     return (role) => (role === 'owner' ? 'ok' : role === 'guest' ? 'denied' : 'any');
-  if (path === '/api/v1/orders/{orderId}' || path === '/api/v1/orders/{orderId}/stream') {
+  // The crawled order belongs to the customer; other viewers may get its venue's view or a 404.
+  if (/^\/api\/v1\/orders\/\{orderId\}(\/(stream|reorder))?$/.test(path)) {
     return (role) => (role === 'customer' ? 'ok' : 'any');
   }
   if (/^\/api\/v1\/(me|favorites|follows|notifications)(\/|$)/.test(path)) {
