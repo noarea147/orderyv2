@@ -473,7 +473,9 @@
     "bannerRejected": "Your banner was not approved",
     "physicalMenuStatus": "Your physical menu is now: {status}",
     "physicalMenuOutOfSync": "{count} prices on your physical menu need a tile swap",
-    "venueVerified": "{venue} is now verified"
+    "venueVerified": "{venue} is now verified",
+    "refundDue": "A payment of {amount} must be refunded",
+    "refundDueBody": "It arrived after the purchase was closed. See Payments to refund."
   },
   "qrMenu": {
     "filters": "Filter",
@@ -1593,7 +1595,8 @@
       "plans": "Plans & pricing",
       "content": "Content",
       "users": "Users",
-      "audit": "Audit log"
+      "audit": "Audit log",
+      "payments": "Payments to refund"
     },
     "stats": {
       "venues": "Places",
@@ -1631,7 +1634,18 @@
       "allTime": "All time",
       "refunded": "Refunded",
       "noRevenue": "No payment in the last 6 months.",
-      "physicalByStatus": "Physical menu orders by status"
+      "physicalByStatus": "Physical menu orders by status",
+      "queueRefunds": "Payments to refund"
+    },
+    "payments": {
+      "subtitle": "Money received for a purchase that was already closed (for example an order paid after it was cancelled). Return it from the payment provider's back-office, then mark it here.",
+      "empty": "No payment is waiting for a refund.",
+      "paidAt": "Received",
+      "reference": "Reference",
+      "amount": "Amount",
+      "markRefunded": "Mark as refunded",
+      "confirm": "Have you returned this money to the customer? The payment will be recorded as refunded.",
+      "done": "Payment recorded as refunded"
     },
     "errors": {
       "self": "You cannot do this on your own account.",
@@ -2416,12 +2430,14 @@
       "priceNote": "Prices are confirmed by the venue when the order is placed",
       "redirecting": "Redirecting to the secure payment page…",
       "tooEarly": "Choose a later pickup time",
-      "checkItems": "Please check the items of your order"
+      "checkItems": "Please check the items of your order",
+      "onlinePaymentUnavailable": "Online payment is not available right now. Choose cash at the counter or try again later."
     },
     "status": {
       "readyAround": "Ready around {time}",
       "backToMenu": "Back to the menu",
       "waiting": "The venue will confirm your order in a moment",
+      "paymentRequired": "Pay to send your order to the venue. It has not been sent yet.",
       "progress": "Order progress",
       "pickupAt": "Pickup at {time}",
       "itemsUpdated": "Some items were not available: the total was updated",

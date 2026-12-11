@@ -17,5 +17,6 @@ export * from './rbac';
 export * from './profanity';
 export * from './rrule';
 export * from './qr';
+export * from './idempotency';
 export * from './i18n';
 export * from './validation';

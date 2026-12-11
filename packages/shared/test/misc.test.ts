@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   optionGroupMax,
   optionGroups,
+  orderErrorNeedsNewKey,
   AMENITIES,
   AMENITY_LABELS,
   APP_NAME,
@@ -22,6 +23,7 @@ import {
   GOVERNORATES,
   haversineKm,
   haversineMeters,
+  idempotencySlotFor,
   interpolate,
   isInTunisia,
   isQrToken,
@@ -353,5 +355,30 @@ describe('i18n', () => {
     expect(pickTranslation({ fr: 'Café' }, 'en')).toBe('Café');
     expect(pickTranslation('plain', 'en')).toBe('plain');
     expect(pickTranslation(null, 'en')).toBe('');
+  });
+});
+
+describe('order idempotency (client)', () => {
+  it('keeps the key for an identical retry and changes it with the request', () => {
+    let n = 0;
+    const newKey = () => `key-${++n}`;
+    const body = { venueId: 'v1', paymentMethod: 'konnect', items: [{ itemId: 'i1', qty: 2 }] };
+    const first = idempotencySlotFor(null, body, newKey);
+    expect(first.key).toBe('key-1');
+    expect(first.body).not.toContain('konnect');
+    expect(idempotencySlotFor(first, { ...body }, newKey)).toBe(first);
+    const cash = idempotencySlotFor(first, { ...body, paymentMethod: 'cash' }, newKey);
+    expect(cash.key).toBe('key-2');
+    const otherCart = idempotencySlotFor(cash, { ...body, paymentMethod: 'cash', items: [{ itemId: 'i1', qty: 3 }] }, newKey);
+    expect(otherCart.key).toBe('key-3');
+  });
+
+  it('asks for a new key after a final answer, not after a lost one', () => {
+    expect(orderErrorNeedsNewKey({ status: 409, code: 'ITEM_UNAVAILABLE' })).toBe(true);
+    expect(orderErrorNeedsNewKey({ status: 502, code: 'PAYMENT_FAILED' })).toBe(true);
+    expect(orderErrorNeedsNewKey({ status: 503, code: 'PAYMENT_FAILED' })).toBe(true);
+    expect(orderErrorNeedsNewKey({ status: 429, code: 'RATE_LIMITED' })).toBe(false);
+    expect(orderErrorNeedsNewKey({ status: 500, code: 'INTERNAL' })).toBe(false);
+    expect(orderErrorNeedsNewKey({ status: 0, code: 'NETWORK' })).toBe(false);
   });
 });

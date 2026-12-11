@@ -473,7 +473,9 @@
     "bannerRejected": "Votre bannière n’a pas été approuvée",
     "physicalMenuStatus": "Votre menu physique est maintenant : {status}",
     "physicalMenuOutOfSync": "{count} prix de votre menu physique nécessitent un changement de chiffres",
-    "venueVerified": "{venue} est maintenant vérifié"
+    "venueVerified": "{venue} est maintenant vérifié",
+    "refundDue": "Un paiement de {amount} doit être remboursé",
+    "refundDueBody": "Il est arrivé après la clôture de l’achat. Voir Paiements à rembourser."
   },
   "qrMenu": {
     "filters": "Filtrer",
@@ -1600,7 +1602,8 @@
       "plans": "Offres & tarifs",
       "content": "Contenus",
       "users": "Utilisateurs",
-      "audit": "Journal d'audit"
+      "audit": "Journal d'audit",
+      "payments": "Paiements à rembourser"
     },
     "stats": {
       "venues": "Établissements",
@@ -1638,7 +1641,18 @@
       "allTime": "Total",
       "refunded": "Remboursé",
       "noRevenue": "Aucun paiement ces 6 derniers mois.",
-      "physicalByStatus": "Commandes de menus physiques par statut"
+      "physicalByStatus": "Commandes de menus physiques par statut",
+      "queueRefunds": "Paiements à rembourser"
+    },
+    "payments": {
+      "subtitle": "Argent reçu pour un achat déjà clôturé (par exemple une commande payée après son annulation). Remboursez-le depuis l’espace du prestataire de paiement, puis marquez-le ici.",
+      "empty": "Aucun paiement en attente de remboursement.",
+      "paidAt": "Reçu le",
+      "reference": "Référence",
+      "amount": "Montant",
+      "markRefunded": "Marquer comme remboursé",
+      "confirm": "Avez-vous rendu cet argent au client ? Le paiement sera enregistré comme remboursé.",
+      "done": "Paiement enregistré comme remboursé"
     },
     "errors": {
       "self": "Impossible sur votre propre compte.",
@@ -2423,12 +2437,14 @@
       "priceNote": "Les prix sont confirmés par l’établissement à la commande",
       "redirecting": "Redirection vers la page de paiement sécurisé…",
       "tooEarly": "Choisissez une heure de retrait plus tardive",
-      "checkItems": "Vérifiez les articles de votre commande"
+      "checkItems": "Vérifiez les articles de votre commande",
+      "onlinePaymentUnavailable": "Le paiement en ligne est indisponible pour le moment. Choisissez le paiement en espèces au comptoir ou réessayez plus tard."
     },
     "status": {
       "readyAround": "Prête vers {time}",
       "backToMenu": "Retour à la carte",
       "waiting": "L’établissement va confirmer votre commande dans un instant",
+      "paymentRequired": "Payez pour envoyer votre commande à l’établissement. Elle n’a pas encore été transmise.",
       "progress": "Avancement de la commande",
       "pickupAt": "Retrait à {time}",
       "itemsUpdated": "Certains articles n’étaient pas disponibles : le total a été mis à jour",
