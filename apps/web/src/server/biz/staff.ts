@@ -81,7 +81,11 @@ export async function loadStaff(venueId: string, at: Date) {
   };
 }
 
-/** Sends the invitation email (and an in-app notification when the person already has an account). */
+/**
+ * Sends the invitation email, and an in-app notification when the person already has an account
+ * whose email (or phone) is verified. The link is the secret: it only goes to the invited address
+ * itself, never to an account that merely claims that address.
+ */
 export async function deliverInvite(
   invite: StaffInvite,
   venueName: string,
@@ -96,7 +100,7 @@ export async function deliverInvite(
         ...(invite.phone ? [{ phoneNumber: invite.phone }] : []),
       ],
     },
-    select: { id: true, locale: true },
+    select: { id: true, locale: true, email: true, emailVerified: true, phoneNumber: true, phoneNumberVerified: true },
   });
   const locale = toLocale(existing?.locale);
   const roleLabel = translate(locale, `bizApi.roles.${invite.role}`);
@@ -129,7 +133,11 @@ export async function deliverInvite(
       'staff invite by phone: share the link',
     );
   }
-  if (existing) {
+  const verified =
+    !!existing &&
+    ((!!invite.email && existing.emailVerified && existing.email.toLowerCase() === invite.email.toLowerCase()) ||
+      (!!invite.phone && existing.phoneNumberVerified && existing.phoneNumber === invite.phone));
+  if (existing && verified) {
     const params = { venue: venueName };
     await notify(
       existing.id,

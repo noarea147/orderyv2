@@ -70,6 +70,11 @@ export interface RouteConfig<
   query?: QS;
   /** JSON body schema. Omit it for multipart uploads and read `request.formData()` yourself. */
   body?: BS;
+  /**
+   * Largest request body accepted, in bytes (413 above it). Default: `JSON_BODY_MAX_BYTES` with a
+   * `body` schema, `RAW_BODY_MAX_BYTES` when the handler reads the request itself (multipart).
+   */
+  maxBodyBytes?: number;
   /** Rate limit budget (see `RATE_LIMITS`); keyed by user when signed in, else by IP. */
   rateLimit?: RateLimitRule;
   /** Set `false` to skip the CSRF origin check (webhooks called by third parties). */
@@ -128,8 +133,53 @@ function queryObject(url: URL): Record<string, string> {
   return out;
 }
 
-async function readJsonBody(request: Request): Promise<unknown> {
-  const text = await request.text();
+/** Default cap of JSON request bodies (the largest legitimate one is a full menu import). */
+export const JSON_BODY_MAX_BYTES = 1024 * 1024;
+/** Default cap of bodies a handler reads itself: one 8 MB image plus multipart framing. */
+export const RAW_BODY_MAX_BYTES = 9 * 1024 * 1024;
+
+function bodyTooLarge(maxBytes: number): ApiError {
+  return new ApiError('VALIDATION_ERROR', 'Request body too large', {
+    status: 413,
+    details: { reason: 'body_too_large', maxBytes },
+  });
+}
+
+/**
+ * The request with its body capped at `maxBytes`: a declared `Content-Length` above the cap is
+ * refused at once, and a body that turns out longer (no or wrong length) fails while it is read,
+ * so nothing larger is ever buffered.
+ */
+export function withBodyLimit(request: Request, maxBytes: number): Request {
+  if (Number(request.headers.get('content-length') ?? 0) > maxBytes) throw bodyTooLarge(maxBytes);
+  if (!request.body) return request;
+  let seen = 0;
+  const limited = request.body.pipeThrough(
+    new TransformStream<Uint8Array, Uint8Array>({
+      transform(chunk, controller) {
+        seen += chunk.byteLength;
+        if (seen > maxBytes) controller.error(bodyTooLarge(maxBytes));
+        else controller.enqueue(chunk);
+      },
+    }),
+  );
+  return new Request(request.url, {
+    method: request.method,
+    headers: request.headers,
+    body: limited,
+    signal: request.signal,
+    duplex: 'half',
+  } as RequestInit);
+}
+
+async function readJsonBody(request: Request, maxBytes: number): Promise<unknown> {
+  let text: string;
+  try {
+    text = await request.text();
+  } catch (error) {
+    // The capped stream failed: report the cap, not a generic error.
+    throw error instanceof ApiError ? error : bodyTooLarge(maxBytes);
+  }
   if (text.trim() === '') return {};
   try {
     return JSON.parse(text) as unknown;
@@ -199,15 +249,17 @@ export function route<
           throw new ApiError('FORBIDDEN', 'An impersonated session is read-only');
         }
 
+        const maxBodyBytes = config.maxBodyBytes ?? (config.body ? JSON_BODY_MAX_BYTES : RAW_BODY_MAX_BYTES);
+        const limited = method === 'GET' || method === 'HEAD' ? request : withBodyLimit(request, maxBodyBytes);
         const rawParams = (await segment?.params) ?? {};
         const params = (config.params ? parseWith(config.params, rawParams, 'params') : undefined) as Output<PS>;
         const query = (config.query ? parseWith(config.query, queryObject(url), 'query') : undefined) as Output<QS>;
         const body = (
-          config.body ? parseWith(config.body, await readJsonBody(request), 'body') : undefined
+          config.body ? parseWith(config.body, await readJsonBody(limited, maxBodyBytes), 'body') : undefined
         ) as Output<BS>;
 
         const result = await config.handler({
-          request,
+          request: limited,
           params,
           query,
           body,

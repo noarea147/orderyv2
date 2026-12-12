@@ -26,13 +26,19 @@ import { eventDtoSchema } from './order';
 import { venueCardSchema } from './venue';
 
 // ── Analytics ────────────────────────────────────────────────────────────────
+/** `meta` is flat (no nesting) and small: a few short keys with short scalar values. */
+export const ANALYTICS_META_MAX_KEYS = 8;
+export const ANALYTICS_META_MAX_KEY_LENGTH = 40;
 export const analyticsEventSchema = z.object({
   venueId: idSchema,
   type: analyticsEventTypeSchema,
   source: analyticsSourceSchema,
   tableId: idSchema.nullish(),
   /** Small free-form context: `{ itemId }`, `{ boostId }`, `{ placement }`… */
-  meta: z.record(z.union([z.string().max(200), z.number(), z.boolean(), z.null()])).optional(),
+  meta: z
+    .record(z.string().max(ANALYTICS_META_MAX_KEY_LENGTH), z.union([z.string().max(200), z.number(), z.boolean(), z.null()]))
+    .refine((meta) => Object.keys(meta).length <= ANALYTICS_META_MAX_KEYS, { message: 'too_many_keys' })
+    .optional(),
   /** Client timestamp; the server falls back to its own clock and rejects far-off values. */
   at: dateTimeSchema.optional(),
 });

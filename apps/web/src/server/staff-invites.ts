@@ -52,7 +52,9 @@ export async function getInvite(token: string, at: Date = clockNow()): Promise<I
 
 /**
  * Accepts an invitation for the signed-in user: creates (or updates) their `VenueStaff` role and
- * marks the invitation used. The invitation must be addressed to the user's email or phone.
+ * marks the invitation used. Two things are needed: the token of the link (sent to the invited
+ * address, or handed over by the owner for phone invitations) and an account on that email or
+ * phone. Nothing is ever attached to an account from its email or phone alone.
  */
 export async function acceptInvite(token: string, user: AuthUser, at: Date = clockNow()) {
   const invite = await prisma.staffInvite.findUnique({

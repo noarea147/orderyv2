@@ -14,6 +14,8 @@ export const POST = route({
   auth: 'public',
   body: analyticsBatchSchema,
   rateLimit: RATE_LIMITS.analytics,
+  // 50 events with a bounded `meta` each stay far below this.
+  maxBodyBytes: 128 * 1024,
   status: 202,
   handler: ({ body, now }) =>
     ingestAnalytics(

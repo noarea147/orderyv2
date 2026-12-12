@@ -105,7 +105,9 @@ function createAuth() {
       ipAddress: { ipAddressHeaders: [CLIENT_IP_FORWARD_HEADER] },
     },
     rateLimit: {
-      // Better Auth's own limiter guards its endpoints in production (ours guards `route()` handlers).
+      // Better Auth's own limiter, in production. It counts in the memory of each instance, so the
+      // budgets that matter against guessing (sign-in, OTP, reset) are also enforced through the
+      // shared limiter in `./rate-limit.ts`, before the request gets here.
       enabled: env.isProduction && !env.isE2E && !env.rateLimitDisabled,
       window: 60,
       max: 60,
