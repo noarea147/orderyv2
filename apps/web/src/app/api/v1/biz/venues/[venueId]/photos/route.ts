@@ -3,6 +3,7 @@ import { idSchema, photoCreateSchema } from '@tawla/shared';
 import { z } from 'zod';
 import { ApiError, audit, requireVenueAccess, route } from '@/server/api';
 import { MAX_PHOTOS, toPhotoDto } from '@/server/biz/photos';
+import { assertOwnImages } from '@/server/uploads';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -32,8 +33,9 @@ export const POST = route({
   params,
   body: photoCreateSchema,
   status: 201,
-  handler: async ({ auth, params, body, now }) => {
+  handler: async ({ auth, user, params, body, now }) => {
     const venue = await requireVenueAccess(auth, params.venueId, 'photo:write');
+    await assertOwnImages([body.image], { userId: user.id, venueId: venue.id, field: 'image' });
     const count = await prisma.photo.count({ where: { venueId: venue.id } });
     if (count >= MAX_PHOTOS) {
       throw new ApiError('CONFLICT', `A venue can have up to ${MAX_PHOTOS} photos`, {

@@ -3,6 +3,7 @@ import { meSchema, meUpdateSchema, type Me } from '@tawla/shared';
 import { z } from 'zod';
 import { ApiError, loadMemberships, route, type AuthContext } from '@/server/api';
 import { deleteAccount } from '@/server/public/account';
+import { imageKeyBase } from '@/server/uploads';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -60,7 +61,19 @@ export const PATCH = route({
     const data: Prisma.UserUpdateInput = {};
     if (body.name !== undefined) data.name = body.name;
     if (body.locale !== undefined) data.locale = body.locale;
-    if (body.avatar !== undefined) data.image = body.avatar ?? null;
+    if (body.avatar !== undefined && (body.avatar ?? null) !== user.avatar) {
+      // A new avatar is one of the caller's own uploads, never a free URL.
+      if (body.avatar) {
+        const keyBase = imageKeyBase(body.avatar);
+        const own = keyBase ? await prisma.upload.count({ where: { keyBase, userId: user.id } }) : 0;
+        if (own === 0) {
+          throw new ApiError('VALIDATION_ERROR', 'The avatar must be uploaded through /uploads', {
+            details: { fieldErrors: { avatar: ['image_not_uploaded'] } },
+          });
+        }
+      }
+      data.image = body.avatar ?? null;
+    }
     if (body.phone !== undefined && (body.phone ?? null) !== user.phone) {
       data.phoneNumber = body.phone ?? null;
       // A changed number is unverified until an OTP confirms it.

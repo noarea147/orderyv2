@@ -1,3 +1,5 @@
+import { randomBytes } from 'node:crypto';
+import { prisma } from '@tawla/db';
 import { SEED_PASSWORDS } from '@tawla/db/seed-constants';
 import { auth } from '@/server/auth/auth';
 import type { RouteHandler } from '@/server/route';
@@ -16,6 +18,21 @@ export const USERS = {
 } as const;
 
 export type UserKey = keyof typeof USERS;
+
+/**
+ * An image as `POST /uploads` would return it for this user (the upload record exists, no file is
+ * written): the only kind of image the write routes accept.
+ */
+export async function uploadedImage(userId: string, folder = 'photo') {
+  const keyBase = `${folder}/2026/11/${randomBytes(12).toString('hex')}`;
+  await prisma.upload.create({ data: { keyBase, userId } });
+  const url = (size: string) => `${ORIGIN}/api/files/${keyBase}-${size}.webp`;
+  return { thumb: url('thumb'), card: url('card'), full: url('full') };
+}
+
+export async function seededUserId(user: UserKey): Promise<string> {
+  return (await prisma.user.findUniqueOrThrow({ where: { email: USERS[user].email } })).id;
+}
 
 const tokens = new Map<UserKey, string>();
 

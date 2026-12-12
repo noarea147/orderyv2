@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { ApiError, audit, diffOf, requireVenueAccess, route } from '@/server/api';
 import { roleAt } from '@/server/biz/common';
 import { toBizVenueDto, venueSearchText } from '@/server/biz/venues';
+import { assertOwnImages } from '@/server/uploads';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -29,9 +30,12 @@ export const PATCH = route({
   auth: 'user',
   params,
   body: venueUpdateSchema,
-  handler: async ({ auth, params, body }) => {
+  handler: async ({ auth, user, params, body }) => {
     await requireVenueAccess(auth, params.venueId, 'venue:update');
     const before = await prisma.venue.findUniqueOrThrow({ where: { id: params.venueId } });
+    const own = { userId: user.id, venueId: before.id };
+    await assertOwnImages([body.coverImage], { ...own, previous: [before.coverImage], field: 'coverImage' });
+    await assertOwnImages([body.logo], { ...own, previous: [before.logo], field: 'logo' });
     const name = body.name ?? before.name;
     const neighborhood = body.neighborhood ?? before.neighborhood;
     const city = body.city ?? before.city;

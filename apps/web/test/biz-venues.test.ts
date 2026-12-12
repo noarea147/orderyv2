@@ -18,7 +18,7 @@ import { GET as listVenues, POST as createVenue } from '@/app/api/v1/biz/venues/
 import { POST as createItem } from '@/app/api/v1/biz/items/route';
 import { generateVenueSlug, slugBase, transliterateArabic } from '@/server/biz/venues';
 import { VENUE_INPUT, newOwner, signUp, bearer } from './biz-helpers';
-import { call, type ErrorBody } from './helpers';
+import { call, uploadedImage, type ErrorBody } from './helpers';
 
 const IMAGE = {
   thumb: 'https://picsum.photos/seed/t/200',
@@ -151,7 +151,11 @@ describe('publish checklist', () => {
         await call(
           patchVenue,
           path,
-          owner.as({ method: 'PATCH', params, body: { coverImage: IMAGE, logo: IMAGE } }),
+          owner.as({
+            method: 'PATCH',
+            params,
+            body: { coverImage: await uploadedImage(owner.userId, 'cover'), logo: await uploadedImage(owner.userId, 'logo') },
+          }),
         )
       ).status,
     ).toBe(200);
@@ -314,12 +318,12 @@ describe('photos', () => {
     const a = await call<{ id: string; order: number }>(
       createPhoto,
       path,
-      owner.as({ method: 'POST', params, body: { image: IMAGE, caption: 'Terrasse' } }),
+      owner.as({ method: 'POST', params, body: { image: await uploadedImage(owner.userId), caption: 'Terrasse' } }),
     );
     const b = await call<{ id: string; order: number }>(
       createPhoto,
       path,
-      owner.as({ method: 'POST', params, body: { image: IMAGE } }),
+      owner.as({ method: 'POST', params, body: { image: await uploadedImage(owner.userId) } }),
     );
     expect([a.body.order, b.body.order]).toEqual([0, 1]);
     expect(

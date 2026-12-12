@@ -22,7 +22,7 @@ import { analyticsWindow, venueAnalytics } from '@/server/analytics/report';
 import { approveBanner } from '@/server/boosts/banners';
 import { expireBoosts } from '@/server/boosts/service';
 import { settlePayment } from '@/server/payments';
-import { ORIGIN, call, tokenFor, type ErrorBody, type UserKey } from './helpers';
+import { ORIGIN, call, seededUserId, tokenFor, uploadedImage, type ErrorBody, type UserKey } from './helpers';
 
 const NOW_HEADER = 'x-tawla-now';
 /** A moment after the seed (2026-11-18) where the tests own the calendar. */
@@ -336,7 +336,7 @@ describe('boost lifecycle: payment activation, results, end by time', () => {
 describe('sponsored banners', () => {
   it('submit → pending_review → admin approves (price) → payment → active', async () => {
     const area = await venueArea(PRO_VENUE);
-    const image = { thumb: '/uploads/test/b-200.webp', card: '/uploads/test/b-600.webp', full: '/uploads/test/b-1400.webp' };
+    const image = await uploadedImage(await seededUserId('owner2'), 'banner');
     const res = await call<{ id: string; status: string; priceMillimes: number; sponsored: boolean }>(bannersRoute, '/api/v1/biz/banners', {
       method: 'POST',
       as: 'owner2',

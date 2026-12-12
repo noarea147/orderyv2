@@ -8,6 +8,8 @@ import { prisma, readImage } from '@tawla/db';
 import { APP_NAME, VENUE_TYPE_LABELS, isLocale, labelOf, type VenueType } from '@tawla/shared';
 import { ImageResponse } from 'next/og';
 import { cookies } from 'next/headers';
+import { sniffImage } from '@/server/images';
+import { readImageBytes } from '@/server/storage';
 
 export const runtime = 'nodejs';
 export const alt = APP_NAME;
@@ -30,12 +32,11 @@ async function font(file: string): Promise<ArrayBuffer | null> {
 async function coverDataUrl(src: string | null): Promise<string | null> {
   if (!src) return null;
   try {
-    const url = src.startsWith('http') ? src : `${process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'}${src}`;
-    const res = await fetch(url, { signal: AbortSignal.timeout(3000) });
-    if (!res.ok) return null;
-    const type = res.headers.get('content-type') ?? 'image/jpeg';
-    if (!type.startsWith('image/') || type.includes('webp')) return null; // satori cannot decode WebP
-    const bytes = Buffer.from(await res.arrayBuffer());
+    // Our own storage or the seed's placeholder host only: the URL comes from the venue's owner.
+    const bytes = await readImageBytes(src, { timeoutMs: 3000 });
+    const kind = bytes ? sniffImage(bytes) : null;
+    if (!bytes || (kind !== 'jpeg' && kind !== 'png')) return null; // satori cannot decode WebP
+    const type = kind === 'png' ? 'image/png' : 'image/jpeg';
     return `data:${type};base64,${bytes.toString('base64')}`;
   } catch {
     return null;

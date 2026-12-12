@@ -270,7 +270,9 @@ export function setStorage(storage: Storage | null): void {
 
 /**
  * The storage key behind a public URL produced by `getStorage().url()` (to delete or re-read a
- * stored file, e.g. converting a WebP logo to PNG for a PDF). `null` for foreign URLs.
+ * stored file, e.g. converting a WebP logo to PNG for a PDF). `null` for foreign URLs: only our
+ * own origin (or a root-relative `/api/files/…` path), the configured S3 public URL / endpoint and
+ * the configured Blob store are recognised, never another host that happens to use the same path.
  */
 export function keyFromUrl(url: string): string | null {
   const bases = [`${env.appUrl}/api/files/`, '/api/files/'];
@@ -289,6 +291,46 @@ export function keyFromUrl(url: string): string | null {
       return isSafeKey(key) ? key : null;
     }
   }
-  const match = /\/api\/files\/([^?#]+)/.exec(url);
-  return match?.[1] && isSafeKey(match[1]) ? match[1] : null;
+  return null;
+}
+
+/** External hosts the server may read images from: the placeholders of the demo seed, nothing else. */
+const EXTERNAL_IMAGE_HOSTS = new Set(['picsum.photos', 'fastly.picsum.photos']);
+const EXTERNAL_IMAGE_MAX_BYTES = 8 * 1024 * 1024;
+
+/**
+ * Bytes of an image referenced by a stored URL, for server-side rendering (PDF logos, Open Graph
+ * covers). Files of ours are read through the storage driver; the only other URLs ever requested
+ * are https ones on `EXTERNAL_IMAGE_HOSTS` (redirects are followed by hand and must stay on those
+ * hosts). Any other URL gives `null`: the server never requests an address chosen by a client.
+ */
+export async function readImageBytes(
+  url: string,
+  options: { timeoutMs?: number; fetchImpl?: typeof fetch } = {},
+): Promise<Buffer | null> {
+  const key = keyFromUrl(url);
+  if (key) return (await getStorage().get(key))?.body ?? null;
+  const fetchImpl = options.fetchImpl ?? fetch;
+  const signal = AbortSignal.timeout(options.timeoutMs ?? 4000);
+  let target = url;
+  for (let hop = 0; hop < 3; hop += 1) {
+    let parsed: URL;
+    try {
+      parsed = new URL(target);
+    } catch {
+      return null;
+    }
+    if (parsed.protocol !== 'https:' || parsed.port !== '' || !EXTERNAL_IMAGE_HOSTS.has(parsed.hostname)) return null;
+    const response = await fetchImpl(parsed.href, { signal, redirect: 'manual' });
+    if (response.status >= 300 && response.status < 400) {
+      const location = response.headers.get('location');
+      if (!location) return null;
+      target = new URL(location, parsed).href;
+      continue;
+    }
+    if (!response.ok) return null;
+    const body = Buffer.from(await response.arrayBuffer());
+    return body.length <= EXTERNAL_IMAGE_MAX_BYTES ? body : null;
+  }
+  return null;
 }

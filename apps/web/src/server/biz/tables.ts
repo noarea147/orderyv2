@@ -5,7 +5,7 @@ import { hasFeature, qrUrl, toLocale, type Locale } from '@tawla/shared';
 import { env } from '../env';
 import { log } from '../logger';
 import { getVenuePlan } from '../plan';
-import { getStorage, keyFromUrl } from '../storage';
+import { readImageBytes } from '../storage';
 
 export const MAX_TABLES_PER_VENUE = 300;
 
@@ -60,14 +60,8 @@ async function logoForPdf(json: unknown): Promise<PdfImage | null> {
   const image = readImage(json);
   if (!image) return null;
   try {
-    let bytes: Buffer | null = null;
-    const key = keyFromUrl(image.card);
-    if (key) {
-      bytes = (await getStorage().get(key))?.body ?? null;
-    } else if (/^https?:\/\//.test(image.card)) {
-      const response = await fetch(image.card, { signal: AbortSignal.timeout(4000) });
-      if (response.ok) bytes = Buffer.from(await response.arrayBuffer());
-    }
+    // Our own storage, or the seed's placeholder host: never an arbitrary URL.
+    const bytes = await readImageBytes(image.card);
     if (!bytes) return null;
     const { default: sharp } = await import('sharp');
     return {

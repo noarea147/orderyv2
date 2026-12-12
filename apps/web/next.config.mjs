@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { config as loadEnv } from 'dotenv';
 import createNextIntlPlugin from 'next-intl/plugin';
+import { remotePatterns } from './image-hosts.mjs';
 
 // Single `.env` at the repo root (see scripts/run.mjs). Loaded here too so `next` works when it is
 // started directly. Existing environment variables are never overridden.
@@ -13,33 +14,6 @@ for (const file of [join(root, '.env.local'), join(root, '.env')]) {
 }
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
-
-/** Hosts images may be served from: seed placeholders, S3/R2/MinIO public URL, local dev. */
-function remotePatterns() {
-  /** @type {{ protocol: string; hostname: string; port?: string }[]} */
-  const patterns = [
-    { protocol: 'https', hostname: 'picsum.photos' },
-    { protocol: 'https', hostname: 'fastly.picsum.photos' },
-    // Vercel Blob public stores (STORAGE_DRIVER=blob).
-    { protocol: 'https', hostname: '*.public.blob.vercel-storage.com' },
-  ];
-  // Any local port, but only for development and the e2e build: in production these would let
-  // `/_next/image` fetch arbitrary loopback services (blind SSRF).
-  if (process.env.NODE_ENV !== 'production' || process.env.E2E === '1') {
-    patterns.push({ protocol: 'http', hostname: 'localhost' }, { protocol: 'http', hostname: '127.0.0.1' });
-  }
-  for (const value of [process.env.S3_PUBLIC_URL, process.env.NEXT_PUBLIC_APP_URL]) {
-    if (!value) continue;
-    try {
-      const url = new URL(value);
-      // Pinned to the configured port (Next matches any port when `port` is left out).
-      patterns.push({ protocol: url.protocol.replace(':', ''), hostname: url.hostname, port: url.port });
-    } catch {
-      // ignore malformed URLs
-    }
-  }
-  return patterns;
-}
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {

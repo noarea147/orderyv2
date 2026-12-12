@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { audit, diffOf, route } from '@/server/api';
 import { requireAccessTo } from '@/server/biz/common';
 import { deleteItem, loadItem, updateItem } from '@/server/biz/menu';
+import { assertOwnImages } from '@/server/uploads';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -30,6 +31,15 @@ export const PATCH = route({
   body: itemUpdateSchema,
   handler: async ({ auth, params, body, user, now }) => {
     const venue = await requireAccessTo(auth, 'item', params.itemId, 'menu:write');
+    if (body.photo) {
+      const current = await prisma.menuItem.findUnique({ where: { id: params.itemId }, select: { photo: true } });
+      await assertOwnImages([body.photo], {
+        userId: user.id,
+        venueId: venue.id,
+        previous: [current?.photo],
+        field: 'photo',
+      });
+    }
     const { item, before } = await updateItem(venue.id, params.itemId, body, user.id, now);
     await audit(
       auth,

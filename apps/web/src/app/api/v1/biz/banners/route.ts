@@ -2,6 +2,7 @@ import { bannerCreateSchema, idSchema } from '@tawla/shared';
 import { z } from 'zod';
 import { ApiError, assertPlanFeature, requireVenueAccess, route } from '@/server/api';
 import { listVenueBanners, submitBanner } from '@/server/boosts/banners';
+import { assertOwnImages } from '@/server/uploads';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -24,12 +25,13 @@ export const POST = route({
   body: bannerCreateSchema,
   rateLimit: { name: 'banner-submit', limit: 20, windowSec: 3600 },
   status: 201,
-  handler: async ({ auth, body, now }) => {
+  handler: async ({ auth, user, body, now }) => {
     if (!body.venueId) {
       throw new ApiError('VALIDATION_ERROR', 'venueId is required', { details: { fieldErrors: { venueId: ['required'] } } });
     }
     const venue = await requireVenueAccess(auth, body.venueId, 'banner:submit');
     await assertPlanFeature(venue.businessId, 'banners');
+    await assertOwnImages([body.image], { userId: user.id, venueId: venue.id, field: 'image' });
     return submitBanner(
       {
         venueId: venue.id,

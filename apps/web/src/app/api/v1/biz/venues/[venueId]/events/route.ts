@@ -15,6 +15,7 @@ import {
   route,
 } from '@/server/api';
 import { notifyFollowersOfEvent, toBizEventDto } from '@/server/biz/events';
+import { assertOwnImages } from '@/server/uploads';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -57,9 +58,10 @@ export const POST = route({
   params,
   body: eventCreateSchema,
   status: 201,
-  handler: async ({ auth, params, body, now }) => {
+  handler: async ({ auth, user, params, body, now }) => {
     const venue = await requireVenueAccess(auth, params.venueId, 'event:write');
     await assertPlanFeature(venue.businessId, 'events');
+    await assertOwnImages([body.coverImage], { userId: user.id, venueId: venue.id, field: 'coverImage' });
     const event = await prisma.event.create({
       data: {
         venueId: venue.id,

@@ -25,10 +25,16 @@ import { ApiError } from '../errors';
 import { log } from '../logger';
 import { notifyMany, venueRecipients } from '../notifications';
 import { decodeOffset, encodeCursor } from '../pagination';
-import { keyFromUrl } from '../storage';
+import { assertOwnImages, venueMemberIds } from '../uploads';
 
 /** Open reports from distinct users that put a review back in moderation. */
 export const REPORTS_BEFORE_FLAG = 3;
+/**
+ * Every report lands in the moderation queue, but only reports from established accounts count
+ * towards holding a review automatically: a verified email or phone, and an account at least this
+ * old. Accounts created to report (sign-up needs no verification) cannot take a review down.
+ */
+export const REPORTER_MIN_ACCOUNT_AGE_DAYS = 7;
 
 const REVIEW_INCLUDE = {
   user: { select: { id: true, name: true, image: true } },
@@ -190,18 +196,9 @@ export async function recomputeVenueRating(
   });
 }
 
-function assertUploadedPhotos(photos: ImageVariants[], keep: ImageVariants[] = []) {
-  const known = new Set(keep.map((p) => p.full));
-  for (const photo of photos) {
-    if (known.has(photo.full)) continue;
-    for (const url of [photo.thumb, photo.card, photo.full]) {
-      if (!keyFromUrl(url)) {
-        throw new ApiError('VALIDATION_ERROR', 'Review photos must be uploaded through /uploads', {
-          details: { fieldErrors: { photos: ['photo_not_uploaded'] } },
-        });
-      }
-    }
-  }
+/** Review photos must be the caller's own uploads (photos already on the review may stay). */
+function assertUploadedPhotos(userId: string, photos: ImageVariants[], keep: ImageVariants[] = []) {
+  return assertOwnImages(photos, { userId, previous: keep, field: 'photos', reason: 'photo_not_uploaded' });
 }
 
 function moderation(text: string | null | undefined): {
@@ -259,7 +256,7 @@ export async function createReview(
     throw new ApiError('FORBIDDEN', 'You cannot review a venue you manage');
   }
   assertVisitDateNotFuture(input.visitDate, opts.now);
-  assertUploadedPhotos(input.photos);
+  await assertUploadedPhotos(user.id, input.photos);
   const existing = await prisma.review.findUnique({
     where: { venueId_userId: { venueId, userId: user.id } },
     select: { id: true },
@@ -332,7 +329,7 @@ export async function updateReview(
 ): Promise<ReviewWriteResult> {
   const current = await ownReview(auth, reviewId);
   assertVisitDateNotFuture(input.visitDate, opts.now);
-  assertUploadedPhotos(input.photos, readImageList(current.photos));
+  await assertUploadedPhotos(current.userId ?? '', input.photos, readImageList(current.photos));
   // Hidden by a moderator stays hidden; burst flags stay until reviewed; profanity is re-checked.
   let status: ReviewStatus = current.status;
   let note = current.moderationNote;
@@ -433,9 +430,23 @@ export async function reportReview(auth: AuthContext, reviewId: string, reason: 
   await prisma.reviewReport.upsert({
     where: { reviewId_reporterId: { reviewId, reporterId: userId } },
     create: { reviewId, reporterId: userId, reason, createdAt: now },
-    update: { reason, resolvedAt: null },
+    // A report a moderator already handled is not re-opened by the same person.
+    update: { reason },
   });
-  const open = await prisma.reviewReport.count({ where: { reviewId, resolvedAt: null } });
+  const team = await venueMemberIds(review.venueId);
+  const open = await prisma.reviewReport.count({
+    where: {
+      reviewId,
+      resolvedAt: null,
+      byVenue: false,
+      reporter: {
+        id: { notIn: team },
+        banned: false,
+        OR: [{ emailVerified: true }, { phoneNumberVerified: true }],
+        createdAt: { lte: new Date(now.getTime() - REPORTER_MIN_ACCOUNT_AGE_DAYS * 86_400_000) },
+      },
+    },
+  });
   let flagged = false;
   if (open >= REPORTS_BEFORE_FLAG) {
     await prisma.$transaction(async (tx) => {

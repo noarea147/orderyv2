@@ -272,6 +272,7 @@ model User {
   priceChanges    PriceChange[]
   payments        Payment[]
   auditLogs       AuditLog[]
+  uploads         Upload[]
 
   @@index([role])
   @@index([createdAt])
@@ -1261,6 +1262,20 @@ model AuditLog {
 }
 
 /// Admin-editable key/value configuration (see `PLATFORM_CONFIG_KEYS` in @tawla/db).
+/// One row per image stored by `POST /uploads`: who uploaded it. An image can only be attached to
+/// a record by its uploader (or a member of the same venue), and only such files are ever deleted.
+model Upload {
+  id        String   @id @default(cuid())
+  /// Storage key without the size suffix, e.g. `cover/2026/12/<id>`.
+  keyBase   String   @unique
+  userId    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
 model PlatformConfig {
   key       String   @id
   value     Json

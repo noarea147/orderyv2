@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { ApiError, assertPlanFeature, audit, diffOf, route } from '@/server/api';
 import { requireAccessTo } from '@/server/biz/common';
 import { notifyFollowersOfEvent, toBizEventDto } from '@/server/biz/events';
+import { assertOwnImages } from '@/server/uploads';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -31,10 +32,16 @@ export const PATCH = route({
   auth: 'user',
   params,
   body: eventUpdateSchema,
-  handler: async ({ auth, params, body, now }) => {
+  handler: async ({ auth, user, params, body, now }) => {
     const venue = await requireAccessTo(auth, 'event', params.eventId, 'event:write');
     await assertPlanFeature(venue.businessId, 'events');
     const before = await prisma.event.findUniqueOrThrow({ where: { id: params.eventId } });
+    await assertOwnImages([body.coverImage], {
+      userId: user.id,
+      venueId: venue.id,
+      previous: [before.coverImage],
+      field: 'coverImage',
+    });
     const startsAt = body.startsAt ?? before.startsAt;
     const endsAt = body.endsAt ?? before.endsAt;
     if (endsAt.getTime() <= startsAt.getTime()) {

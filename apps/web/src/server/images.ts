@@ -98,7 +98,8 @@ const FOLDER_PATTERN = /^[a-z0-9_-]{1,40}$/;
 
 /**
  * Validates, converts and stores an uploaded image. Returns the URLs of the three renditions,
- * ready to save in an image JSON column (`Venue.coverImage`, `MenuItem.photo`, `Photo.url`…).
+ * ready to save in an image JSON column (`Venue.coverImage`, `MenuItem.photo`, `Photo.url`…), and
+ * `keyBase`, the storage key without the size suffix (recorded with the uploader, see `uploads.ts`).
  *
  * @param folder storage folder, e.g. the upload kind (`cover`, `logo`, `item`, `review`)
  */
@@ -106,7 +107,7 @@ export async function saveImage(
   input: Uint8Array,
   folder: string,
   storage: Storage = getStorage(),
-): Promise<ImageVariants & { width: number; height: number }> {
+): Promise<ImageVariants & { width: number; height: number; keyBase: string }> {
   if (!FOLDER_PATTERN.test(folder)) throw new Error(`invalid image folder: ${folder}`);
   const processed = await processImage(input);
   const date = new Date();
@@ -115,7 +116,7 @@ export async function saveImage(
   const put = (size: keyof typeof IMAGE_SIZES) =>
     storage.put(`${prefix}/${id}-${size}.webp`, processed.variants[size], { contentType: 'image/webp' });
   const [thumb, card, full] = await Promise.all([put('thumb'), put('card'), put('full')]);
-  return { thumb, card, full, width: processed.width, height: processed.height };
+  return { thumb, card, full, width: processed.width, height: processed.height, keyBase: `${prefix}/${id}` };
 }
 
 /**

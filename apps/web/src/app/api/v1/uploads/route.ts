@@ -2,6 +2,7 @@ import { IMAGE_MAX_BYTES, imageVariantsSchema, uploadKindSchema } from '@tawla/s
 import { z } from 'zod';
 import { ApiError, RATE_LIMITS, route } from '@/server/api';
 import { saveImage } from '@/server/images';
+import { recordUpload } from '@/server/uploads';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -25,7 +26,7 @@ export const POST = route({
   rateLimit: RATE_LIMITS.uploads,
   status: 201,
   response: responseSchema,
-  handler: async ({ request }) => {
+  handler: async ({ request, user }) => {
     const declared = Number(request.headers.get('content-length') ?? 0);
     // Multipart framing adds a little to the file size: reject obviously oversized bodies early.
     if (declared > IMAGE_MAX_BYTES + 1024 * 1024) {
@@ -52,7 +53,9 @@ export const POST = route({
       throw new ApiError('VALIDATION_ERROR', 'Missing file', { details: { fieldErrors: { file: ['required'] } } });
     }
     const bytes = new Uint8Array(await file.arrayBuffer());
-    const image = await saveImage(bytes, kind.data);
+    const { keyBase, ...image } = await saveImage(bytes, kind.data);
+    // Who stored it: an image is only accepted in a record sent by its uploader (or their venue).
+    await recordUpload(keyBase, user.id);
     return { kind: kind.data, ...image };
   },
 });

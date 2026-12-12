@@ -3,7 +3,7 @@ import { idSchema, photoUpdateSchema } from '@tawla/shared';
 import { z } from 'zod';
 import { audit, route } from '@/server/api';
 import { requireAccessTo } from '@/server/biz/common';
-import { deleteImageFiles, toPhotoDto } from '@/server/biz/photos';
+import { deleteVenueImageFiles, toPhotoDto } from '@/server/biz/photos';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -35,7 +35,7 @@ export const DELETE = route({
   handler: async ({ auth, params }) => {
     await requireAccessTo(auth, 'photo', params.photoId, 'photo:write');
     const photo = await prisma.photo.delete({ where: { id: params.photoId } });
-    await deleteImageFiles(photo.url);
+    await deleteVenueImageFiles(photo.venueId, photo.url);
     await audit(auth, 'photo.delete', 'photo', photo.id);
     return undefined;
   },

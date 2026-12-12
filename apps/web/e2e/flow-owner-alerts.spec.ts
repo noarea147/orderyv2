@@ -1,15 +1,18 @@
 import { expect, test } from '@playwright/test';
 import {
   ACCOUNTS,
+  API,
   DEMO_VENUE,
   apiJson,
   baseUrl,
   mockNow,
   nowHeader,
   openInstant,
+  originHeaders,
   selectVenue,
   signIn,
 } from './support/flow';
+import { samplePng } from './support/owner';
 
 const DAY = 86_400_000;
 
@@ -41,12 +44,18 @@ test('the dashboard bell shows a physical menu status change and opens the order
 /** Spec §6.9: an approved `search_inline` banner is shown, labelled, in the results of its area. */
 test('a search_inline banner shows as Sponsorisé in the explore results of its area', async ({ browser, page }) => {
   await signIn(page, ACCOUNTS.owner1);
-  const url = `${baseUrl()}/icon.svg`;
   const now = Date.now();
+  // Banner images are real uploads of the submitter (free URLs are refused).
+  const upload = await page.request.post(`${API}/uploads`, {
+    headers: originHeaders(),
+    multipart: { kind: 'banner', file: { name: 'banner.png', mimeType: 'image/png', buffer: await samplePng() } },
+  });
+  expect(upload.status()).toBe(201);
+  const { thumb, card, full } = (await upload.json()) as { thumb: string; card: string; full: string };
   const banner = await apiJson<{ id: string }>(page.request, 'POST', '/biz/banners', {
     data: {
       venueId: DEMO_VENUE.id,
-      image: { thumb: url, card: url, full: url },
+      image: { thumb, card, full },
       targetVenueId: DEMO_VENUE.id,
       placement: 'search_inline',
       scope: { kind: 'governorate', governorate: 'tunis' },
