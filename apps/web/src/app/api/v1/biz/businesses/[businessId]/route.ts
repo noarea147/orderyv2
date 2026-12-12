@@ -3,6 +3,7 @@ import { businessUpdateSchema, idSchema } from '@tawla/shared';
 import { z } from 'zod';
 import { audit, diffOf, requireBusinessAccess, route } from '@/server/api';
 import { toBusinessDto } from '@/server/biz/business';
+import { deleteBusiness } from '@/server/biz/business-delete';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -45,5 +46,20 @@ export const PATCH = route({
     });
     await audit(auth, 'business.update', 'business', updated.id, diffOf(before, body));
     return toBusinessDto(updated);
+  },
+});
+
+export const DELETE = route({
+  summary: 'Delete a business with its venues and everything under them (owner)',
+  description:
+    'Body `{ "confirm": "<display name>" }`. 409 `CONFLICT` (details.reason `business_has_open_purchases`, with the counts) while a paid physical menu order is not delivered yet or a paid boost / banner is still active.',
+  tags: ['biz:business'],
+  auth: 'user',
+  params,
+  body: z.object({ confirm: z.string().trim().min(1).max(200) }),
+  rateLimit: { name: 'business-delete', limit: 10, windowSec: 3600, by: 'user' },
+  handler: async ({ auth, params, body, now }) => {
+    const business = await requireBusinessAccess(auth, params.businessId, 'business:delete');
+    return deleteBusiness(business.id, { confirmName: body.confirm, actor: auth, now });
   },
 });

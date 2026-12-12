@@ -1,3 +1,4 @@
+import { prisma } from '@tawla/db';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { Forbidden } from '@/components/dashboard/forbidden';
@@ -17,12 +18,16 @@ export default async function SettingsPage() {
   const page = await dashboardPage();
   if (!page.can('venue:settings')) return <Forbidden />;
   const t = await getTranslations('dashboard');
+  const business = page.can('business:delete')
+    ? await prisma.business.findUnique({ where: { id: page.businessId }, select: { id: true, displayName: true } })
+    : null;
   return (
     <div className="space-y-6">
       <PageHeader title={t('settings.title')} description={page.venue.name} />
       <SettingsScreen
         initial={page.venue}
         orderingFeature={page.feature('ordering')}
+        business={business}
         permissions={{
           update: page.can('venue:update'),
           publish: page.can('venue:publish'),

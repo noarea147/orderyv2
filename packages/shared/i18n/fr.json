@@ -1116,6 +1116,8 @@
       "previewItem": "Capucin",
       "previewAdd": "Ajouter",
       "priceLevelHint": "Calculé à partir des prix de votre menu. Ne le modifiez que s'il ne reflète pas votre établissement.",
+      "deleteBusiness": "Supprimer l’entreprise",
+      "deleteBusinessHint": "Supprime l’entreprise et tous ses établissements. Vous pourrez ensuite supprimer votre compte.",
       "deleteHint": "Supprimer l'établissement efface son menu, ses photos, ses tables et ses avis. Action irréversible.",
       "deleteConfirm": "Tapez {slug} pour confirmer.",
       "typeSlug": "Identifiant de l'établissement",
@@ -2120,7 +2122,7 @@
     "areaAll": "Toute la Tunisie",
     "matchedItem": "{item} · {price}",
     "matchedItemFrom": "{item} · dès {price}",
-    "accountHasBusiness": "Supprimez ou transférez d’abord votre établissement avant de supprimer votre compte.",
+    "accountHasBusiness": "Supprimez d’abord votre entreprise avant de supprimer votre compte.",
     "exportReady": "Vos données sont prêtes"
   },
   "bizApi": {
@@ -2140,6 +2142,9 @@
       "manager": "Gérant",
       "waiter": "Serveur",
       "editor": "Éditeur"
+    },
+    "businessDelete": {
+      "blocked": "Cette entreprise a encore des achats en cours : un menu imprimé payé qui n’est pas encore livré, ou un boost ou une bannière payés encore actifs. Supprimez-la une fois qu’ils sont terminés, ou contactez-nous."
     },
     "staffInvite": {
       "body": "{inviter} vous invite à rejoindre l’équipe de {venue} sur Ordery en tant que {role}.",
@@ -2756,7 +2761,13 @@
     "k5": "Ce que vous avez fait en tant que membre du personnel d’un établissement (réponses aux avis, changements de prix, invitations) reste chez l’établissement, sans lien avec votre compte.",
     "whenTitle": "Délai",
     "whenBody": "La suppression est immédiate et définitive : elle ne peut pas être annulée, et vous êtes déconnecté.",
-    "businessNote": "Si vous possédez un établissement sur {app}, supprimez-le ou transférez-le d’abord : le compte d’un propriétaire ne peut pas être supprimé tant que son établissement existe.",
+    "businessNote": "Si vous possédez une entreprise sur {app}, supprimez-la d’abord (sur cette page ou dans les paramètres du tableau de bord) : le compte d’un propriétaire ne peut pas être supprimé tant que son entreprise existe.",
+    "businessTitle": "Supprimez d’abord votre entreprise",
+    "businessBody": "Vous êtes propriétaire de « {name} ». La supprimer efface définitivement ses établissements, avec leurs menus, photos, tables, événements, avis, équipe et historique de commandes. Les traces de paiement sont conservées pour la comptabilité, sans lien avec l’entreprise.",
+    "businessConfirm": "Saisissez {name} pour confirmer.",
+    "businessConfirmLabel": "Nom de l’entreprise",
+    "businessButton": "Supprimer cette entreprise",
+    "businessDeleted": "L’entreprise a été supprimée",
     "howTitle": "Comment supprimer votre compte",
     "appTitle": "Dans l’application {app}",
     "appBody": "Ouvrez l’onglet « {tab} », touchez « {button} » puis confirmez.",

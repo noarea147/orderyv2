@@ -91,7 +91,10 @@ export default async function AccountDeletePage() {
               <span className="ltr-nums me-2 text-primary">2.</span>
               {t('accountDelete.webTitle')}
             </h3>
-            <DeleteAccountPanel name={user?.name ?? null}>
+            <DeleteAccountPanel
+              name={user?.name ?? null}
+              businesses={user ? auth.memberships.businesses.map((b) => ({ id: b.id, displayName: b.displayName })) : []}
+            >
               <div className="space-y-4 rounded-xl border bg-card p-5">
                 <p className="text-sm">{t('accountDelete.signedOutBody')}</p>
                 <Button asChild>

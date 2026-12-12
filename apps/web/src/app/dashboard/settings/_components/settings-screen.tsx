@@ -43,6 +43,7 @@ import {
   venueProfilePayload,
   type VenueProfileValue,
 } from '@/components/dashboard/venue-profile-form';
+import { DeleteBusinessForm } from '@/components/account/delete-business-form';
 import { api } from '@/lib/api-client';
 
 export interface SettingsPermissions {
@@ -71,10 +72,13 @@ export function SettingsScreen({
   initial,
   permissions,
   orderingFeature,
+  business = null,
 }: {
   initial: BizVenueDto;
   permissions: SettingsPermissions;
   orderingFeature: boolean;
+  /** Set for the owner: the business can be deleted from here. */
+  business?: { id: string; displayName: string } | null;
 }) {
   const t = useTranslations('dashboard');
   const venue = useVenue(initial.id, initial);
@@ -100,6 +104,7 @@ export function SettingsScreen({
       {permissions.settings ? <OrderingSection venueId={v.id} settings={v.settings} orderingFeature={orderingFeature} /> : null}
       {permissions.settings ? <DisplaySection venue={v} canOverridePrice={permissions.update} /> : null}
       {permissions.delete ? <DangerSection venue={v} /> : null}
+      {business ? <DeleteBusinessSection business={business} /> : null}
     </div>
   );
 }
@@ -464,6 +469,30 @@ function DangerSection({ venue }: { venue: BizVenueDto }) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+    </Card>
+  );
+}
+
+function DeleteBusinessSection({ business }: { business: { id: string; displayName: string } }) {
+  const t = useTranslations('dashboard');
+  const ta = useTranslations('accountDelete');
+  const router = useRouter();
+  return (
+    <Card className="border-destructive/40">
+      <CardHeader>
+        <CardTitle className="text-base text-destructive">{t('settingsUi.deleteBusiness')}</CardTitle>
+        <CardDescription>{t('settingsUi.deleteBusinessHint')}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <DeleteBusinessForm
+          business={business}
+          onDeleted={() => {
+            toast.success(ta('businessDeleted'));
+            router.replace('/dashboard');
+            router.refresh();
+          }}
+        />
+      </CardContent>
     </Card>
   );
 }

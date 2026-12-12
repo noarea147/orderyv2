@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { API, originHeaders } from './support/flow';
-import { uniqueSuffix, useArabic } from './support/owner';
+import { apiCall, createFreeOwnerWithVenue, uniqueSuffix, useArabic } from './support/owner';
 
 test.use({ actionTimeout: 20_000, navigationTimeout: 30_000 });
 
@@ -88,4 +88,26 @@ test('a customer signs up, deletes the account from the page and can no longer s
   } finally {
     await context.close();
   }
+});
+
+test('an owner deletes the business from the page (typing its name), then the account', async ({ page }) => {
+  const { venue } = await createFreeOwnerWithVenue(page);
+  const business = (await apiCall<{ items: { id: string; displayName: string }[] }>(page.request, 'GET', '/biz/businesses', undefined, 200)).body.items[0]!;
+
+  await page.goto('/account/delete');
+  await expect(page.getByText('Supprimez d’abord votre entreprise', { exact: true })).toBeVisible();
+  // No account button while the business exists.
+  await expect(page.getByRole('button', { name: 'Supprimer mon compte' })).toHaveCount(0);
+  const confirm = page.getByRole('button', { name: 'Supprimer cette entreprise' });
+  await expect(confirm).toBeDisabled();
+  await page.getByRole('textbox', { name: 'Nom de l’entreprise' }).fill(business.displayName);
+  await confirm.click();
+
+  // The page comes back with the account button; the venue is gone with the business.
+  await expect(page.getByRole('button', { name: 'Supprimer mon compte' })).toBeVisible();
+  expect((await page.request.get(`${API}/biz/venues/${venue.id}`)).status()).toBe(404);
+  await page.getByRole('button', { name: 'Supprimer mon compte' }).click();
+  await page.getByRole('button', { name: 'Oui, supprimer mon compte' }).click();
+  await expect(page.getByTestId('account-deleted')).toBeVisible();
+  expect((await page.request.get(`${API}/me`)).status()).toBe(401);
 });

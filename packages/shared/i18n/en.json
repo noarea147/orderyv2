@@ -1113,6 +1113,8 @@
       "previewItem": "Capucin",
       "previewAdd": "Add",
       "priceLevelHint": "Computed from your menu prices. Override only if it does not reflect your place.",
+      "deleteBusiness": "Delete the business",
+      "deleteBusinessHint": "Deletes the business and all its places. After that you can delete your account.",
       "deleteHint": "Deleting the place removes its menu, photos, tables and reviews. This cannot be undone.",
       "deleteConfirm": "Type {slug} to confirm.",
       "typeSlug": "Place identifier",
@@ -2113,7 +2115,7 @@
     "areaAll": "All of Tunisia",
     "matchedItem": "{item} · {price}",
     "matchedItemFrom": "{item} · from {price}",
-    "accountHasBusiness": "Delete or transfer your business before deleting your account.",
+    "accountHasBusiness": "Delete your business before deleting your account.",
     "exportReady": "Your data is ready"
   },
   "bizApi": {
@@ -2133,6 +2135,9 @@
       "manager": "Manager",
       "waiter": "Waiter",
       "editor": "Editor"
+    },
+    "businessDelete": {
+      "blocked": "This business still has purchases in progress: a paid printed menu that is not delivered yet, or a paid boost or banner that is still running. Delete it once they are finished, or contact us."
     },
     "staffInvite": {
       "body": "{inviter} invited you to join the {venue} team on Ordery as {role}.",
@@ -2749,7 +2754,13 @@
     "k5": "What you did as a venue staff member (replies to reviews, price changes, invitations) stays with the venue, no longer linked to your account.",
     "whenTitle": "How long it takes",
     "whenBody": "Deletion is immediate and final: it cannot be undone, and you are signed out.",
-    "businessNote": "If you own a business on {app}, delete it or transfer it first: a business owner’s account cannot be deleted while the business exists.",
+    "businessNote": "If you own a business on {app}, delete it first (on this page, or in the dashboard settings): a business owner’s account cannot be deleted while the business exists.",
+    "businessTitle": "Delete your business first",
+    "businessBody": "You own “{name}”. Deleting it removes its places for good, with their menus, photos, tables, events, reviews, team and order history. Payment records are kept for accounting, with no link to the business.",
+    "businessConfirm": "Type {name} to confirm.",
+    "businessConfirmLabel": "Name of the business",
+    "businessButton": "Delete this business",
+    "businessDeleted": "The business was deleted",
     "howTitle": "How to delete your account",
     "appTitle": "In the {app} app",
     "appBody": "Open the “{tab}” tab, tap “{button}” and confirm.",

@@ -60,7 +60,9 @@ describe('/account/delete', () => {
       const keys = ['thumb', 'card', 'full'].map((size) => `avatar/2026/12/abc123-${size}.webp`);
       for (const key of keys) await storage.put(key, Buffer.from('x'), { contentType: 'image/webp' });
       await storage.put('avatar/2026/12/other-card.webp', Buffer.from('x'), { contentType: 'image/webp' });
-      await prisma.user.update({ where: { email }, data: { image: '/api/files/avatar/2026/12/abc123-card.webp' } });
+      const user = await prisma.user.update({ where: { email }, data: { image: '/api/files/avatar/2026/12/abc123-card.webp' } });
+      // Only an avatar the person uploaded is removed: the upload record says so.
+      await prisma.upload.create({ data: { keyBase: 'avatar/2026/12/abc123', userId: user.id } });
 
       const deleted = await call(meDelete, '/api/v1/me', {
         method: 'DELETE',

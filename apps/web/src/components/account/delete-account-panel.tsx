@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { api, errorMessageKey, isApiClientError } from '@/lib/api-client';
 import { authClient } from '@/lib/auth-client';
+import { DeleteBusinessForm } from './delete-business-form';
 
 type Step = 'idle' | 'confirm' | 'done';
 
@@ -15,9 +16,19 @@ type Step = 'idle' | 'confirm' | 'done';
  * `DELETE /api/v1/me` (same-origin fetch, so the CSRF origin check passes), then a done state.
  * The server already deleted the sessions; `signOut` only clears the stale cookie. Rendered for
  * signed-out visitors too (`name` null → `children`), so the done state survives the refresh that
- * re-renders the page signed out.
+ * re-renders the page signed out. An owner first deletes their business here (typing its name);
+ * the page then re-renders with the account button.
  */
-export function DeleteAccountPanel({ name, children }: { name: string | null; children: ReactNode }) {
+export function DeleteAccountPanel({
+  name,
+  businesses = [],
+  children,
+}: {
+  name: string | null;
+  /** Businesses the user owns: each has to be deleted before the account can be. */
+  businesses?: { id: string; displayName: string }[];
+  children: ReactNode;
+}) {
   const t = useTranslations();
   const router = useRouter();
   const [step, setStep] = useState<Step>('idle');
@@ -51,6 +62,18 @@ export function DeleteAccountPanel({ name, children }: { name: string | null; ch
   }
 
   if (name === null) return children;
+
+  if (businesses.length > 0) {
+    return (
+      <div className="space-y-5 rounded-xl border bg-card p-5">
+        <p className="text-sm">{t('accountDelete.signedInAs', { name })}</p>
+        <p className="font-bold">{t('accountDelete.businessTitle')}</p>
+        {businesses.map((business) => (
+          <DeleteBusinessForm key={business.id} business={business} onDeleted={() => router.refresh()} />
+        ))}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4 rounded-xl border bg-card p-5">
