@@ -76,3 +76,31 @@
 - **Password reset**: `/forgot-password` → emailed link → `/reset-password` (Better Auth endpoints). The link is valid for 1 h and
   once, always ends on our own page (the request's `redirectTo` is ignored, the link carries the token), and a reset
   signs the account out everywhere. The answer never tells whether an account exists. The mobile app opens the web page.
+
+## Uploads, request size and auth limits (security pass)
+
+- **Uploaded images have an owner.** `POST /uploads` records who stored each image (`Upload`: key base +
+  user). Every image field a client sends (venue cover / logo, gallery, item photo, event cover, banner,
+  review photos, avatar) must point at an image uploaded by the caller or by a member of the same venue;
+  a value that is already stored may be sent back unchanged (seed placeholders, images older than the
+  table). Stored files are deleted only on behalf of their uploader's venue, so files with no upload record
+  are simply left in place.
+- **`keyFromUrl()` knows our storage only**: our origin (or a root-relative `/api/files/…`), the S3 public
+  URL / endpoint and the configured Blob store.
+- **The server never requests a URL chosen by a client.** PDF logos and Open Graph covers go through
+  `readImageBytes()`: the storage driver for our files, else https on the seed's placeholder host with
+  redirects checked by hand. Anything else renders without the image.
+- **`next/image`** accepts this project's Blob store host (from `BLOB_PUBLIC_URL` / `BLOB_READ_WRITE_TOKEN`
+  at build time) and the seed's placeholder host, not every Blob store.
+- **Request bodies are capped in `route()`** (`maxBodyBytes`; 1 MB for JSON, 9 MB when the handler reads a
+  multipart body itself), by `Content-Length` and again while reading. Analytics `meta` is at most 8 flat
+  keys of 40 characters.
+- **Sign-in, sign-up, OTP and reset attempts** are counted per client IP through the shared `RateLimiter`
+  before Better Auth sees them, so `RATE_LIMIT_DRIVER=postgres` makes those budgets hold across instances.
+- **Staff invitations**: the link is the secret. It is emailed to the invited address (or handed over by the
+  owner for phone invitations); the in-app notification with the link is only created for an account whose
+  matching email / phone is verified.
+- **Deleting a business** (owner, typed display name): refused while a paid printed menu is not delivered
+  or a paid boost / banner is still active; otherwise venues cascade, the team's and the reviews' stored
+  images are removed and payment rows stay without the business. Admin deletion of an owner account still
+  requires the business to be deleted first.

@@ -34,6 +34,7 @@ Admins pass every venue check.
 | `POST /biz/businesses`              | `businessCreateSchema` | `201 BusinessDto` — free plan + active free `Subscription`. `409` if the user already has a business (`details.businessId`) |
 | `GET /biz/businesses/:businessId`   |                        | `BusinessDto` (owner, manager)                                                                                              |
 | `PATCH /biz/businesses/:businessId` | `businessUpdateSchema` | `BusinessDto` (owner)                                                                                                       |
+| `DELETE /biz/businesses/:businessId` | `{ confirm: "<display name>" }` | `{ deleted: true, venues }` (owner). `400 confirmation_required`; `409 business_has_open_purchases` (`physicalOrders`, `boosts`, `banners` counts) while a paid printed menu is not delivered or a paid boost / banner is active |
 
 `BusinessDto = { id, legalName, displayName, taxId, phone, email, verified, venueCount, plan: { code, name: Translations, priceMillimesMonthly, limits: PlanLimits }, subscription: { status, currentPeriodEnd, cancelAtPeriodEnd } | null, createdAt }`
 

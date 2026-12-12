@@ -25,15 +25,19 @@
 - **"This week" events** run from now to the end of the local Mon→Mon week, extended to 7 days when fewer than
   3 days remain (a Sunday home page would otherwise be almost empty). A recurring event appears once.
 - **Reviews**: profanity and burst reviews are stored `flagged` (not refused) so the author keeps their text
-  and sees "under review"; only the profanity flag is lifted automatically when the text is cleaned. Three
-  open reports from distinct users also send a review back to moderation (`moderationNote = 'reports'`).
-  Owners and staff cannot review their own venue. Review photos must be our uploads (no hot-linking).
+  and sees "under review"; only the profanity flag is lifted automatically when the text is cleaned. Every
+  report reaches the moderation queue; a review is held automatically (`moderationNote = 'reports'`) only
+  at three open reports from established accounts: verified email or phone, at least 7 days old, not banned,
+  not on the venue's team. A report a moderator already handled is not re-opened by the same person.
+  Owners and staff cannot review their own venue. Review photos must be the author's own uploads.
   Public author names are shortened to "First L." for privacy.
 - **Rating aggregates** are recomputed from visible reviews inside the writing transaction (no incremental
   drift); `avgRating` is stored with 2 decimals, cards show 1.
 - **Account deletion** keeps reviews (anonymized) and orders (for the venue's books) but strips every
-  personal field; owners must delete/transfer their business first (the FK is `Restrict`). The audit row has
-  no actor id (the user row is gone) and the user id as entity id.
+  personal field; owners delete their business first (`DELETE /biz/businesses/:id`, the FK is `Restrict`).
+  The audit row has no actor id (the user row is gone) and the user id as entity id; the person's audit
+  rows are relabelled `deleted-user`, their email / phone is removed from audit details and invitations
+  addressed to them are deleted.
 - **DELETE /me requires `{ confirm: true }`** so a stray request cannot wipe an account.
 - **Venue profile is not cached** (viewer flags); menu responses get a short public cache (15 s + SWR).
 - **Tests use their own database** via the new `WEB_TEST_DATABASE` override of the web test setup, so

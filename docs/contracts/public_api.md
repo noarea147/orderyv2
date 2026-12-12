@@ -156,7 +156,7 @@ neighborhoods: {name, governorate, slug}[] ≤5 }`. Tapping an item → `GET /ve
 | `PATCH /reviews/:id` | `reviewUpsertSchema` (full replacement) | `{ review, moderation }` |
 | `DELETE /reviews/:id` | — | 204 |
 | `POST /reviews/:id/helpful` | `{ helpful: boolean }` | `{ reviewId, helpful, helpfulCount }` (403 on own review) |
-| `POST /reviews/:id/report` (201) | `{ reason }` (3–500 chars) | `{ reported: true, flagged }` (3 open reports → back to moderation) |
+| `POST /reviews/:id/report` (201) | `{ reason }` (3–500 chars) | `{ reported: true, flagged }` (every report is queued for the moderators; 3 open reports from established accounts → back to moderation) |
 | `GET /me/reviews` | `cursor`, `limit` | `{ items: (ReviewDto & { venue: {id, slug, name} })[], nextCursor }` (any status) |
 | `GET /notifications` | `cursor`, `limit`, `unread?` | `{ items: NotificationDto[], nextCursor, unread }` (newest first) |
 | `POST /notifications/read` | `{ ids?: string[] }` (omit = all) | `{ updated, unread }` |
