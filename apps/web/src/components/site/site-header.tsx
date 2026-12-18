@@ -7,7 +7,6 @@ import { Logo } from '@/components/logo';
 import { UserMenu } from '@/components/user-menu';
 import { getSession } from '@/server/auth/session';
 import { getAndroidAppUrl } from '@/lib/store-link';
-import { GooglePlayBadge } from './google-play-badge';
 import { SiteMobileNav } from './site-mobile-nav';
 
 export const SITE_NAV = [
@@ -50,7 +49,6 @@ export async function SiteHeader() {
         </nav>
         <div className="ms-auto flex items-center gap-1.5">
           <LanguageSwitcher />
-          <GooglePlayBadge locale={badgeLocale} href={androidUrl} className="h-9 w-auto" linkClassName="hidden sm:inline-flex" />
           {user ? (
             <UserMenu
               user={{ name: user.name, email: user.email, avatar: user.avatar }}

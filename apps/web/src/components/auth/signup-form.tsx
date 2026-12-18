@@ -5,6 +5,7 @@ import { Button, FormError, FormField, Input, cn, firstFieldErrors } from '@orde
 import { Store, UserRound } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
+import { GoogleLogin } from './google-login';
 import { useState, type FormEvent } from 'react';
 import { authClient, safeNextPath } from '@/lib/auth-client';
 
@@ -14,7 +15,7 @@ export type SignupKind = 'customer' | 'business';
  * One form for both audiences. Accounts are identical (role `customer`); a business owner simply
  * continues to the onboarding wizard, where creating the business makes them an owner.
  */
-export function SignupForm({ next, initialKind }: { next: string | null; initialKind: SignupKind }) {
+export function SignupForm({ next, initialKind, googleEnabled }: { googleEnabled?: boolean; next: string | null; initialKind: SignupKind }) {
   const t = useTranslations();
   const locale = useLocale();
   const router = useRouter();
@@ -88,6 +89,7 @@ export function SignupForm({ next, initialKind }: { next: string | null; initial
         ))}
       </div>
 
+      {googleEnabled && <GoogleLogin next={next ?? (kind === 'business' ? '/dashboard/onboarding' : '/')} />}
       <FormError>{formError}</FormError>
       <FormField label={t('auth.name')} error={errors.name} required>
         <Input name="name" autoComplete="name" required />

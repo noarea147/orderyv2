@@ -167,6 +167,7 @@ export async function exportAccount(userId: string, now: Date) {
       emailVerified: user.emailVerified,
       phone: user.phoneNumber,
       phoneVerified: user.phoneNumberVerified,
+      contactPhone: user.contactPhone,
       avatar: user.image,
       locale: user.locale,
       role: user.role,

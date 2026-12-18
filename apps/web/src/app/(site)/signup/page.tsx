@@ -1,3 +1,4 @@
+import { env } from '@/server/env';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
@@ -44,7 +45,7 @@ export default async function SignupPage({
         </>
       }
     >
-      <SignupForm next={next} initialKind={kind} />
+      <SignupForm googleEnabled={env.googleEnabled} next={next} initialKind={kind} />
     </AuthCard>
   );
 }

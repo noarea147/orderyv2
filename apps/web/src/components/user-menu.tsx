@@ -41,6 +41,7 @@ export function UserMenu({
   tone?: 'default' | 'inverse';
 }) {
   const t = useTranslations('nav');
+  const account = useTranslations('accountSettings');
   const router = useRouter();
   const [pending, startTransition] = useTransition();
 
@@ -83,6 +84,9 @@ export function UserMenu({
           <span className="ltr-nums truncate text-start font-normal">{user.email}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link href="/account"><UserRound aria-hidden="true" />{account("title")}</Link>
+        </DropdownMenuItem>
         {showDashboard ? (
           <DropdownMenuItem asChild>
             <Link href="/dashboard">

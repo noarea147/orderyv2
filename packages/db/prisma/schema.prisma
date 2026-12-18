@@ -247,6 +247,8 @@ model User {
   role                String    @default("customer")
   /// E.164 `+216XXXXXXXX` (Better Auth phoneNumber plugin).
   phoneNumber         String?   @unique
+  /// Optional contact only. Never used for authentication or invitations.
+  contactPhone        String?
   phoneNumberVerified Boolean   @default(false)
   locale              String    @default("fr")
   banned              Boolean   @default(false)

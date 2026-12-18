@@ -27,16 +27,7 @@ async function defaultDestination(): Promise<string> {
   return '/';
 }
 
-function GoogleIcon() {
-  return (
-    <span
-      aria-hidden="true"
-      className="flex size-5 items-center justify-center rounded-full bg-white text-[13px] font-extrabold leading-none text-[#4285F4] ring-1 ring-border"
-    >
-      G
-    </span>
-  );
-}
+import { GoogleLogin } from './google-login';
 
 export function LoginForm({ next, googleEnabled }: { next: string | null; googleEnabled: boolean }) {
   const t = useTranslations();
@@ -105,26 +96,10 @@ export function LoginForm({ next, googleEnabled }: { next: string | null; google
     await finish();
   };
 
-  const onGoogle = async () => {
-    setPending(true);
-    await authClient.signIn.social({ provider: 'google', callbackURL: next ? safeNextPath(next) : '/' });
-  };
 
   return (
     <div className="space-y-5">
-      {googleEnabled ? (
-        <>
-          <Button variant="outline" className="w-full" onClick={onGoogle} disabled={pending}>
-            <GoogleIcon />
-            {t('auth.continueWithGoogle')}
-          </Button>
-          <div className="flex items-center gap-3 text-xs uppercase text-muted-foreground">
-            <span className="h-px flex-1 bg-border" />
-            {t('common.or')}
-            <span className="h-px flex-1 bg-border" />
-          </div>
-        </>
-      ) : null}
+      {googleEnabled && <GoogleLogin next={next} />}
 
       <Tabs
         defaultValue="email"

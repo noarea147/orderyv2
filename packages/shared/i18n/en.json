@@ -1,4 +1,24 @@
 {
+  "accountSettings": {
+    "phone": "Contact number (optional)",
+    "loginPhone": "Sign-in number",
+    "phoneInvalid": "Enter a valid Tunisian number.",
+    "title": "Account settings",
+    "name": "Full name",
+    "email": "Email address",
+    "password": "New password",
+    "current": "Current password",
+    "confirm": "Confirm new password",
+    "save": "Save changes",
+    "saved": "Changes saved",
+    "sent": "Check your inbox to confirm the change. If you receive a second verification email, open that link too.",
+    "invalid": "Check your details and make sure the passwords match.",
+    "failed": "Could not save. Check your details and try again.",
+    "delete": "Delete account",
+    "verify": "Confirm your email address",
+    "body": "Use this link to confirm your email address for Ordery. If you did not request this, ignore this message.",
+    "forgot": "Set or reset your password"
+  },
   "stations": {
     "fullscreen": "Full screen",
     "waiter": "Waiter",

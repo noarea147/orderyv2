@@ -166,7 +166,6 @@ export default async function LandingPage() {
                 <span className="max-sm:sr-only">{t('common.search')}</span>
               </Button>
             </form>
-            <GooglePlayBadge locale={locale} href={androidUrl} className="h-12 w-auto" />
             <ul className="flex flex-wrap gap-2" aria-label={t('web.landing.quickCategories')}>
               {quick.map((c) => (
                 <li key={c.href}>
@@ -307,7 +306,7 @@ export default async function LandingPage() {
                     </a>
                   </Button>
                 ) : null}
-                {androidUrl ? <GooglePlayBadge locale={locale} href={androidUrl} className="h-12 w-auto" /> : null}
+                {androidUrl ? <GooglePlayBadge locale={locale} href={androidUrl} className="h-16 w-auto" /> : null}
                 {!iosUrl && !androidUrl ? (
                   <Badge className="bg-white/15 px-4 py-2 text-sm text-white">{t('web.landing.appSoon')}</Badge>
                 ) : null}

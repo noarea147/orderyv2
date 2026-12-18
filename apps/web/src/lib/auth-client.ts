@@ -18,7 +18,7 @@ export const authClient = createAuthClient({
   basePath: '/api/v1/auth',
   plugins: [
     phoneNumberClient(),
-    inferAdditionalFields({ user: { locale: { type: 'string', required: false } } }),
+    inferAdditionalFields({ user: { contactPhone: { type: 'string', required: false }, locale: { type: 'string', required: false } } }),
   ],
 });
 

@@ -205,7 +205,7 @@ export function QrMenu({ qrToken, venue, context, menus, serverNow, user, appUrl
           <div className="flex items-center gap-3 rounded-xl bg-secondary/10 px-4 py-3 text-sm">
             <Smartphone className="size-5 shrink-0 text-secondary" aria-hidden />
             <p className="flex-1">{t('qrMenu.getTheApp')}</p>
-            <GooglePlayBadge locale={locale} href={appUrl} className="h-9 w-auto" />
+            <GooglePlayBadge compact locale={locale} href={appUrl} className="h-9 w-auto" />
             <button
               type="button"
               onClick={dismissAppBanner}

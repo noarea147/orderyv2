@@ -56,7 +56,7 @@ export function SiteMobileNav({
           ))}
         </nav>
         <div className="mt-4 flex justify-center">
-          <GooglePlayBadge locale={badgeLocale} href={appDownloadUrl} className="h-12 w-auto" />
+          <GooglePlayBadge compact locale={badgeLocale} href={appDownloadUrl} className="h-12 w-auto" />
         </div>
         {signedIn ? null : (
           <div className="mt-auto grid gap-2">

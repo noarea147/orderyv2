@@ -8,7 +8,7 @@
  */
 import { phoneEmail } from '@/server/auth/phone-email';
 import { prisma } from '@ordery/db';
-import { APP_NAME, createTranslator, formatTunisianPhone, toLocale } from '@ordery/shared';
+import { APP_NAME, createTranslator, formatTunisianPhone, phoneSchema, toLocale } from '@ordery/shared';
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { nextCookies } from 'better-auth/next-js';
@@ -47,6 +47,19 @@ export const ADMIN_PLUGIN_PATHS: string[] = Object.values(adminPlugin.endpoints)
   .map((endpoint) => (endpoint as { path?: string }).path)
   .filter((path): path is string => typeof path === 'string');
 
+async function sendConfirmation(user: { email: string; locale?: string | null }, url: string) {
+  const locale = toLocale(user.locale ?? undefined);
+  const t = createTranslator(locale);
+  const subject = t('accountSettings.verify');
+  const link = new URL(url);
+  link.searchParams.set('callbackURL', '/account');
+  await sendEmail({
+    to: user.email, subject,
+    ...renderEmail({ locale, title: subject, body: [t('accountSettings.body')],
+      cta: { label: subject, url: link.href }, footer: APP_NAME }),
+  });
+}
+
 function createAuth() {
   return betterAuth({
     disabledPaths: ADMIN_PLUGIN_PATHS,
@@ -83,6 +96,10 @@ function createAuth() {
         });
       },
     },
+    emailVerification: {
+      sendOnSignUp: false,
+      sendVerificationEmail: async ({ user, url }) => sendConfirmation(user, url),
+    },
     socialProviders: env.googleEnabled
       ? { google: { clientId: env.googleClientId, clientSecret: env.googleClientSecret } }
       : {},
@@ -90,7 +107,17 @@ function createAuth() {
       accountLinking: { enabled: true, trustedProviders: ['google'] },
     },
     user: {
+      changeEmail: {
+        enabled: true,
+        updateEmailWithoutVerification: false,
+        sendChangeEmailConfirmation: async ({ user, url }) => sendConfirmation(user, url),
+      },
       additionalFields: {
+        contactPhone: {
+          type: 'string',
+          required: false,
+          validator: { input: phoneSchema.nullable() },
+        },
         locale: { type: 'string', required: false, defaultValue: 'fr' },
       },
     },
@@ -113,6 +140,8 @@ function createAuth() {
       window: 60,
       max: 60,
       customRules: {
+        '/change-email': { window: 600, max: 5 },
+        '/change-password': { window: 600, max: 5 },
         '/sign-in/email': { window: 60, max: 10 },
         '/sign-up/email': { window: 60, max: 10 },
         '/phone-number/send-otp': { window: 600, max: 5 },

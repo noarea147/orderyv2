@@ -1,4 +1,24 @@
 {
+  "accountSettings": {
+    "phone": "Téléphone de contact (facultatif)",
+    "loginPhone": "Numéro de connexion",
+    "phoneInvalid": "Saisissez un numéro tunisien valide.",
+    "title": "Mon compte",
+    "name": "Nom complet",
+    "email": "Adresse e-mail",
+    "password": "Nouveau mot de passe",
+    "current": "Mot de passe actuel",
+    "confirm": "Confirmer le mot de passe",
+    "save": "Enregistrer",
+    "saved": "Modifications enregistrées",
+    "sent": "Consultez vos e-mails pour confirmer la modification. Si vous recevez un second message, ouvrez aussi son lien.",
+    "invalid": "Vérifiez vos informations et la correspondance des mots de passe.",
+    "failed": "Échec de l’enregistrement. Vérifiez vos informations et réessayez.",
+    "delete": "Supprimer le compte",
+    "verify": "Confirmez votre adresse e-mail",
+    "body": "Confirmez votre adresse e-mail pour Ordery. Si vous n’avez rien demandé, ignorez ce message.",
+    "forgot": "Créer ou réinitialiser le mot de passe"
+  },
   "stations": {
     "fullscreen": "Plein écran",
     "waiter": "Service en salle",
