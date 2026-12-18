@@ -1,4 +1,4 @@
-import { bulkPriceSchema, idSchema } from '@tawla/shared';
+import { bulkPriceSchema, idSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { requireVenueAccess, route } from '@/server/api';
 import { bulkPriceUpdate } from '@/server/biz/menu';

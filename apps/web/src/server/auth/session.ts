@@ -2,13 +2,13 @@
  * Auth helpers for server components, layouts and server actions (they read the incoming request
  * through `next/headers`). Route handlers get the same data as `ctx.auth` from `route()`.
  */
-import { hasDashboardAccess, type UserRole } from '@tawla/shared';
+import { hasDashboardAccess, type UserRole } from '@ordery/shared';
 import { cookies, headers } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import { cache } from 'react';
 import { getAuthContext, type AuthContext, type AuthUser, type VenueMembership } from './context';
 
-export const VENUE_COOKIE = 'tawla_venue';
+export const VENUE_COOKIE = 'ordery_venue';
 
 /** Auth context of the current request, resolved once per render. */
 export const getSession = cache(async (): Promise<AuthContext> => getAuthContext(await headers()));
@@ -47,7 +47,7 @@ export async function requireDashboardUser(next = '/dashboard'): Promise<SignedI
 }
 
 /**
- * The venue the dashboard is currently showing: the one stored in the `tawla_venue` cookie when
+ * The venue the dashboard is currently showing: the one stored in the `ordery_venue` cookie when
  * the user still has access to it, else their first venue. `null` when they have none.
  */
 export async function getCurrentVenue(ctx?: AuthContext): Promise<VenueMembership | null> {

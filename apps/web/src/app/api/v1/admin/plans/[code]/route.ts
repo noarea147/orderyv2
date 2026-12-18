@@ -1,4 +1,4 @@
-import { planCodeSchema } from '@tawla/shared';
+import { planCodeSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { authorize, route } from '@/server/api';
 import { adminPlanUpdateSchema, updatePlan } from '@/server/admin/config';

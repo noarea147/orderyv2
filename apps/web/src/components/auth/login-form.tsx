@@ -1,7 +1,7 @@
 'use client';
 
-import { normalizeTunisianPhone } from '@tawla/shared';
-import { Button, FormError, FormField, Input, Tabs, TabsContent, TabsList, TabsTrigger } from '@tawla/ui';
+import { normalizeTunisianPhone } from '@ordery/shared';
+import { Button, FormError, FormField, Input, Tabs, TabsContent, TabsList, TabsTrigger } from '@ordery/ui';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';

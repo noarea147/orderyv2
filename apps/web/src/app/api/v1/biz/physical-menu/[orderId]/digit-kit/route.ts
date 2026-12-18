@@ -1,4 +1,4 @@
-import { TILE_CHARS, idSchema } from '@tawla/shared';
+import { TILE_CHARS, idSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { ApiError, route } from '@/server/api';
 import { readKit, requireOrder } from '@/server/physical-menu/orders';

@@ -7,7 +7,7 @@
  * (`now` = the request clock, mockable in tests / e2e). Public feeds use the same rule, so a boost
  * stops showing the moment it ends even before the daily job flips its status to `ended`.
  */
-import { prisma, getPricingConfig, type Boost, type BoostType, type Prisma } from '@tawla/db';
+import { prisma, getPricingConfig, type Boost, type BoostType, type Prisma } from '@ordery/db';
 import {
   addDaysToLocalDate,
   areaScopeKey,
@@ -25,7 +25,7 @@ import {
   type BoostCapResult,
   type BoostDurationDays,
   type BoostPricingConfig,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import { audit } from '../audit';
 import type { AuthContext } from '../auth/context';
 import { ApiError } from '../errors';

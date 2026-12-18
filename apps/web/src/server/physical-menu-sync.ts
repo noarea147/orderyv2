@@ -9,14 +9,14 @@
  * scope since printing). `PhysicalMenuSlot` stays the source of truth; this only refreshes caches.
  * Owners and managers get an in-app notification when a menu goes from "in sync" to "out of sync".
  */
-import { prisma, readTranslations, type Prisma } from '@tawla/db';
+import { prisma, readTranslations, type Prisma } from '@ordery/db';
 import {
   PHYSICAL_MENU_SYNC_STATUSES,
   detectLayoutChange,
   slotKey,
   tilesToMillimes,
   type PriceSlotFormat,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import { log } from './logger';
 import { notifyMany, venueRecipients } from './notifications';
 

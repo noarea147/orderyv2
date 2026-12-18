@@ -7,7 +7,7 @@
  * in a handful of queries that hit the `(venueId, type, createdAt)` / `(venueId, createdAt)`
  * indexes, so a 90-day report on a busy venue stays well under 100 ms.
  */
-import { prisma, Prisma, readTranslations } from '@tawla/db';
+import { prisma, Prisma, readTranslations } from '@ordery/db';
 import {
   idSchema,
   TIME_ZONE,
@@ -19,8 +19,8 @@ import {
   toLocalDate,
   type Locale,
   type PlanLimits,
-} from '@tawla/shared';
-import type { ANALYTICS_PERIODS_DAYS } from '@tawla/shared';
+} from '@ordery/shared';
+import type { ANALYTICS_PERIODS_DAYS } from '@ordery/shared';
 import { z } from 'zod';
 
 const DAY_MS = 86_400_000;

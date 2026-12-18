@@ -1,4 +1,4 @@
-import { bannerReviewSchema, idSchema } from '@tawla/shared';
+import { bannerReviewSchema, idSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { authorize, route } from '@/server/api';
 import { reviewBanner } from '@/server/boosts/banners';

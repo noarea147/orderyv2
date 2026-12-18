@@ -1,4 +1,4 @@
-import { autoTranslateSchema } from '@tawla/shared';
+import { autoTranslateSchema } from '@ordery/shared';
 import { ApiError, RATE_LIMITS, route } from '@/server/api';
 import { aiEnabled, translateTexts } from '@/server/biz/ai';
 

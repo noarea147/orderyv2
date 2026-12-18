@@ -3,7 +3,7 @@
  * that mutate data never disturb the seeded demo venues other test files rely on.
  */
 import { randomUUID } from 'node:crypto';
-import { prisma, type PlanCode } from '@tawla/db';
+import { prisma, type PlanCode } from '@ordery/db';
 import { POST as createBusiness } from '@/app/api/v1/biz/businesses/route';
 import { POST as createVenue } from '@/app/api/v1/biz/venues/route';
 import { auth } from '@/server/auth/auth';
@@ -22,7 +22,7 @@ export interface TestOwner {
 export async function signUp(
   name = 'Test Owner',
 ): Promise<{ userId: string; email: string; token: string }> {
-  const email = `owner-${randomUUID().slice(0, 8)}@test.tawla.local`;
+  const email = `owner-${randomUUID().slice(0, 8)}@test.ordery.local`;
   const result = await auth.api.signUpEmail({ body: { name, email, password: 'Owner1234!' } });
   if (!result.token) throw new Error('sign-up returned no token');
   return { userId: result.user.id, email, token: result.token };

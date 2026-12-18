@@ -1,4 +1,4 @@
-import { Spinner } from '@tawla/ui';
+import { Spinner } from '@ordery/ui';
 
 export default function Loading() {
   return (

@@ -2,8 +2,8 @@
  * Admin view of boosts: list with filters, active boosts per placement and area against the cap,
  * and admin cancel / refund (any boost that has not ended, live ones included).
  */
-import { prisma, type Prisma } from '@tawla/db';
-import { BOOST_TYPES, type BoostType } from '@tawla/shared';
+import { prisma, type Prisma } from '@ordery/db';
+import { BOOST_TYPES, type BoostType } from '@ordery/shared';
 import type { AuditActor } from '../audit';
 import { audit } from '../audit';
 import { boostPricing, displayStatus, type BoostDisplayStatus } from '../boosts/service';

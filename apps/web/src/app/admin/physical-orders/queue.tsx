@@ -1,6 +1,6 @@
 'use client';
 
-import { PAYMENT_STATUSES, PHYSICAL_MENU_STATUSES, type Locale } from '@tawla/shared';
+import { PAYMENT_STATUSES, PHYSICAL_MENU_STATUSES, type Locale } from '@ordery/shared';
 import {
   Badge,
   Button,
@@ -16,7 +16,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Package } from 'lucide-react';
 import Link from 'next/link';

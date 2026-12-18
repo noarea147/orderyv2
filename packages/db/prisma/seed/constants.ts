@@ -12,15 +12,15 @@ export const SEED_PASSWORDS = {
 
 export const SEED_ADMIN = {
   id: 'seed_user_admin',
-  email: 'admin@tawla.local',
-  name: 'Admin Tawla',
+  email: 'admin@ordery.local',
+  name: 'Admin Ordery',
   password: SEED_PASSWORDS.admin,
 } as const;
 
 export const SEED_OWNERS = [
   {
     id: 'seed_user_owner1',
-    email: 'owner1@tawla.local',
+    email: 'owner1@ordery.local',
     name: 'Sami Ben Youssef',
     phone: '+21620100101',
     businessId: 'seed_business_1',
@@ -31,7 +31,7 @@ export const SEED_OWNERS = [
   },
   {
     id: 'seed_user_owner2',
-    email: 'owner2@tawla.local',
+    email: 'owner2@ordery.local',
     name: 'Rim Trabelsi',
     phone: '+21620100102',
     businessId: 'seed_business_2',
@@ -42,7 +42,7 @@ export const SEED_OWNERS = [
   },
   {
     id: 'seed_user_owner3',
-    email: 'owner3@tawla.local',
+    email: 'owner3@ordery.local',
     name: 'Hatem Gharbi',
     phone: '+21620100103',
     businessId: 'seed_business_3',
@@ -56,21 +56,21 @@ export const SEED_OWNERS = [
 export const SEED_STAFF = [
   {
     id: 'seed_user_manager',
-    email: 'manager@tawla.local',
+    email: 'manager@ordery.local',
     name: 'Amine Jlassi',
     phone: '+21620100201',
     role: 'manager',
   },
   {
     id: 'seed_user_waiter',
-    email: 'waiter@tawla.local',
+    email: 'waiter@ordery.local',
     name: 'Youssef Mejri',
     phone: '+21620100202',
     role: 'waiter',
   },
   {
     id: 'seed_user_editor',
-    email: 'editor@tawla.local',
+    email: 'editor@ordery.local',
     name: 'Ines Chaabane',
     phone: '+21620100203',
     role: 'editor',
@@ -80,35 +80,35 @@ export const SEED_STAFF = [
 export const SEED_CUSTOMERS = [
   {
     id: 'seed_user_customer1',
-    email: 'customer1@tawla.local',
+    email: 'customer1@ordery.local',
     name: 'Yasmine Bouazizi',
     phone: '+21650100301',
     locale: 'fr',
   },
   {
     id: 'seed_user_customer2',
-    email: 'customer2@tawla.local',
+    email: 'customer2@ordery.local',
     name: 'Mehdi Karoui',
     phone: '+21650100302',
     locale: 'fr',
   },
   {
     id: 'seed_user_customer3',
-    email: 'customer3@tawla.local',
+    email: 'customer3@ordery.local',
     name: 'Salma Hammami',
     phone: '+21650100303',
     locale: 'ar',
   },
   {
     id: 'seed_user_customer4',
-    email: 'customer4@tawla.local',
+    email: 'customer4@ordery.local',
     name: 'Karim Dridi',
     phone: '+21650100304',
     locale: 'en',
   },
   {
     id: 'seed_user_customer5',
-    email: 'customer5@tawla.local',
+    email: 'customer5@ordery.local',
     name: 'Nour Ben Amor',
     phone: '+21650100305',
     locale: 'fr',
@@ -145,7 +145,7 @@ export const SEED_PRO_VENUE = {
   name: 'Khezama Coffee House',
 } as const;
 
-/** Free-plan venue (owner3): no ordering, shows "Powered by Tawla" on the QR menu. */
+/** Free-plan venue (owner3): no ordering, shows "Powered by Ordery" on the QR menu. */
 export const SEED_FREE_VENUE = {
   id: 'seed_venue_26',
   slug: 'cafe-el-fell',
@@ -173,7 +173,7 @@ export const SEED_OUT_OF_SYNC_CHANGES = [
 /** Pending staff invitation for the main venue (`/invite/<token>`). */
 export const SEED_STAFF_INVITE = {
   token: 'seedinvite000000000001',
-  email: 'nouveau.serveur@tawla.local',
+  email: 'nouveau.serveur@ordery.local',
   role: 'waiter',
 } as const;
 

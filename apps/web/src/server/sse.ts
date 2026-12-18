@@ -60,15 +60,15 @@ export class MemoryEventBus implements EventBus {
   }
 }
 
-const globalForBus = globalThis as typeof globalThis & { __tawlaEventBus?: EventBus };
+const globalForBus = globalThis as typeof globalThis & { __orderyEventBus?: EventBus };
 
 export function getEventBus(): EventBus {
-  globalForBus.__tawlaEventBus ??= new MemoryEventBus();
-  return globalForBus.__tawlaEventBus;
+  globalForBus.__orderyEventBus ??= new MemoryEventBus();
+  return globalForBus.__orderyEventBus;
 }
 
 export function setEventBus(bus: EventBus | null): void {
-  globalForBus.__tawlaEventBus = bus ?? undefined;
+  globalForBus.__orderyEventBus = bus ?? undefined;
 }
 
 /** Channel names used across the app (keep them here so publishers and streams agree). */

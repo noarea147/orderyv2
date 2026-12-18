@@ -5,8 +5,8 @@ import {
   type RamadanPeriod,
   type RamadanSchedule,
   type SpecialHours,
-} from '@tawla/db';
-import { expandOccurrences, localDayBounds, timeToMinutes, type LocalDate } from '@tawla/shared';
+} from '@ordery/db';
+import { expandOccurrences, localDayBounds, timeToMinutes, type LocalDate } from '@ordery/shared';
 
 /** `YYYY-MM-DD` → the UTC midnight `Date` Prisma stores in a DATE column. */
 export function dateColumn(date: LocalDate): Date {

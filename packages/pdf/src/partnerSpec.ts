@@ -6,7 +6,7 @@ import {
   type PartnerSpec,
   type PhysicalMenuMaterial,
   type ShippingAddress,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import { resolveTileMm, templateSizeMm, type PdfTemplate } from './layout';
 import { sizeLabel, type SizeInput } from './units';
 
@@ -29,7 +29,7 @@ export interface PartnerSpecInput {
 
 /**
  * JSON spec for the print partner (goes in the export ZIP next to the PDFs). The result is validated
- * against `partnerSpecSchema` from `@tawla/shared`. `tileCounts` = tiles to produce (needed + spares).
+ * against `partnerSpecSchema` from `@ordery/shared`. `tileCounts` = tiles to produce (needed + spares).
  */
 export function buildPartnerSpec(input: PartnerSpecInput): PartnerSpec {
   if (!Number.isInteger(input.quantity) || input.quantity < 1)

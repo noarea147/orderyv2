@@ -1,6 +1,6 @@
 /** Notifications inbox and push-token registration of the signed-in user. */
-import { prisma, type PushPlatform } from '@tawla/db';
-import type { NotificationDto } from '@tawla/shared';
+import { prisma, type PushPlatform } from '@ordery/db';
+import type { NotificationDto } from '@ordery/shared';
 import { decodeCursor, encodeCursor } from '../pagination';
 
 export async function listNotifications(

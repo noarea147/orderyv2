@@ -18,7 +18,7 @@ test('guest: the page explains deletion and links to the login', async ({ page }
   await expect(page.getByRole('heading', { name: 'Ce qui est supprimé' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Ce qui est conservé, et pourquoi' })).toBeVisible();
   await expect(page.getByText('« Utilisateur supprimé »')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'support@ordery.app' })).toHaveAttribute('href', 'mailto:support@ordery.app');
+  await expect(page.getByRole('link', { name: 'info@ordery.tn' })).toHaveAttribute('href', 'mailto:info@ordery.tn');
   await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Supprimer mon compte' })).toHaveAttribute(
     'href',
     '/account/delete',
@@ -40,7 +40,7 @@ test('arabic: the page renders right-to-left', async ({ page }) => {
 
 test('a customer signs up, deletes the account from the page and can no longer sign in', async ({ page, browser }) => {
   const suffix = uniqueSuffix();
-  const email = `delete.${suffix}@e2e.tawla.local`;
+  const email = `delete.${suffix}@e2e.ordery.local`;
   const password = 'Delete1234!';
 
   await page.goto('/signup?next=%2Faccount%2Fdelete');

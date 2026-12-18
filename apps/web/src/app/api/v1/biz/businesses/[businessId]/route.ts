@@ -1,5 +1,5 @@
-import { prisma } from '@tawla/db';
-import { businessUpdateSchema, idSchema } from '@tawla/shared';
+import { prisma } from '@ordery/db';
+import { businessUpdateSchema, idSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { audit, diffOf, requireBusinessAccess, route } from '@/server/api';
 import { toBusinessDto } from '@/server/biz/business';

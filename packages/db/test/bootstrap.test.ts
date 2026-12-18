@@ -1,4 +1,4 @@
-import { DEFAULT_PLAN_PRICES_MILLIMES, PLAN_CODES } from '@tawla/shared';
+import { DEFAULT_PLAN_PRICES_MILLIMES, PLAN_CODES } from '@ordery/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { seedReferenceData } from '../prisma/seed/reference';
 import { createPrismaClient, getPricingConfig, type PrismaClient } from '../src';
@@ -27,7 +27,7 @@ async function sandbox(
 describe('seedReferenceData (pnpm db:bootstrap)', () => {
   let prisma: PrismaClient;
   beforeAll(() => {
-    prisma = createPrismaClient({ url: process.env.TAWLA_TEST_DATABASE_URL });
+    prisma = createPrismaClient({ url: process.env.ORDERY_TEST_DATABASE_URL });
   });
   afterAll(() => prisma.$disconnect());
 

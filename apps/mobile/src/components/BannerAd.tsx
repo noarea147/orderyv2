@@ -1,4 +1,4 @@
-import type { BannerDto } from '@tawla/shared';
+import type { BannerDto } from '@ordery/shared';
 import { Image } from 'expo-image';
 import { type Href, router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';

@@ -1,4 +1,4 @@
-import { computeDigitKit, computeSlotWidth, priceToTiles } from '@tawla/shared';
+import { computeDigitKit, computeSlotWidth, priceToTiles } from '@ordery/shared';
 import type {
   InvoicePdfInput,
   MenuPdfSection,
@@ -181,7 +181,7 @@ export function menuInput(overrides: Partial<PhysicalMenuPdfInput> = {}): Physic
     priceFormat: 'full',
     slotWidth: SLOT_WIDTH,
     colorTheme: '#0f766e',
-    qr: { mode: 'venue', url: 'https://tawla.tn/q/AbCdEfGhIjKlMnOpQrStUv' },
+    qr: { mode: 'venue', url: 'https://ordery.app/q/AbCdEfGhIjKlMnOpQrStUv' },
     ...overrides,
   };
 }
@@ -225,13 +225,13 @@ export function swapGuideInput(overrides: Partial<SwapGuidePdfInput> = {}): Swap
 export const TABLES = Array.from({ length: 14 }, (_, i) => ({
   label: `T${i + 1}`,
   zone: i < 8 ? 'Terrasse' : 'Salle',
-  url: `https://tawla.tn/q/${'AbCdEfGhIjKlMnOpQrSt'}${String(i).padStart(2, '0')}`,
+  url: `https://ordery.app/q/${'AbCdEfGhIjKlMnOpQrSt'}${String(i).padStart(2, '0')}`,
 }));
 
 export function invoiceInput(overrides: Partial<InvoicePdfInput> = {}): InvoicePdfInput {
   return {
     number: 'TWL-202612-AB12CD',
-    issuer: { name: 'Tawla', lines: ['tawla.tn'] },
+    issuer: { name: 'Ordery', lines: ['ordery.app'] },
     customer: {
       name: 'Société El Marsa SARL',
       lines: ['Café El Marsa', 'contact@example.tn', '+216 20 123 456'],

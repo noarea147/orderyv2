@@ -18,14 +18,14 @@ describe('Konnect payment of an order', () => {
   it('opens the page created with the order, without initialising the payment a second time', async () => {
     await payOrder({ id: 'o1', paymentId: 'p1', paymentUrl: 'https://pay/1' }, 'a+b');
     expect(init).not.toHaveBeenCalled();
-    expect(open).toHaveBeenCalledWith('https://pay/1', 'tawla://order/o1?t=a%2Bb');
+    expect(open).toHaveBeenCalledWith('https://pay/1', 'ordery://order/o1?t=a%2Bb');
     expect(endpoints.payment).toHaveBeenCalledWith('p1', 'a+b');
   });
 
   it('asks the server for the page when there is none yet ("Pay now")', async () => {
     init.mockResolvedValue({ paymentUrl: 'https://pay/2' } as never);
     await payOrder({ id: 'o1', paymentId: 'p1' }, null);
-    expect(init).toHaveBeenCalledWith('p1', 'tawla://order/o1', null);
-    expect(open).toHaveBeenCalledWith('https://pay/2', 'tawla://order/o1');
+    expect(init).toHaveBeenCalledWith('p1', 'ordery://order/o1', null);
+    expect(open).toHaveBeenCalledWith('https://pay/2', 'ordery://order/o1');
   });
 });

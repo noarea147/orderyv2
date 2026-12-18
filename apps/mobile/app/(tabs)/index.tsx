@@ -1,4 +1,4 @@
-import { HOME_QUICK_CATEGORIES, type HomeFeed, type VenueCard, labelOf, AMENITY_LABELS, VENUE_TYPE_LABELS } from '@tawla/shared';
+import { HOME_QUICK_CATEGORIES, type HomeFeed, type VenueCard, labelOf, AMENITY_LABELS, VENUE_TYPE_LABELS } from '@ordery/shared';
 import { useQuery } from '@tanstack/react-query';
 import { type Href, router } from 'expo-router';
 import { useCallback, useState } from 'react';
@@ -7,6 +7,7 @@ import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, View } fro
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { endpoints } from '@/api/endpoints';
+import { BrandLogo } from '@/components/BrandLogo';
 import { BannerAd } from '@/components/BannerAd';
 import { EventCard } from '@/components/EventCard';
 import { Icon } from '@/components/Icon';
@@ -106,7 +107,7 @@ export function HomeContent({ feed }: { feed: HomeFeed }) {
         placement="top_rated"
         action={{ label: t('common.seeAll'), onPress: () => router.push('/search?sort=rating' as Href) }}
       />
-      <Rail title={t('home.newOnTawla')} venues={feed.newVenues} placement="new" />
+      <Rail title={t('home.newOnOrdery')} venues={feed.newVenues} placement="new" />
       {nothing ? (
         <EmptyState
           icon="map-outline"
@@ -135,6 +136,7 @@ export default function HomeScreen() {
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
       <View style={styles.header}>
+        <BrandLogo size={36} />
         <Pressable
           testID="area-picker"
           onPress={() => router.push('/area' as Href)}

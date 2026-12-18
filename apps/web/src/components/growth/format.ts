@@ -1,11 +1,11 @@
 'use client';
 
-import { formatTND, governorateName, isGovernorateCode, type PaymentDto } from '@tawla/shared';
+import { formatTND, governorateName, isGovernorateCode, type PaymentDto } from '@ordery/shared';
 import { useLocale } from 'next-intl';
 import { useCallback, useMemo } from 'react';
 import { api } from '@/lib/api-client';
 
-/** Intl locale tag of a Tawla locale (dates / numbers in Tunisia). */
+/** Intl locale tag of a Ordery locale (dates / numbers in Tunisia). */
 export function intlLocale(locale: string): string {
   return locale === 'ar' ? 'ar-TN' : `${locale}-TN`;
 }

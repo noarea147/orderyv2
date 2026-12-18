@@ -8,7 +8,7 @@ import {
   type ImageVariants,
   type TileCounts,
   type Translations,
-} from '@tawla/shared';
+} from '@ordery/shared';
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);

@@ -2,7 +2,7 @@
  * Wire types of the business API (docs/contracts/biz_api.md) as the dashboard UI consumes them.
  * Dates are ISO strings, money is integer millimes, translations are `{ fr, ar?, en? }`.
  */
-import type { Locale } from '@tawla/shared';
+import type { Locale } from '@ordery/shared';
 
 export interface ImageVariants {
   thumb: string;

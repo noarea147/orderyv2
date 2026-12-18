@@ -21,11 +21,11 @@ describe('app.config', () => {
   });
 
   it('declares universal / app links on the bare host', () => {
-    const c = load({ EXPO_PUBLIC_APP_URL: 'https://tawla.tn' });
-    expect(c.ios?.associatedDomains).toEqual(['applinks:tawla.tn']);
+    const c = load({ EXPO_PUBLIC_APP_URL: 'https://ordery.app' });
+    expect(c.ios?.associatedDomains).toEqual(['applinks:ordery.app']);
     expect(linkData(c)).toEqual([
-      { scheme: 'https', host: 'tawla.tn', pathPrefix: '/v/' },
-      { scheme: 'https', host: 'tawla.tn', pathPrefix: '/q/' },
+      { scheme: 'https', host: 'ordery.app', pathPrefix: '/v/' },
+      { scheme: 'https', host: 'ordery.app', pathPrefix: '/q/' },
     ]);
   });
 
@@ -42,5 +42,10 @@ describe('app.config', () => {
     const without = load({});
     expect(without.android?.config).toBeUndefined();
     expect(without.extra?.androidMaps).toBe(false);
+  });
+
+  it('includes the Firebase Android config when it is available', () => {
+    const c = load({});
+    expect(c.android?.googleServicesFile).toBe('./google-services.json');
   });
 });

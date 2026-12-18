@@ -1,5 +1,5 @@
 /**
- * @tawla/pdf — print-ready PDFs for the physical menu shop and table QR codes.
+ * @ordery/pdf — print-ready PDFs for the physical menu shop and table QR codes.
  * Node only (uses the file system for fonts). No database access: plain inputs in, PDF bytes out.
  */
 export {

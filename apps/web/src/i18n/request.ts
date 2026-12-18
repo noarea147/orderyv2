@@ -1,14 +1,14 @@
 /**
  * next-intl request config (no locale-prefixed routing). The locale of a request is, in order:
  *   1. the `/<locale>/…` path prefix of SEO listing pages (header set by the middleware);
- *   2. the `tawla_locale` cookie (language switcher, sign-in);
+ *   2. the `ordery_locale` cookie (language switcher, sign-in);
  *   3. the browser's `Accept-Language`;
  *   4. French.
  * On the QR menu (`/q/<token>…`) the result is then limited to the languages the venue shows.
- * Messages are the shared catalogs of `@tawla/shared/i18n/{fr,ar,en}.json`.
+ * Messages are the shared catalogs of `@ordery/shared/i18n/{fr,ar,en}.json`.
  */
-import { TIME_ZONE } from '@tawla/shared/constants';
-import { getMessages, isLocale, localeFromAcceptLanguage, type Locale } from '@tawla/shared/i18n';
+import { TIME_ZONE } from '@ordery/shared/constants';
+import { getMessages, isLocale, localeFromAcceptLanguage, type Locale } from '@ordery/shared/i18n';
 import { getRequestConfig } from 'next-intl/server';
 import { cookies, headers } from 'next/headers';
 import { allowedLocale, qrTokenFromPath, qrVenueLanguages } from '@/server/public/qr-locale';

@@ -1,4 +1,4 @@
-import { qrContextSchema } from '@tawla/shared';
+import { qrContextSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { RATE_LIMITS, route } from '@/server/api';
 import { trackEvent } from '@/server/analytics';

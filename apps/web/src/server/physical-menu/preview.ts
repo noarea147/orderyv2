@@ -1,7 +1,7 @@
 /** Live PDF preview of a configuration that is not saved yet (style step of the wizard). */
-import { prisma } from '@tawla/db';
-import { renderPhysicalMenuPdf } from '@tawla/pdf';
-import type { PhysicalMenuCreateInput } from '@tawla/shared';
+import { prisma } from '@ordery/db';
+import { renderPhysicalMenuPdf } from '@ordery/pdf';
+import type { PhysicalMenuCreateInput } from '@ordery/shared';
 import type { AuthContext } from '../auth/context';
 import { requireVenueAccess } from '../rbac';
 import { logoForPdf, menuPdfInput, pdfSections, qrInputFor, resolveContent, slotWidthFor } from './content';

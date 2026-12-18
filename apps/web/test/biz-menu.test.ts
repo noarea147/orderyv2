@@ -1,6 +1,6 @@
-import { prisma } from '@tawla/db';
-import { SEED_MAIN_VENUE } from '@tawla/db/seed-constants';
-import { priceToTiles } from '@tawla/shared';
+import { prisma } from '@ordery/db';
+import { SEED_MAIN_VENUE } from '@ordery/db/seed-constants';
+import { priceToTiles } from '@ordery/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { PATCH as patchAvailability } from '@/app/api/v1/biz/items/[itemId]/availability/route';
 import { PATCH as patchPrice } from '@/app/api/v1/biz/items/[itemId]/price/route';

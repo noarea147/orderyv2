@@ -2,8 +2,8 @@
  * Dashboard read models: home overview, physical-menu sync state and item price history
  * (`/api/v1/biz/venues/:id/overview`, `/physical-sync`, `/api/v1/biz/items/:id/price-history`).
  */
-import { prisma } from '@tawla/db';
-import { SEED_MAIN_VENUE } from '@tawla/db/seed-constants';
+import { prisma } from '@ordery/db';
+import { SEED_MAIN_VENUE } from '@ordery/db/seed-constants';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { GET as priceHistory } from '@/app/api/v1/biz/items/[itemId]/price-history/route';
 import { PATCH as patchPrice } from '@/app/api/v1/biz/items/[itemId]/price/route';

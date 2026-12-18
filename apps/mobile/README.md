@@ -1,4 +1,4 @@
-# @tawla/mobile — Tawla customer app (Expo)
+# @ordery/mobile — Ordery customer app (Expo)
 
 Expo SDK 58 · expo-router · TypeScript strict · TanStack Query (persisted) · i18next (FR / AR RTL / EN).
 Talks to the Next.js REST API (`/api/v1`) of `apps/web` with a Better Auth **bearer token** kept in
@@ -10,21 +10,21 @@ Talks to the Next.js REST API (`/api/v1`) of `apps/web` with a Better Auth **bea
 # repo root: database + web API first
 pnpm db:local:start            # or: docker compose up -d
 pnpm db:migrate && pnpm db:seed
-pnpm --filter @tawla/web dev   # http://localhost:3000
+pnpm --filter @ordery/web dev   # http://localhost:3000
 
 # the app
-pnpm --filter @tawla/mobile dev        # Expo dev server (QR code for Expo Go / dev build)
-pnpm --filter @tawla/mobile android    # opens an Android emulator
-pnpm --filter @tawla/mobile ios        # iOS simulator (macOS)
+pnpm --filter @ordery/mobile dev        # Expo dev server (QR code for Expo Go / dev build)
+pnpm --filter @ordery/mobile android    # opens an Android emulator
+pnpm --filter @ordery/mobile ios        # iOS simulator (macOS)
 ```
 
 **On a phone or emulator, `localhost` is the device itself.** Set `EXPO_PUBLIC_API_URL` in the root
 `.env` (read by `app.config.ts`) to your computer's LAN address, e.g. `EXPO_PUBLIC_API_URL=http://192.168.1.20:3000`
 (Android emulator: `http://10.0.2.2:3000`), and add that origin to `TRUSTED_ORIGINS` of the web app.
 
-Seed accounts (same as the web): `customer1@tawla.local` / `Customer1234!` … `customer5`, owners
-`owner1..3@tawla.local` / `Owner1234!`. Phone OTP: the dev provider prints the code in the web console.
-Demo table QR: `tawla://q/seedtable00000000000T1` (Café Jasmin du Lac, table T1 — Terrasse).
+Seed accounts (same as the web): `customer1@ordery.local` / `Customer1234!` … `customer5`, owners
+`owner1..3@ordery.local` / `Owner1234!`. Phone OTP: the dev provider prints the code in the web console.
+Demo table QR: `ordery://q/seedtable00000000000T1` (Café Jasmin du Lac, table T1 — Terrasse).
 
 ## Scripts
 
@@ -47,7 +47,7 @@ Demo table QR: `tawla://q/seedtable00000000000T1` (Café Jasmin du Lac, table T1
 |---|---|
 | `EXPO_PUBLIC_API_URL` | Origin of the web API (no `/api/v1`). Default `http://localhost:3000`. |
 | `EXPO_PUBLIC_APP_URL` | Public web origin: share links (`/v/<slug>`), "List your café", universal / app links host. Default `NEXT_PUBLIC_APP_URL`. |
-| `EXPO_PUBLIC_APP_SCHEME` | Deep-link scheme (default `tawla`). |
+| `EXPO_PUBLIC_APP_SCHEME` | Deep-link scheme (default `ordery`). |
 | `EAS_PROJECT_ID` | Needed for Expo push tokens on real builds. |
 | `GOOGLE_MAPS_ANDROID_API_KEY` | "Maps SDK for Android" key for Android builds. Empty = lists instead of maps. |
 | `EXPO_BASE_URL` | Optional sub-path for the web build. |
@@ -55,7 +55,7 @@ Demo table QR: `tawla://q/seedtable00000000000T1` (Café Jasmin du Lac, table T1
 ## Builds (EAS)
 
 `eas.json` has three profiles, each reading the EAS environment of the same name: `development` (internal APK, LAN API URL), `preview` (internal APK,
-`https://staging.tawla.tn`) and `production` (store builds, `https://tawla.tn`, auto-increment).
+`https://staging.ordery.app`) and `production` (store builds, `https://ordery.app`, auto-increment).
 
 ```bash
 npm i -g eas-cli && eas login

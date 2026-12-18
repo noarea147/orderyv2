@@ -1,4 +1,4 @@
-import { can, type Action, type Actor } from '@tawla/shared';
+import { can, type Action, type Actor } from '@ordery/shared';
 import type { ShellIcon } from '@/components/shell/app-shell';
 
 /** Every section of the business dashboard, with the permission that makes it visible. */

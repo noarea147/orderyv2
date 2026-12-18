@@ -2,7 +2,7 @@
  * Favorites and follows of the signed-in customer. Following keeps `Venue.followerCount` exact
  * (incremented / decremented in the same transaction, only when a row is really added / removed).
  */
-import { prisma } from '@tawla/db';
+import { prisma } from '@ordery/db';
 import {
   latSchema,
   lngSchema,
@@ -10,7 +10,7 @@ import {
   queryNumber,
   type LatLng,
   type VenueCard,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import { ApiError } from '../errors';
 import { decodeOffset, encodeCursor } from '../pagination';
 import { cardsFor } from './cards';

@@ -1,11 +1,11 @@
 /**
- * Vitest global setup: an isolated, freshly seeded `tawla_test` database.
+ * Vitest global setup: an isolated, freshly seeded `ordery_test` database.
  *
  *  1. If no PostgreSQL answers on the DATABASE_URL host/port, start the embedded one (and stop it
  *     again in teardown — a server that was already running is left alone).
- *  2. Create `tawla_test` if needed, apply the migrations, run the seed.
+ *  2. Create `ordery_test` if needed, apply the migrations, run the seed.
  *
- * The dev database (`tawla`) is never touched.
+ * The dev database (`ordery`) is never touched.
  */
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -21,7 +21,7 @@ import {
 import { createPrismaClient } from '../src/client';
 import { runSeed } from '../prisma/seed/index';
 
-export const TEST_DATABASE = 'tawla_test';
+export const TEST_DATABASE = 'ordery_test';
 
 /** Fixed reference time so the seeded data is identical on every run. */
 export const SEED_NOW = new Date('2026-11-18T09:30:00.000Z');
@@ -57,7 +57,7 @@ export default async function setup(): Promise<() => Promise<void>> {
     await prisma.$disconnect();
   }
 
-  process.env.TAWLA_TEST_DATABASE_URL = url;
+  process.env.ORDERY_TEST_DATABASE_URL = url;
 
   return async () => {
     if (startedByUs) await stopLocalPostgres();

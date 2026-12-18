@@ -1,4 +1,4 @@
-import { notificationReadSchema } from '@tawla/shared';
+import { notificationReadSchema } from '@ordery/shared';
 import { route } from '@/server/api';
 import { markRead } from '@/server/public/inbox';
 

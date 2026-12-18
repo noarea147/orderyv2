@@ -3,8 +3,8 @@
  * "owner view" overview (impersonation without a session swap: the admin reads what the owner
  * sees, nothing on that page can mutate the venue).
  */
-import { prisma, readImage, readTranslations, venueSearchText, type Prisma } from '@tawla/db';
-import { createTranslator, toLocale, type VenueStatus } from '@tawla/shared';
+import { prisma, readImage, readTranslations, venueSearchText, type Prisma } from '@ordery/db';
+import { createTranslator, toLocale, type VenueStatus } from '@ordery/shared';
 import type { AuditActor } from '../audit';
 import { audit, diffOf } from '../audit';
 import { billingOverview, type BillingOverview } from '../billing/service';

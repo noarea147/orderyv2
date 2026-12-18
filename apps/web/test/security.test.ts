@@ -4,7 +4,7 @@
  * new accounts do not hide reviews, account deletion leaves no address behind, request bodies are
  * capped, auth limits use the shared limiter, and an owner can delete their business.
  */
-import { prisma } from '@tawla/db';
+import { prisma } from '@ordery/db';
 import { afterEach, describe, expect, it } from 'vitest';
 import { POST as analyticsRoute } from '@/app/api/v1/analytics/route';
 import { DELETE as deleteBusinessRoute } from '@/app/api/v1/biz/businesses/[businessId]/route';
@@ -29,7 +29,7 @@ import { bearer, newOwner, signUp } from './biz-helpers';
 import { ORIGIN, call, uploadedImage, type ErrorBody } from './helpers';
 
 const DAY = 86_400_000;
-const at = (d: Date) => ({ 'x-tawla-now': d.toISOString() });
+const at = (d: Date) => ({ 'x-ordery-now': d.toISOString() });
 
 afterEach(() => {
   setStorage(null);

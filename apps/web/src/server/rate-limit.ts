@@ -3,7 +3,7 @@
  * `memory` (dev, single process), `postgres` (table `RateLimitBucket`, safe across instances) or
  * `upstash` (Redis REST). `RATE_LIMIT_DISABLED=1` switches every limit off.
  */
-import { prisma, type PrismaClient } from '@tawla/db';
+import { prisma, type PrismaClient } from '@ordery/db';
 import { env } from './env';
 import { ApiError } from './errors';
 
@@ -121,26 +121,26 @@ export class UpstashRateLimiter implements RateLimiter {
 }
 
 const globalForLimiter = globalThis as typeof globalThis & {
-  __tawlaRateLimiter?: { driver: string; limiter: RateLimiter };
+  __orderyRateLimiter?: { driver: string; limiter: RateLimiter };
 };
 
 /** The process-wide limiter for the configured driver. */
 export function getRateLimiter(): RateLimiter {
   const driver = env.rateLimitDriver;
-  const cached = globalForLimiter.__tawlaRateLimiter;
+  const cached = globalForLimiter.__orderyRateLimiter;
   if (cached && cached.driver === driver) return cached.limiter;
   let limiter: RateLimiter;
   if (driver === 'postgres') limiter = new PostgresRateLimiter();
   else if (driver === 'upstash' && env.upstash.url && env.upstash.token) {
     limiter = new UpstashRateLimiter(env.upstash.url, env.upstash.token);
   } else limiter = new MemoryRateLimiter();
-  globalForLimiter.__tawlaRateLimiter = { driver, limiter };
+  globalForLimiter.__orderyRateLimiter = { driver, limiter };
   return limiter;
 }
 
 /** Replaces the limiter (tests). Pass `null` to go back to the configured driver. */
 export function setRateLimiter(limiter: RateLimiter | null): void {
-  globalForLimiter.__tawlaRateLimiter = limiter ? { driver: env.rateLimitDriver, limiter } : undefined;
+  globalForLimiter.__orderyRateLimiter = limiter ? { driver: env.rateLimitDriver, limiter } : undefined;
 }
 
 export interface RateLimitRule {
@@ -200,7 +200,7 @@ export function clientIp(
 }
 
 /** Request header carrying `clientIp()` to Better Auth (any client-sent value is overwritten). */
-export const CLIENT_IP_FORWARD_HEADER = 'x-tawla-client-ip';
+export const CLIENT_IP_FORWARD_HEADER = 'x-ordery-client-ip';
 
 /**
  * Counts a hit and throws `ApiError('RATE_LIMITED')` (429 + `Retry-After`) when over the limit.
@@ -228,7 +228,7 @@ export async function enforceRateLimit(
 }
 
 /**
- * Copy of `request` whose `x-tawla-client-ip` is `clientIp()` (any client-sent value removed).
+ * Copy of `request` whose `x-ordery-client-ip` is `clientIp()` (any client-sent value removed).
  * Better Auth reads the IP for its rate limits and session records from that header only.
  */
 export function withTrustedClientIp(request: Request): Request {

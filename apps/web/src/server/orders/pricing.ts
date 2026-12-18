@@ -4,7 +4,7 @@
  * belongs to the item, options belong to the item, at most `maxSelectable` options per group,
  * item available and on a menu that is active now).
  */
-import { readTranslations, type OrderOptionSnapshot } from '@tawla/db/json';
+import { readTranslations, type OrderOptionSnapshot } from '@ordery/db/json';
 import {
   isMenuActive,
   lineTotal,
@@ -14,7 +14,7 @@ import {
   type OrderItemInput,
   type TimeHM,
   type Translations,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import { ApiError } from '../errors';
 
 export interface CatalogVariant {

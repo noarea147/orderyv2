@@ -1,6 +1,6 @@
 'use client';
 
-import { VENUE_SORTS, coarsenCoordinates, type BannerDto, type VenueCard as VenueCardDto } from '@tawla/shared';
+import { VENUE_SORTS, coarsenCoordinates, type BannerDto, type VenueCard as VenueCardDto } from '@ordery/shared';
 import {
   Button,
   EmptyState,
@@ -14,7 +14,7 @@ import {
   SheetTrigger,
   cn,
   toast,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { List, Map as MapIcon, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
@@ -49,7 +49,7 @@ export interface ExploreClientProps {
   pageSize: number;
 }
 
-const GEO_PROMPTED_KEY = 'tawla_geo_auto';
+const GEO_PROMPTED_KEY = 'ordery_geo_auto';
 
 export function ExploreClient({ params, result, pageSize }: ExploreClientProps) {
   const t = useTranslations();

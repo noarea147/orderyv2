@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { addDaysToLocalDate } from '@tawla/shared';
+import { addDaysToLocalDate } from '@ordery/shared';
 import {
   Badge,
   Button,
@@ -22,7 +22,7 @@ import {
   TabsList,
   TabsTrigger,
   toast,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { CalendarPlus, Moon, Pencil, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';

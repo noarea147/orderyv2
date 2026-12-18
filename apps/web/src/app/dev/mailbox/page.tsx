@@ -1,4 +1,4 @@
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, EmptyState } from '@tawla/ui';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, EmptyState } from '@ordery/ui';
 import { revalidatePath } from 'next/cache';
 import { listDevOtps } from '@/server/auth/dev-otp';
 import { clearMailbox, listMailbox } from '@/server/email';

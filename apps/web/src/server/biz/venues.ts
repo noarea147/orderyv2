@@ -1,6 +1,6 @@
 /** Businesses and venues of the dashboard: creation, slugs, DTOs and the publish checklist. */
-import { prisma, readImage, venueSearchText, type Venue } from '@tawla/db';
-import { effectivePriceLevel, generateQrToken, qrUrl, slugify, venueUrl } from '@tawla/shared';
+import { prisma, readImage, venueSearchText, type Venue } from '@ordery/db';
+import { effectivePriceLevel, generateQrToken, qrUrl, slugify, venueUrl } from '@ordery/shared';
 import { env } from '../env';
 import type { Db } from './common';
 

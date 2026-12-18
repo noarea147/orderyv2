@@ -2,7 +2,7 @@
 
 i18n namespace: `growth` (`payment`, `notify`, `boosts`, `banners`, `billing`, `analytics`); the older
 `dashboard.{boosts,billing,analytics}` and `pricing.*` keys are reused. Money is always integer millimes.
-Every route uses `ctx.now` (mock with header `x-tawla-now` when `ALLOW_TIME_MOCK=true`).
+Every route uses `ctx.now` (mock with header `x-ordery-now` when `ALLOW_TIME_MOCK=true`).
 
 ## Business API (`/api/v1/biz/...`, auth `user`, ownership via `requireVenueAccess` / `requireBusinessAccess`)
 

@@ -33,7 +33,7 @@ export default function ScanScreen() {
       router.push(`/venue/${res.slug}` as Href);
     } else {
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => undefined);
-      setError(res.kind === 'invalid' ? t('scan.notTawla') : t('scan.notFound'));
+      setError(res.kind === 'invalid' ? t('scan.notOrdery') : t('scan.notFound'));
     }
   };
 

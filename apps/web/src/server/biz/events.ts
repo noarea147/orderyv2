@@ -1,6 +1,6 @@
 /** Venue events (dashboard side): DTO, follower notification, archiving. */
-import { prisma, readImage, type Event } from '@tawla/db';
-import { isEventPast, nextOccurrence, translate } from '@tawla/shared';
+import { prisma, readImage, type Event } from '@ordery/db';
+import { isEventPast, nextOccurrence, translate } from '@ordery/shared';
 import { notifyMany } from '../notifications';
 
 export function toBizEventDto(event: Event, at: Date) {
@@ -66,7 +66,7 @@ export async function notifyFollowersOfEvent(
       body: event.title,
       venueSlug: event.venue.slug,
       eventId: event.id,
-      url: `tawla://venue/${event.venue.slug}?event=${event.id}`,
+      url: `ordery://venue/${event.venue.slug}?event=${event.id}`,
     }),
     { push: true },
   );

@@ -1,5 +1,5 @@
 /** Server side of `/explore` and the listing pages: tolerant query parsing + direct search calls. */
-import { venueSearchQuerySchema, type Locale, type VenueSearchQuery } from '@tawla/shared';
+import { venueSearchQuerySchema, type Locale, type VenueSearchQuery } from '@ordery/shared';
 import { searchVenues, type VenueSearchResult } from '@/server/public/search';
 import type { ExploreParams } from '@/components/web/explore/params';
 

@@ -1,5 +1,5 @@
-import { prisma } from '@tawla/db';
-import { idSchema, staffInviteSchema } from '@tawla/shared';
+import { prisma } from '@ordery/db';
+import { idSchema, staffInviteSchema } from '@ordery/shared';
 import { z } from 'zod';
 import {
   ApiError,

@@ -1,6 +1,6 @@
-# @tawla/shared
+# @ordery/shared
 
-The domain rules of Tawla, used by the web app, the mobile app, the seed and the PDFs. Pure TypeScript, consumed as
+The domain rules of Ordery, used by the web app, the mobile app, the seed and the PDFs. Pure TypeScript, consumed as
 source: no Node-only API, no build step.
 
 | Module                             | What it holds                                                                                        |
@@ -17,12 +17,12 @@ source: no Node-only API, no build step.
 | `i18n`                             | `fr.json`, `ar.json`, `en.json` (also in `i18n/`)                                                    |
 
 ```ts
-import { formatTND, getOpenStatus, can } from '@tawla/shared';
+import { formatTND, getOpenStatus, can } from '@ordery/shared';
 formatTND(4500, 'fr'); // "4,500 DT"
 ```
 
 ```bash
-pnpm --filter @tawla/shared test | lint | typecheck
+pnpm --filter @ordery/shared test | lint | typecheck
 ```
 
 - A new string goes in the **three** language files with the same placeholders; `test/` refuses a missing key.

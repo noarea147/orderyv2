@@ -1,7 +1,7 @@
 'use client';
 
-import { findOverlappingDays, isTimeHM, timeToMinutes } from '@tawla/shared';
-import { Badge, Button, Input, Switch, cn } from '@tawla/ui';
+import { findOverlappingDays, isTimeHM, timeToMinutes } from '@ordery/shared';
+import { Badge, Button, Input, Switch, cn } from '@ordery/ui';
 import { Copy, Moon, Plus, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { RangeDto } from './types';

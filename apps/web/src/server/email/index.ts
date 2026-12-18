@@ -32,10 +32,10 @@ export interface MailboxEntry extends EmailMessage {
 // ── Dev mailbox (in memory, newest first, capped) ─────────────────────────────
 const MAILBOX_LIMIT = 200;
 const globalForMail = globalThis as typeof globalThis & {
-  __tawlaMailbox?: MailboxEntry[];
-  __tawlaEmailDriver?: EmailDriver;
+  __orderyMailbox?: MailboxEntry[];
+  __orderyEmailDriver?: EmailDriver;
 };
-const mailbox: MailboxEntry[] = (globalForMail.__tawlaMailbox ??= []);
+const mailbox: MailboxEntry[] = (globalForMail.__orderyMailbox ??= []);
 
 export function listMailbox(): MailboxEntry[] {
   return [...mailbox];
@@ -119,19 +119,19 @@ export class ResendEmailDriver implements EmailDriver {
 
 export function getEmailDriver(): EmailDriver {
   const wanted = env.emailDriver;
-  const cached = globalForMail.__tawlaEmailDriver;
+  const cached = globalForMail.__orderyEmailDriver;
   if (cached && cached.name === wanted) return cached;
   let driver: EmailDriver;
   if (wanted === 'smtp') driver = new SmtpEmailDriver();
   else if (wanted === 'resend' && env.resendApiKey) driver = new ResendEmailDriver();
   else driver = new ConsoleEmailDriver();
-  globalForMail.__tawlaEmailDriver = driver;
+  globalForMail.__orderyEmailDriver = driver;
   return driver;
 }
 
 /** Replaces the driver (tests). Pass `null` to go back to the configured one. */
 export function setEmailDriver(driver: EmailDriver | null): void {
-  globalForMail.__tawlaEmailDriver = driver ?? undefined;
+  globalForMail.__orderyEmailDriver = driver ?? undefined;
 }
 
 /**

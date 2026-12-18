@@ -1,4 +1,4 @@
-import { prisma } from '@tawla/db';
+import { prisma } from '@ordery/db';
 import { logger } from '@/server/logger';
 
 export const runtime = 'nodejs';

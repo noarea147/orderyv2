@@ -3,7 +3,7 @@
  * event's venue (no counter inflation across venues), and counts banner clicks / impressions
  * (`meta.bannerId`) on the `Banner` row.
  */
-import { prisma } from '@tawla/db';
+import { prisma } from '@ordery/db';
 import { trackEvents, type TrackedEvent } from '../analytics';
 
 export async function ingestAnalytics(

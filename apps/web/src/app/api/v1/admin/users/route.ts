@@ -1,4 +1,4 @@
-import { adminUserListQuerySchema } from '@tawla/shared';
+import { adminUserListQuerySchema } from '@ordery/shared';
 import { z } from 'zod';
 import { authorize, route } from '@/server/api';
 import { listAdminUsers } from '@/server/admin/users';

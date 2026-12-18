@@ -2,8 +2,8 @@
  * Languages a venue shows its QR menu in (dashboard → Settings → Display). The i18n request config
  * uses it for every `/q/<token>…` page, so `<html lang dir>`, messages and item names all agree.
  */
-import { prisma } from '@tawla/db';
-import { isLocale, type Locale } from '@tawla/shared/i18n';
+import { prisma } from '@ordery/db';
+import { isLocale, type Locale } from '@ordery/shared/i18n';
 import { cache } from 'react';
 
 /** `/q/<token>` and its sub-pages → `<token>`; null for every other path. */

@@ -1,4 +1,4 @@
-import type { NotificationDto } from '@tawla/shared';
+import type { NotificationDto } from '@ordery/shared';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { type Href, router } from 'expo-router';
 import { useEffect } from 'react';

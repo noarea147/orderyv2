@@ -1,7 +1,7 @@
 'use client';
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { addDaysToLocalDate, localDayBounds, toLocalDate } from '@tawla/shared';
+import { addDaysToLocalDate, localDayBounds, toLocalDate } from '@ordery/shared';
 import {
   Badge,
   Button,
@@ -18,7 +18,7 @@ import {
   Skeleton,
   Spinner,
   toast,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { CalendarClock, CheckCircle2, Gift, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
@@ -26,7 +26,7 @@ import { useState } from 'react';
 import { useErrorMessage } from '@/components/dashboard/hooks';
 import { useGrowthFormat, useStartPayment } from '@/components/growth/format';
 import { api, isApiClientError } from '@/lib/api-client';
-import type { PaymentDto } from '@tawla/shared';
+import type { PaymentDto } from '@ordery/shared';
 import { PlacementPreview } from './placement-preview';
 import {
   BOOST_DURATION_LIST,

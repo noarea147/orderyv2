@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
   toast,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { BellRing, ReceiptText } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';

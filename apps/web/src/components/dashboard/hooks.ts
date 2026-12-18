@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query';
-import { toast } from '@tawla/ui';
+import { toast } from '@ordery/ui';
 import { useTranslations } from 'next-intl';
 import { useCallback } from 'react';
 import { api, errorMessageKey, isApiClientError } from '@/lib/api-client';

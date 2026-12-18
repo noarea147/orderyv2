@@ -1,7 +1,7 @@
 import { env } from './env';
 
 /**
- * Public origin a request was addressed to (`https://tawla.tn`), honouring reverse-proxy headers.
+ * Public origin a request was addressed to (`https://ordery.app`), honouring reverse-proxy headers.
  * Falls back to `NEXT_PUBLIC_APP_URL`. Use it to build absolute URLs that must work on whatever
  * host the user is on (LAN IP in dev, preview deployments).
  */

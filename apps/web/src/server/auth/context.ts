@@ -2,7 +2,7 @@
  * Who is calling: session user + everything RBAC needs (owned businesses, staff roles).
  * Works for cookie sessions (web) and `Authorization: Bearer` tokens (mobile) alike.
  */
-import { prisma } from '@tawla/db';
+import { prisma } from '@ordery/db';
 import {
   GUEST,
   toLocale,
@@ -12,7 +12,7 @@ import {
   type StaffRole,
   type UserRole,
   type VenueStatus,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import { auth } from './auth';
 
 export interface AuthUser {
@@ -59,7 +59,7 @@ export interface AuthContext {
   session: { id: string; expiresAt: Date; impersonatedBy: string | null } | null;
   /** How the request authenticated. */
   via: 'cookie' | 'bearer' | 'none';
-  /** The `Actor` to feed `can()` of `@tawla/shared`. */
+  /** The `Actor` to feed `can()` of `@ordery/shared`. */
   actor: Actor;
   memberships: Memberships;
   isAdmin: boolean;

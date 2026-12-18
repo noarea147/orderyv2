@@ -1,4 +1,4 @@
-import { idSchema, localeSchema, queryBoolean } from '@tawla/shared';
+import { idSchema, localeSchema, queryBoolean } from '@ordery/shared';
 import { z } from 'zod';
 import { requireVenueAccess, route } from '@/server/api';
 import { renderQrSheet, safeFilename } from '@/server/biz/tables';

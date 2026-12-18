@@ -7,7 +7,7 @@ import { EmptyState } from '@/components/ui';
 import { resolveQrToken } from '@/lib/qr';
 import { colors } from '@/theme';
 
-/** Deep link `tawla://q/<token>` and universal link `https://<domain>/q/<token>`. */
+/** Deep link `ordery://q/<token>` and universal link `https://<domain>/q/<token>`. */
 export default function QrLink() {
   const { token } = useLocalSearchParams<{ token: string }>();
   const { t } = useTranslation();

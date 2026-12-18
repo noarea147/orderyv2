@@ -1,4 +1,4 @@
-import { idSchema, reorderResponseSchema } from '@tawla/shared';
+import { idSchema, reorderResponseSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { route } from '@/server/api';
 import { accessTokenOf, loadOrderForViewer } from '@/server/orders/access';

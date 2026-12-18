@@ -1,4 +1,4 @@
-import { TIME_ZONE, formatTND, type Locale } from '@tawla/shared';
+import { TIME_ZONE, formatTND, type Locale } from '@ordery/shared';
 
 export const money = (millimes: number, locale: Locale): string => formatTND(millimes, locale);
 

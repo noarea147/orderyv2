@@ -43,7 +43,7 @@ the URL. Map (`explore-map.tsx`, client only via `next/dynamic`): OSM tiles, sup
   `listVenueReviews` (first page + summary + my review) + `listVenueEvents`. Unknown / unpublished venue →
   `notFound()` for everybody except owner/staff/admin, who see a "preview" banner (page `noindex`).
 - Metadata: localized title/description, canonical, hreflang (`/fr|ar|en/v/<slug>`, `x-default` `/v/<slug>`),
-  Open Graph + Twitter card, App Links (`tawla://venue/<slug>`).
+  Open Graph + Twitter card, App Links (`ordery://venue/<slug>`).
 - JSON-LD: `buildVenueJsonLd({ venue, menus, url, locale })` + `breadcrumbJsonLd(items)` serialized with
   `serializeJsonLd` (escapes `<`, `>`, `&`, U+2028/9). Type from `SCHEMA_ORG_TYPE[types[0]]`
   (`CafeOrCoffeeShop` / `Restaurant` / `Bakery`), address + geo, `openingHoursSpecification` (weekly ranges grouped,
@@ -87,6 +87,6 @@ the URL. Map (`explore-map.tsx`, client only via `next/dynamic`): OSM tiles, sup
   seeded main venue), listing params (valid / invalid / free-text neighborhoods, paths, alternates, combos from
   DB round-trip), explore query tolerance.
 - Manual (dev server on :3104, own DB): `/`, `/explore`, `/v/cafe-jasmin-du-lac` (fr/ar/en; `<html lang="ar" dir="rtl">`
-  with cookie `tawla_locale=ar`, one JSON-LD block), `/ar/v/<slug>`, listing pages, pricing, legal, sitemap (234
+  with cookie `ordery_locale=ar`, one JSON-LD block), `/ar/v/<slug>`, listing pages, pricing, legal, sitemap (234
   URLs), robots, OG PNGs; filter chips update the URL and results; review edit through the UI saved; no
   horizontal overflow at 375 px.

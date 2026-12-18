@@ -2,7 +2,7 @@
  * Business side reads: the live board (active orders + recently served + service requests +
  * the ordering toggles) and the order history with filters and CSV export.
  */
-import { prisma, readOrderOptions, readTranslations, type Prisma } from '@tawla/db';
+import { prisma, readOrderOptions, readTranslations, type Prisma } from '@ordery/db';
 import {
   orderItemName,
   orderOptionName,
@@ -12,13 +12,13 @@ import {
   translate,
   type Locale,
   type OrderHistoryQuery,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import { encodeCursor, prismaCursor } from '../pagination';
 import { planHasOrdering } from '../public/venue';
 import { ON_BOARD_WHERE, ORDER_INCLUDE, toOrderDto, type OrderRow, type OrderView } from './dto';
 import { listServiceRequests, type ServiceRequestDto } from './service-requests';
 
-/** Served orders stay in the last column this long. */
+/** Settled orders stay visible this long. Uncollected cash stays on the register. */
 export const SERVED_VISIBLE_MS = 3 * 3600_000;
 
 export interface BoardSettings {
@@ -72,14 +72,17 @@ export async function loadBoard(venueId: string, now: Date, today: { start: Date
           {
             OR: [
               { status: { in: [...ORDER_ACTIVE_STATUSES] } },
-              { status: 'served', closedAt: { gte: new Date(now.getTime() - SERVED_VISIBLE_MS) } },
+              { status: 'served', OR: [
+                { closedAt: { gte: new Date(now.getTime() - SERVED_VISIBLE_MS) } },
+                { paymentStatus: 'pending', paymentMethod: 'cash' },
+              ] },
             ],
           },
         ],
       },
       include: ORDER_INCLUDE,
+      // Old served tickets must never crowd new orders out of a busy station.
       orderBy: { createdAt: 'asc' },
-      take: 300,
     }),
     listServiceRequests(venueId, now),
     prisma.order.aggregate({

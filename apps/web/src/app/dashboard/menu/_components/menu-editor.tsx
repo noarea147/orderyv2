@@ -22,7 +22,7 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ITEM_TAG_LABELS, formatTND, labelOf, type Locale } from '@tawla/shared';
+import { ITEM_TAG_LABELS, formatTND, labelOf, type Locale } from '@ordery/shared';
 import {
   Badge,
   Button,
@@ -49,7 +49,7 @@ import {
   TabsTrigger,
   cn,
   toast,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import {
   AlertTriangle,
   Calculator,

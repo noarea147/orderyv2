@@ -1,4 +1,4 @@
-import { boostQuoteSchema } from '@tawla/shared';
+import { boostQuoteSchema } from '@ordery/shared';
 import { requireVenueAccess, route } from '@/server/api';
 import { quote } from '@/server/boosts/service';
 

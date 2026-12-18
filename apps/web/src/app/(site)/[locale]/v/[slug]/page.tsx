@@ -1,4 +1,4 @@
-import { isLocale } from '@tawla/shared';
+import { isLocale } from '@ordery/shared';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { VenuePage, venueMetadata } from '@/components/web/venue/venue-page';

@@ -1,6 +1,6 @@
 'use client';
 
-import { formatTND, type Locale } from '@tawla/shared';
+import { formatTND, type Locale } from '@ordery/shared';
 import {
   Badge,
   Button,
@@ -18,7 +18,7 @@ import {
   TableHeader,
   TableRow,
   toast,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { Camera, Download, FileSpreadsheet, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
@@ -132,7 +132,7 @@ export function MenuImport({ venueId, mode, menuId, allowReplace = false, onDone
       <div className="flex flex-wrap items-center gap-2">
         {mode === 'csv' ? (
           <Button asChild variant="outline">
-            <a href={`/api/v1/biz/venues/${venueId}/import/csv-template`} download="tawla-menu.csv">
+            <a href={`/api/v1/biz/venues/${venueId}/import/csv-template`} download="ordery-menu.csv">
               <Download aria-hidden="true" />
               {t('onboarding.downloadTemplate')}
             </a>

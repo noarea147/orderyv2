@@ -1,4 +1,4 @@
-import { idSchema, localeSchema, queryBoolean, toLocale } from '@tawla/shared';
+import { idSchema, localeSchema, queryBoolean, toLocale } from '@ordery/shared';
 import { z } from 'zod';
 import { route } from '@/server/api';
 import { safeName } from '@/server/physical-menu/admin';

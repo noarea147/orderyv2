@@ -3,8 +3,8 @@
  * cancellation, per-item "unavailable", cash confirmation. Each change is a guarded update
  * (`where status = <from>`), then broadcast on SSE and notified to the customer.
  */
-import { prisma, type OrderStatus, type Prisma } from '@tawla/db';
-import { canTransitionOrder, ORDER_CUSTOMER_CANCELLABLE, translate } from '@tawla/shared';
+import { prisma, type OrderStatus, type Prisma } from '@ordery/db';
+import { canTransitionOrder, ORDER_CUSTOMER_CANCELLABLE, translate } from '@ordery/shared';
 import { audit } from '../audit';
 import type { AuthContext } from '../auth/context';
 import { ApiError } from '../errors';

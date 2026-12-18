@@ -1,5 +1,5 @@
-import { APP_NAME, SUPPORT_EMAIL } from '@tawla/shared';
-import { Button } from '@tawla/ui';
+import { APP_NAME, SUPPORT_EMAIL } from '@ordery/shared';
+import { Button } from '@ordery/ui';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';

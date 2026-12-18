@@ -1,24 +1,24 @@
-# Contract — `@tawla/shared`
+# Contract — `@ordery/shared`
 
 Pure TypeScript, consumed **as source** (no build). Everything is re-exported from the root:
 
 ```ts
-import { formatTND, getOpenStatus, can, venueCreateSchema, translate } from '@tawla/shared';
+import { formatTND, getOpenStatus, can, venueCreateSchema, translate } from '@ordery/shared';
 ```
 
-Sub-paths (same code, smaller import graph): `@tawla/shared/constants`, `/money`, `/time`, `/geo`, `/ranking`,
+Sub-paths (same code, smaller import graph): `@ordery/shared/constants`, `/money`, `/time`, `/geo`, `/ranking`,
 `/price-level`, `/plans`, `/boosts`, `/physical-menu`, `/rbac`, `/profanity`, `/rrule`, `/qr`, `/text`, `/i18n`,
 `/validation`, and the catalogs `/i18n/fr.json`, `/i18n/ar.json`, `/i18n/en.json`.
 
 **Setup per consumer**
 
-- Next.js: `transpilePackages: ['@tawla/shared']`.
+- Next.js: `transpilePackages: ['@ordery/shared']`.
 - Expo: nothing special (Metro resolves `exports`; `main`/`react-native` fields also point at `src/index.ts`).
   Import `react-native-get-random-values` once before calling `generateQrToken`/`randomToken`.
 - i18next: `interpolation: { prefix: '{', suffix: '}', escapeValue: false }`.
-- Dependency: `"@tawla/shared": "workspace:*"`. Runtime dep: `zod ~3.24` (v3 API).
+- Dependency: `"@ordery/shared": "workspace:*"`. Runtime dep: `zod ~3.24` (v3 API).
 
-Scripts: `pnpm --filter @tawla/shared lint | typecheck | test` (Vitest, 137 tests).
+Scripts: `pnpm --filter @ordery/shared lint | typecheck | test` (Vitest, 137 tests).
 
 Conventions: money = integer **millimes**; weekday **0 = Sunday**; times `HH:MM`; local dates `YYYY-MM-DD`
 (Africa/Tunis); enum codes `snake_case`.
@@ -29,7 +29,7 @@ Conventions: money = integer **millimes**; weekday **0 = Sunday**; times `HH:MM`
 
 **domain.ts**
 
-- `APP_NAME = 'Tawla'`, `APP_NAME_AR`, `APP_SCHEME = 'tawla'`, `CURRENCY = 'TND'`, `TIME_ZONE = 'Africa/Tunis'`
+- `APP_NAME = 'Ordery'`, `APP_NAME_AR`, `APP_SCHEME = 'ordery'`, `CURRENCY = 'TND'`, `TIME_ZONE = 'Africa/Tunis'`
 - `USER_ROLES` (`customer|admin`) → `UserRole`; `STAFF_ROLES` (`manager|waiter|editor`) → `StaffRole`
 - `VENUE_STATUSES` (`draft|published|suspended`) → `VenueStatus`; `PRICE_LEVELS` → `PriceLevel` (1–4)
 - `REVIEW_STATUSES` (`visible|hidden|flagged`), `REVIEW_MAX_PHOTOS = 5`, `REVIEW_MAX_TEXT_LENGTH = 2000`,
@@ -278,8 +278,8 @@ banned? }`, `GUEST`
 `generateQrToken(): string` (22 URL-safe chars, 128 random bits), `isQrToken(v)`, `randomToken(byteLength = 16)`,
 `bytesToBase64Url(bytes)`, `qrUrl(baseUrl, token)` → `https://…/q/<token>`, `venueUrl(baseUrl, slug)`,
 `deepLinks.venue(slug)` / `deepLinks.qr(token)`,
-`parseTawlaLink(input): { kind: 'qr', qrToken } | { kind: 'venue', slug } | null` (app scanner + deep links;
-accepts `tawla://…`, `https://<host>/q/<token>`, `/v/<slug>`, optional locale prefix).
+`parseOrderyLink(input): { kind: 'qr', qrToken } | { kind: 'venue', slug } | null` (app scanner + deep links;
+accepts `ordery://…`, `https://<host>/q/<token>`, `/v/<slug>`, optional locale prefix).
 
 ## i18n (`src/i18n.ts` + `i18n/{fr,ar,en}.json`)
 

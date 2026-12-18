@@ -1,5 +1,5 @@
-import { Prisma, prisma } from '@tawla/db';
-import { idSchema, venueUpdateSchema } from '@tawla/shared';
+import { Prisma, prisma } from '@ordery/db';
+import { idSchema, venueUpdateSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { ApiError, audit, diffOf, requireVenueAccess, route } from '@/server/api';
 import { roleAt } from '@/server/biz/common';

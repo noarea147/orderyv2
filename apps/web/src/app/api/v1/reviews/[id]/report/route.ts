@@ -1,4 +1,4 @@
-import { idSchema, reviewReportSchema } from '@tawla/shared';
+import { idSchema, reviewReportSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { RATE_LIMITS, route } from '@/server/api';
 import { reportReview } from '@/server/public/reviews';

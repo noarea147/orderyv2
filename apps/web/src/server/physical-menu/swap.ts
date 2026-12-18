@@ -3,8 +3,8 @@
  * digital prices again, the running tile count against the spare kit, "mark synced", the
  * printable guide and refill kits.
  */
-import { prisma, readTileCounts, type Prisma } from '@tawla/db';
-import { renderSwapGuidePdf, renderTileSheetPdf, resolveTileMm } from '@tawla/pdf';
+import { prisma, readTileCounts, type Prisma } from '@ordery/db';
+import { renderSwapGuidePdf, renderTileSheetPdf, resolveTileMm } from '@ordery/pdf';
 import {
   PHYSICAL_MENU_SYNC_STATUSES,
   TILE_CHARS,
@@ -21,7 +21,7 @@ import {
   type PriceSlotFormat,
   type ShippingAddress,
   type TileCounts,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import type { AuthContext } from '../auth/context';
 import { audit } from '../audit';
 import { ApiError } from '../errors';

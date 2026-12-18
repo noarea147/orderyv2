@@ -1,4 +1,4 @@
-import { orderCreateSchema } from '@tawla/shared';
+import { orderCreateSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { RATE_LIMITS, route } from '@/server/api';
 import { enforceRateLimit } from '@/server/rate-limit';
@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
 const body = orderCreateSchema.and(
   z.object({
     /**
-     * Where Konnect sends the payer back (site path or `tawla://` link); `{orderId}` and `{accessToken}`
+     * Where Konnect sends the payer back (site path or `ordery://` link); `{orderId}` and `{accessToken}`
      * are filled in. Default: the QR order page.
      */
     returnUrl: z.string().trim().max(500).nullish(),
@@ -20,7 +20,7 @@ const body = orderCreateSchema.and(
 );
 
 export const POST = route({
-  summary: 'Place an order (guest with name + phone, or signed-in customer)',
+  summary: 'Place a table order by QR or a pickup order (guest pickup requires name and phone)',
   description:
     'Prices are recomputed server-side from the menu. Send an `Idempotency-Key` header (or `idempotencyKey`) so retries never create a second order. Konnect orders return `paymentUrl` (redirect the customer); cash orders are paid at the counter. The response carries `accessToken`: keep it to read / stream the order as a guest.',
   tags: ['orders'],

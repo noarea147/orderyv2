@@ -10,10 +10,10 @@
   package's JS wrapper so the server can run detached, be stopped from another process and report status. Cluster
   in `./.pgdata`, `--locale=C --encoding=UTF8`, scram-sha-256, `timezone=UTC`, listening on localhost only.
 - **Visual C++ runtime workaround.** This machine has no `vcruntime140.dll`, so `postgres.exe` exited with
-  0xC0000135. The scripts prepend `<repo>/.tools/vcruntime` (gitignored) or `TAWLA_VCRUNTIME_DIR` to `PATH` and
+  0xC0000135. The scripts prepend `<repo>/.tools/vcruntime` (gitignored) or `ORDERY_VCRUNTIME_DIR` to `PATH` and
   print a clear message when the DLLs are missing. No admin rights or system-wide install needed.
 - **Enums vs strings.** Closed lifecycle sets (statuses, order type, payment method/purpose, boost type, plan code,
-  …) are native Postgres enums whose values equal the snake_case codes in `@tawla/shared`; a test compares both
+  …) are native Postgres enums whose values equal the snake_case codes in `@ordery/shared`; a test compares both
   lists. Admin-editable catalogs (venue types, amenities, tags, allergens, governorates, sizes, materials) are
   `String` / `String[]`, validated by shared zod schemas, so the admin can add entries without a migration.
   `User.role` is a string because Better Auth's admin plugin writes it.
@@ -46,7 +46,7 @@
   several cheap drinks sections. The out-of-sync demo uses shared `priceToTiles` / `computeDigitKit` and is checked
   with `planSwapGuide`; the Mojito change `9,500 → 10,500` fits because the slot has 2 dinar digits.
   PDFs are not pre-generated (`pdfUrl` null) — the API renders them on demand. Images are picsum URLs.
-- **Tests use a separate `tawla_test` database** on the same server, created/migrated/seeded in Vitest global
+- **Tests use a separate `ordery_test` database** on the same server, created/migrated/seeded in Vitest global
   setup; the embedded server is started (and stopped afterwards) only if nothing was listening.
 - **Migration**: a single `init` migration. It was regenerated with `prisma migrate diff --from-empty` after the
   schema settled (Prisma refuses `migrate reset` from an AI agent without the user's consent, so the dev database

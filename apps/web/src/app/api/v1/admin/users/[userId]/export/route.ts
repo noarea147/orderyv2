@@ -1,4 +1,4 @@
-import { idSchema } from '@tawla/shared';
+import { idSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { authorize, route } from '@/server/api';
 import { adminExportUser } from '@/server/admin/users';
@@ -17,7 +17,7 @@ export const GET = route({
     return new Response(JSON.stringify(data, null, 2), {
       headers: {
         'content-type': 'application/json; charset=utf-8',
-        'content-disposition': `attachment; filename="tawla-user-${params.userId}.json"`,
+        'content-disposition': `attachment; filename="ordery-user-${params.userId}.json"`,
         'cache-control': 'no-store',
       },
     });

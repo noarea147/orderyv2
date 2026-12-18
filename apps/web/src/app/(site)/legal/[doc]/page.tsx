@@ -1,4 +1,4 @@
-import { APP_NAME } from '@tawla/shared';
+import { APP_NAME } from '@ordery/shared';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';

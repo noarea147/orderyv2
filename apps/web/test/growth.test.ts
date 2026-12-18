@@ -3,8 +3,8 @@
  * time + home feed), banners (submit → approve → pay → active), subscription (upgrade via payment,
  * downgrade blockers) and analytics aggregation on fixed data.
  */
-import { prisma } from '@tawla/db';
-import { areaScopeKey, DEFAULT_PLAN_LIMITS } from '@tawla/shared';
+import { prisma } from '@ordery/db';
+import { areaScopeKey, DEFAULT_PLAN_LIMITS } from '@ordery/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import '@/server/payments/hooks';
 import { GET as homeRoute } from '@/app/api/v1/home/route';
@@ -24,7 +24,7 @@ import { expireBoosts } from '@/server/boosts/service';
 import { settlePayment } from '@/server/payments';
 import { ORIGIN, call, seededUserId, tokenFor, uploadedImage, type ErrorBody, type UserKey } from './helpers';
 
-const NOW_HEADER = 'x-tawla-now';
+const NOW_HEADER = 'x-ordery-now';
 /** A moment after the seed (2026-11-18) where the tests own the calendar. */
 const T0 = new Date('2026-11-20T09:00:00.000Z');
 const at = (d: Date) => ({ [NOW_HEADER]: d.toISOString() });
@@ -357,7 +357,7 @@ describe('sponsored banners', () => {
     expect(Number.isInteger(res.body.priceMillimes)).toBe(true);
     createdBannerIds.push(res.body.id);
 
-    const admin = await prisma.user.findFirstOrThrow({ where: { email: 'admin@tawla.local' } });
+    const admin = await prisma.user.findFirstOrThrow({ where: { email: 'admin@ordery.local' } });
     const approved = await approveBanner(res.body.id, { priceMillimes: 35_000, actor: { id: admin.id, label: 'admin' }, now: T0 });
     expect(approved.status).toBe('approved');
     expect(approved.paymentId).toBeTruthy();

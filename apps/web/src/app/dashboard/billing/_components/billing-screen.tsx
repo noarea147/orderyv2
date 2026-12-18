@@ -1,7 +1,7 @@
 'use client';
 
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { PaymentDto } from '@tawla/shared';
+import type { PaymentDto } from '@ordery/shared';
 import {
   Badge,
   Button,
@@ -23,7 +23,7 @@ import {
   TableRow,
   toast,
   type BadgeProps,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { Check, Download, Minus, Receipt } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Suspense, useState } from 'react';

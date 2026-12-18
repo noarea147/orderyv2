@@ -1,4 +1,4 @@
-import { paginationQuerySchema } from '@tawla/shared';
+import { paginationQuerySchema } from '@ordery/shared';
 import { route } from '@/server/api';
 import { requestLocale } from '@/server/public/context';
 import { listMyReviews } from '@/server/public/reviews';

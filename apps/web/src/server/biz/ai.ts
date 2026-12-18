@@ -4,7 +4,7 @@
  * the dashboard hides the buttons through `GET /biz/ai/status`.
  */
 import Anthropic from '@anthropic-ai/sdk';
-import { ITEM_TAGS, importedMenuSchema, type ImportedMenu, type Locale } from '@tawla/shared';
+import { ITEM_TAGS, importedMenuSchema, type ImportedMenu, type Locale } from '@ordery/shared';
 import { z } from 'zod';
 import { ApiError } from '../errors';
 import { env } from '../env';

@@ -1,5 +1,5 @@
-import type { MenuDto, MenuItemDto, OptionDto, VariantDto } from '@tawla/shared';
-import { normalizeText, pickTranslation } from '@tawla/shared';
+import type { MenuDto, MenuItemDto, OptionDto, VariantDto } from '@ordery/shared';
+import { normalizeText, pickTranslation } from '@ordery/shared';
 
 export function itemName(item: Pick<MenuItemDto, 'name'>, locale: string): string {
   return pickTranslation(item.name, locale);

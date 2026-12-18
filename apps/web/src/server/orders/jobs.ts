@@ -4,7 +4,7 @@
  * lasts 30) its payment is reconciled once more with the provider and, still unpaid, settled
  * `cancelled` — the order payment hook then cancels the order (it never reached the board).
  */
-import { prisma } from '@tawla/db';
+import { prisma } from '@ordery/db';
 import { log } from '../logger';
 import { reconcilePayment, settlePayment } from '../payments';
 

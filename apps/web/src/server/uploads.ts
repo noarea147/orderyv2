@@ -3,8 +3,8 @@
  * fields sent by clients are only accepted when they point at such an image, and stored files are
  * only deleted on behalf of the people who own them. URLs are never trusted on their own.
  */
-import { prisma, readImage, type Prisma } from '@tawla/db';
-import type { ImageVariants } from '@tawla/shared';
+import { prisma, readImage, type Prisma } from '@ordery/db';
+import type { ImageVariants } from '@ordery/shared';
 import { ApiError } from './errors';
 import { log } from './logger';
 import { getStorage, keyFromUrl } from './storage';

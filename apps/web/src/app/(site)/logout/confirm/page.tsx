@@ -1,4 +1,4 @@
-import { Button } from '@tawla/ui';
+import { Button } from '@ordery/ui';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';

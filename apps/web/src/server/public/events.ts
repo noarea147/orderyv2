@@ -3,7 +3,7 @@
  * Recurring events (RRULE) are expanded in the window; each event appears once, with its next
  * (or current) occurrence. Live `event_highlight` boosts for the area come first, flagged sponsored.
  */
-import { type Prisma, prisma, readImage } from '@tawla/db';
+import { type Prisma, prisma, readImage } from '@ordery/db';
 import {
   boundingBox,
   expandOccurrences,
@@ -12,7 +12,7 @@ import {
   type EventDto,
   type EventListQuery,
   type LatLng,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import { ApiError } from '../errors';
 import { decodeOffset, paginateOffset } from '../pagination';
 import { boostsForArea, liveBoosts, recordImpressions } from './boosts';

@@ -8,7 +8,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 

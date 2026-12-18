@@ -125,7 +125,7 @@ BulkPriceResult = { preview: boolean, rows: { itemId, variantId|null, name, oldM
 ```
 
 Bulk price: `mode: 'percent' | 'amount'`, `value` (percent −90…500 or signed millimes), `roundTo: 100 | 500 | null`
-(nearest, half up), `includeVariants` (default true). Rounding is `applyBulkPriceUpdate` of `@tawla/shared`.
+(nearest, half up), `includeVariants` (default true). Rounding is `applyBulkPriceUpdate` of `@ordery/shared`.
 
 **Side effects of every menu write**: `Venue.menuUpdatedAt` = now, `Venue.priceLevel` re-derived (median of
 section medians; items with variants count with their cheapest variant), `MenuItem.searchText` refreshed.
@@ -205,7 +205,7 @@ only when the venue is published and the event is not over. Server helpers: `not
 | `POST /biz/tables/:tableId/regenerate-token`                              |                                                           | `TableDto` with a new token                                                                                |
 | `GET /biz/tables/:tableId/qr.svg?download=1`                              |                                                           | `image/svg+xml`                                                                                            |
 | `GET /biz/venues/:venueId/qr.svg?download=1`                              |                                                           | general venue QR (no table)                                                                                |
-| `GET /biz/venues/:venueId/tables/qr.pdf?tableIds=a,b&venueQr=1&locale=fr` | `venueQr` default true                                    | `application/pdf` A4 grid (`renderTableQrSheetPdf`; logo converted to PNG; "Tawla" branding on free plans) |
+| `GET /biz/venues/:venueId/tables/qr.pdf?tableIds=a,b&venueQr=1&locale=fr` | `venueQr` default true                                    | `application/pdf` A4 grid (`renderTableQrSheetPdf`; logo converted to PNG; "Ordery" branding on free plans) |
 
 `TableDto = { id, venueId, label, zone, qrToken /* 22 chars */, qrUrl /* NEXT_PUBLIC_APP_URL/q/<token> */, order, createdAt }`.
 Tables do not require the ordering feature (the QR menu works on every plan).
@@ -293,4 +293,4 @@ photo, event, table, review, staff, invite, specialHours), `venueIdOf.*`, `touch
 
 `apps/web/test/biz-venues.test.ts`, `biz-menu.test.ts`, `biz-import.test.ts`, `biz-operations.test.ts`
 (+ `biz-helpers.ts`: `newOwner(plan)` creates a fresh owner/business/venue so tests never mutate the demo venues).
-Run alongside other agents with `WEB_TEST_DATABASE=<own db> pnpm --filter @tawla/web test`.
+Run alongside other agents with `WEB_TEST_DATABASE=<own db> pnpm --filter @ordery/web test`.

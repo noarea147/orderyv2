@@ -1,4 +1,4 @@
-import { idSchema } from '@tawla/shared';
+import { idSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { authorize, route } from '@/server/api';
 import { refundPayment } from '@/server/admin/refunds';

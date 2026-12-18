@@ -1,6 +1,6 @@
-import { prisma } from '@tawla/db';
-import { SEED_MAIN_VENUE } from '@tawla/db/seed-constants';
-import { reorderChangeText, type ReorderResponse } from '@tawla/shared';
+import { prisma } from '@ordery/db';
+import { SEED_MAIN_VENUE } from '@ordery/db/seed-constants';
+import { reorderChangeText, type ReorderResponse } from '@ordery/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { POST as createRoute } from '@/app/api/v1/orders/route';
 import { GET as getRoute } from '@/app/api/v1/orders/[orderId]/route';
@@ -13,6 +13,9 @@ import { POST as unavailableRoute } from '@/app/api/v1/biz/orders/[orderId]/item
 import { POST as markPaidRoute } from '@/app/api/v1/biz/orders/[orderId]/mark-paid/route';
 import { GET as boardRoute } from '@/app/api/v1/biz/venues/[venueId]/orders/board/route';
 import { GET as historyRoute } from '@/app/api/v1/biz/venues/[venueId]/orders/route';
+import { POST as staffOrder } from '@/app/api/v1/biz/venues/[venueId]/orders/route';
+import { PATCH as moveTable } from '@/app/api/v1/biz/orders/[orderId]/table/route';
+import { sectionMatch, splitAmounts, stationTickets } from '@/app/dashboard/orders/_components/station-logic';
 import { GET as exportRoute } from '@/app/api/v1/biz/venues/[venueId]/orders/export/route';
 import { POST as initRoute } from '@/app/api/v1/payments/[id]/init/route';
 import { POST as serviceRoute } from '@/app/api/v1/service-requests/route';
@@ -61,7 +64,7 @@ function place({ body = {}, as, at = MORNING, headers = {} }: PlaceOptions = {})
   return call<OrderView & ErrorBody>(createRoute, '/api/v1/orders', {
     method: 'POST',
     as,
-    headers: { 'x-tawla-now': at, origin: ORIGIN, ...headers },
+    headers: { 'x-ordery-now': at, origin: ORIGIN, ...headers },
     body: {
       venueId: VENUE,
       type: 'dine_in',
@@ -79,7 +82,7 @@ function patchStatus(orderId: string, status: string, as: UserKey = 'waiter', re
     method: 'PATCH',
     as,
     params: { orderId },
-    headers: { 'x-tawla-now': MORNING },
+    headers: { 'x-ordery-now': MORNING },
     body: { status, ...(reason ? { reason } : {}) },
   });
 }
@@ -90,6 +93,57 @@ beforeAll(() => {
 });
 afterAll(() => {
   process.env.RATE_LIMIT_DISABLED = previousRateLimit;
+});
+
+describe('service stations', () => {
+  it('keeps millime remainders in the split', () => {
+    expect(splitAmounts(10000,3)).toEqual([{count:2,amount:3333},{count:1,amount:3334}]);
+  });
+
+  it('creates a staff ticket once and moves it only from its current table', async () => {
+    const idempotencyKey = newKey();
+    const send = (as: UserKey, changes = {}) =>
+      call<{id:string}>(staffOrder, `/api/v1/biz/venues/${VENUE}/orders`, {
+        method:'POST', as, params:{venueId:VENUE}, headers:{'x-ordery-now':MORNING},
+        body:{ venueId:VENUE, type:'dine_in',qrToken:T1,items:[CAPPUCCINO,EXPRESS],
+          paymentMethod:'cash',idempotencyKey,...changes },
+      });
+    expect((await send('editor')).status).toBe(403);
+    expect((await send('waiter',{paymentMethod:'konnect'})).status).toBe(422);
+    const result=await send('waiter');
+    expect(result.status).toBe(201);
+    expect(result.body).not.toHaveProperty('accessToken');
+    const orderId=result.body.id;
+    expect((await send('waiter')).body.id).toBe(orderId);
+    const row=await prisma.order.findUniqueOrThrow({where:{id:orderId}});
+    expect(row.userId).toBeNull();
+    const target=await prisma.table.findFirstOrThrow({where:{venueId:VENUE,qrToken:{not:T1}}});
+    const transfer=(as:UserKey)=>call<OrderView>(moveTable,`/api/v1/biz/orders/${orderId}/table`,{
+      method:'PATCH',as,params:{orderId},body:{venueId:VENUE,from:row.tableId,to:target.id},
+    });
+    expect((await transfer('editor')).status).toBe(403);
+    const moved=await transfer('waiter');
+    expect(moved.body.table?.id).toBe(target.id);
+    expect((await transfer('waiter')).status).toBe(409);
+    expect(sectionMatch(moved.body,new Set([EXPRESS.itemId]))).toEqual({mixed:true,matches:true});
+    const ready={...moved.body,status:'ready' as const};
+    expect(stationTickets([moved.body,ready],'prep')).toEqual([moved.body]);
+    expect(stationTickets([moved.body,ready],'waiter')[0]).toBe(ready);
+    for (const status of ['accepted','preparing','ready','served']) {
+      const changed = await patchStatus(orderId,status);
+      expect(changed.body.status).toBe(status);
+    }
+    const register = () => call<{orders: OrderView[]}>(boardRoute, `/api/v1/biz/venues/${VENUE}/orders/board`, {
+      as:'manager',params:{venueId:VENUE},headers:{'x-ordery-now':AFTERNOON},
+    });
+    // Five hours later the served ticket is still due. Settlement releases it.
+    expect((await register()).body.orders.some(o=>o.id===orderId)).toBe(true);
+    const paid=await call<OrderView>(markPaidRoute, `/api/v1/biz/orders/${orderId}/mark-paid`, {
+      method:'POST',as:'manager',params:{orderId},
+    });
+    expect(paid.body.paymentStatus).toBe('paid');
+    expect((await register()).body.orders.some(o=>o.id===orderId)).toBe(false);
+  });
 });
 
 describe('pricing (pure)', () => {
@@ -229,7 +283,7 @@ describe('GET /orders/:id/reorder', () => {
   const again = (orderId: string, token?: string, at = MORNING) =>
     call<ReorderResponse & ErrorBody>(reorderRoute, `/api/v1/orders/${orderId}/reorder${token ? `?token=${token}` : ''}`, {
       params: { orderId },
-      headers: { 'x-tawla-now': at },
+      headers: { 'x-ordery-now': at },
     });
 
   it('returns lines that POST /orders accepts, with today’s prices', async () => {
@@ -336,7 +390,16 @@ describe('POST /orders', () => {
   });
 
   it('validates the guest, the table, the hours and the minimum order', async () => {
-    const noPhone = await place({ body: { guestPhone: null } });
+    const table = await place({ body: { guestName: undefined, guestPhone: undefined } });
+    expect(table.status).toBe(201);
+    expect(table.body.table?.label).toBe('T1');
+    expect(table.body.accessToken).toBeTruthy();
+    expect(await prisma.order.findUniqueOrThrow({ where: { id: table.body.id } })).toMatchObject({
+      guestName: null, guestPhone: null, userId: null,
+    });
+    const noName = await place({ body: { type: 'pickup', guestName: null } });
+    expect(noName.status).toBe(422);
+    const noPhone = await place({ body: { type: 'pickup', guestPhone: null } });
     expect(noPhone.status).toBe(422);
     const badPhone = await place({ body: { guestPhone: '+33 6 12 34 56 78' } });
     expect(badPhone.status).toBe(422);
@@ -538,10 +601,10 @@ describe('order board', () => {
   it('opens one Konnect page per app order, returning to the app with the id and token filled in', async () => {
     const order = (
       await place({
-        body: { paymentMethod: 'konnect', returnUrl: 'tawla://order/{orderId}?t={accessToken}' },
+        body: { paymentMethod: 'konnect', returnUrl: 'ordery://order/{orderId}?t={accessToken}' },
       })
     ).body;
-    const returnUrl = `tawla://order/${order.id}?t=${encodeURIComponent(order.accessToken!)}`;
+    const returnUrl = `ordery://order/${order.id}?t=${encodeURIComponent(order.accessToken!)}`;
     const stored = await prisma.payment.findUniqueOrThrow({ where: { id: order.paymentId! } });
     expect(stored.meta).toMatchObject({ returnUrl });
 
@@ -553,7 +616,7 @@ describe('order board', () => {
         method: 'POST',
         body: { returnUrl },
         params: { id: order.paymentId! },
-        headers: { 'x-tawla-now': MORNING },
+        headers: { 'x-ordery-now': MORNING },
       },
     );
     expect(again.status).toBe(200);
@@ -568,7 +631,7 @@ describe('order board', () => {
         await call<{ orders: OrderView[] }>(boardRoute, `/api/v1/biz/venues/${VENUE}/orders/board`, {
           as: 'waiter',
           params: { venueId: VENUE },
-          headers: { 'x-tawla-now': MORNING },
+          headers: { 'x-ordery-now': MORNING },
         })
       ).body.orders;
     expect((await board()).some((o) => o.id === order.id)).toBe(false);

@@ -1,4 +1,4 @@
-import { formatTND } from '@tawla/shared';
+import { formatTND } from '@ordery/shared';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { listRefundsDue } from '@/server/admin/refunds';

@@ -9,7 +9,7 @@ declare module 'heic-convert' {
   export default function convert(options: ConvertOptions): Promise<ArrayBuffer>;
 }
 
-declare module '@tawla/ui/tailwind-preset' {
+declare module '@ordery/ui/tailwind-preset' {
   const preset: Record<string, unknown>;
   export default preset;
 }

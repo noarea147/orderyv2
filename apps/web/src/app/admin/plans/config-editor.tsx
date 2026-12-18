@@ -1,6 +1,6 @@
 'use client';
 
-import { BOOST_DURATIONS_DAYS, BOOST_TYPES, currencySymbol, type BoostType, type PlanFeature, type PlanLimits } from '@tawla/shared';
+import { BOOST_DURATIONS_DAYS, BOOST_TYPES, currencySymbol, type BoostType, type PlanFeature, type PlanLimits } from '@ordery/shared';
 import {
   Badge,
   Button,
@@ -17,7 +17,7 @@ import {
   Skeleton,
   Switch,
   toast,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';

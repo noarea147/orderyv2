@@ -5,8 +5,8 @@ import {
   parseRRule,
   type EventDto,
   type Locale,
-} from '@tawla/shared';
-import { Badge, Button, EmptyState } from '@tawla/ui';
+} from '@ordery/shared';
+import { Badge, Button, EmptyState } from '@ordery/ui';
 import { CalendarDays, Clock, Repeat } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';

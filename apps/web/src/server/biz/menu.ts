@@ -12,7 +12,7 @@ import {
   type ItemOption,
   type ItemVariant,
   type MenuItem,
-} from '@tawla/db';
+} from '@ordery/db';
 import {
   applyBulkPriceUpdate,
   isMenuActive,
@@ -21,7 +21,7 @@ import {
   type ItemUpdateInput,
   type OptionInput,
   type VariantInput,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import { assertPlanLimit, getVenuePlan } from '../plan';
 import { ApiError } from '../errors';
 import { markPhysicalMenusOutOfSync } from '../physical-menu-sync';

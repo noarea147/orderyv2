@@ -1,4 +1,4 @@
-import { PAPER_SIZES_MM, PRINT_BLEED_MM, type PhysicalMenuSize } from '@tawla/shared';
+import { PAPER_SIZES_MM, PRINT_BLEED_MM, type PhysicalMenuSize } from '@ordery/shared';
 
 /** PDF points per millimetre (1 pt = 1/72 in). */
 export const PT_PER_MM = 72 / 25.4;

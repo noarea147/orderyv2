@@ -1,0 +1,37 @@
+server {
+    listen 80;
+    listen [::]:80;
+    server_name ordery.tn www.ordery.tn;
+    location ^~ /.well-known/acme-challenge/ { root /var/www/certbot; }
+    location / { return 301 https://ordery.tn$request_uri; }
+}
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name www.ordery.tn;
+    ssl_certificate /etc/letsencrypt/live/ordery.tn/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/ordery.tn/privkey.pem;
+    return 301 https://ordery.tn$request_uri;
+}
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name ordery.tn;
+    ssl_certificate /etc/letsencrypt/live/ordery.tn/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/ordery.tn/privkey.pem;
+    client_max_body_size 25m;
+    # The current SMS provider only writes codes to the development console.
+    location ^~ /api/v1/auth/phone-number/ { return 503; }
+    location / {
+        proxy_pass http://127.0.0.1:3220;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host ordery.tn;
+        proxy_set_header X-Forwarded-Host ordery.tn;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_buffering off;
+        proxy_read_timeout 3600s;
+    }
+}

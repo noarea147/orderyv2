@@ -1,21 +1,21 @@
-# Contract — `@tawla/db`
+# Contract — `@ordery/db`
 
 Prisma **7.10** (`prisma-client` generator, **no Rust query engine**: `@prisma/adapter-pg` + `pg`) on PostgreSQL 16.
 Consumed **as source** (`main` → `src/index.ts`); the generated client lives in `packages/db/src/generated/prisma`
 (gitignored, produced by `prisma generate`, which runs on `postinstall`).
 
 ```ts
-import { prisma, Prisma, OrderStatus, type Venue, readTranslations, getPricingConfig } from '@tawla/db';
+import { prisma, Prisma, OrderStatus, type Venue, readTranslations, getPricingConfig } from '@ordery/db';
 ```
 
 **Setup per consumer**
 
-- Dependency: `"@tawla/db": "workspace:*"`.
-- Next.js: `transpilePackages: ['@tawla/db', '@tawla/shared']` and
-  `serverExternalPackages: ['pg', '@prisma/adapter-pg']` (keep `pg` out of the bundle). Never import `@tawla/db`
+- Dependency: `"@ordery/db": "workspace:*"`.
+- Next.js: `transpilePackages: ['@ordery/db', '@ordery/shared']` and
+  `serverExternalPackages: ['pg', '@prisma/adapter-pg']` (keep `pg` out of the bundle). Never import `@ordery/db`
   from client components or the Edge runtime (it needs `node:` APIs) — for enum values in client code use the
-  constants of `@tawla/shared` (identical values, a test enforces it).
-- `DATABASE_URL` must be in `process.env` **before** `@tawla/db` is imported (the root `.env` is the source of
+  constants of `@ordery/shared` (identical values, a test enforces it).
+- `DATABASE_URL` must be in `process.env` **before** `@ordery/db` is imported (the root `.env` is the source of
   truth; Prisma CLI commands of this package load it themselves through `prisma.config.ts`).
 - Better Auth: `prismaAdapter(prisma, { provider: 'postgresql' })` — see "Auth tables" below.
 
@@ -31,7 +31,7 @@ Root (`pnpm <script>`) → forwarded to this package:
 | `pnpm db:bootstrap`       | reference data of a real platform: plans, pricing config, catalog, neighborhoods, templates (each only when its table is empty), missing Ramadan periods; `--admin <email>` gives the admin role |
 | `pnpm db:reset`           | `prisma migrate reset --force` + seed (see the warning below)                                        |
 
-Package only (`pnpm --filter @tawla/db <script>`):
+Package only (`pnpm --filter @ordery/db <script>`):
 
 | Script             | What it does                                                             |
 | ------------------ | ------------------------------------------------------------------------ |
@@ -48,14 +48,14 @@ Notes for agents and CI:
 - `pnpm db:reset` / `prisma migrate reset` is **refused by Prisma when run by an AI agent** without the user's
   explicit consent. Agents that need clean data should run `pnpm db:seed` (it truncates everything first).
   If the schema changes, add a migration with `db:migrate:dev`.
-- `pnpm --filter @tawla/db test` never touches the dev database: it creates/migrates/seeds a separate
-  `tawla_test` database on the same server, and starts (then stops) the embedded server itself when nothing is
+- `pnpm --filter @ordery/db test` never touches the dev database: it creates/migrates/seeds a separate
+  `ordery_test` database on the same server, and starts (then stops) the embedded server itself when nothing is
   listening on the `DATABASE_URL` port.
 - Windows without the Visual C++ runtime: put `vcruntime140.dll`, `vcruntime140_1.dll`, `msvcp140.dll` (x64) in
-  `<repo>/.tools/vcruntime` (gitignored) or set `TAWLA_VCRUNTIME_DIR`. **Already done on this machine.**
+  `<repo>/.tools/vcruntime` (gitignored) or set `ORDERY_VCRUNTIME_DIR`. **Already done on this machine.**
 
-Env vars: `DATABASE_URL` (required at runtime; default `postgresql://tawla:tawla@localhost:5432/tawla?schema=public`),
-optional `DATABASE_POOL_MAX` (10), `PRISMA_LOG_QUERIES=1`, `TAWLA_PGDATA`, `TAWLA_VCRUNTIME_DIR`,
+Env vars: `DATABASE_URL` (required at runtime; default `postgresql://ordery:ordery@localhost:5432/ordery?schema=public`),
+optional `DATABASE_POOL_MAX` (10), `PRISMA_LOG_QUERIES=1`, `ORDERY_PGDATA`, `ORDERY_VCRUNTIME_DIR`,
 `SEED_ALLOW_PRODUCTION=1` (the seed refuses `NODE_ENV=production` otherwise).
 
 ## Exports (`src/index.ts`)
@@ -65,7 +65,7 @@ optional `DATABASE_POOL_MAX` (10), `PRISMA_LOG_QUERIES=1`, `TAWLA_PGDATA`, `TAWL
 - `PrismaClient`, `Prisma` namespace (`Prisma.VenueWhereInput`, `Prisma.TransactionClient`, `Prisma.sql`, …),
   every model type (`User`, `Venue`, `MenuItem`, …) and every enum both as value and type (`OrderStatus.pending`),
   plus `$Enums`.
-- JSON readers (`src/json.ts`, also `@tawla/db/json`): `readTranslations(json): Translations`,
+- JSON readers (`src/json.ts`, also `@ordery/db/json`): `readTranslations(json): Translations`,
   `readImage(json): ImageVariants | null`, `readImageList(json)`, `readOrderOptions(json): OrderOptionSnapshot[]`,
   `readTileCounts(json): TileCounts`, `readDigitSlots(json): DigitSlotSnapshot[]`.
 - Search text: `venueSearchText({ name, neighborhood, city })`, `itemSearchText(nameJson)` — **every write path
@@ -75,14 +75,14 @@ optional `DATABASE_POOL_MAX` (10), `PRISMA_LOG_QUERIES=1`, `TAWLA_PGDATA`, `TAWL
   `getPricingConfig(db): Promise<PricingConfig>` (zod-validated, falls back to defaults),
   `setPricingConfig(db, value)`, `getBannerPricing(db): Promise<BannerPricing>`, `DEFAULT_PRICING_CONFIG`,
   `DEFAULT_BANNER_PRICING` (`{ perDayMillimes: { home_top: 15000, search_inline: 8000 }, governorateMultiplierPercent }`).
-- `@tawla/db/seed`: `runSeed(prisma, { now?, log? }): Promise<SeedSummary>`, `truncateAll(prisma)` and the seed
-  constants; `@tawla/db/seed-constants`: constants only (safe to import from Playwright tests).
+- `@ordery/db/seed`: `runSeed(prisma, { now?, log? }): Promise<SeedSummary>`, `truncateAll(prisma)` and the seed
+  constants; `@ordery/db/seed-constants`: constants only (safe to import from Playwright tests).
 
 ## Schema overview (`prisma/schema.prisma`, 1 migration: `20261209214114_init`)
 
 Conventions: ids are `String` (`cuid()` default; seed ids are readable `seed_*`); **money = `Int` millimes**;
 timestamps UTC; translations `Json {fr, ar?, en?}`; images `Json {thumb, card, full}`; enums use the snake_case
-codes of `@tawla/shared`; catalog codes (venue `types`, `amenities`, item `tags`/`allergens`, `governorate`,
+codes of `@ordery/shared`; catalog codes (venue `types`, `amenities`, item `tags`/`allergens`, `governorate`,
 physical-menu `size`/`material`/`fontPair`/`logoPlacement`) are plain strings validated by the shared zod schemas.
 
 | Area | Models (notable fields) |
@@ -136,16 +136,16 @@ seeded physical orders: generate the PDFs on demand.
 
 | Role | Email | Password | Notes |
 | --- | --- | --- | --- |
-| Admin | `admin@tawla.local` | `Admin1234!` | `role = admin` |
-| Owner (premium) | `owner1@tawla.local` | `Owner1234!` | Groupe Jasmin — 26 venues, incl. the demo venue |
-| Owner (pro) | `owner2@tawla.local` | `Owner1234!` | Sahel Coffee Co. — 3 venues in Sousse |
-| Owner (free) | `owner3@tawla.local` | `Owner1234!` | Café El Fell — 1 venue, no ordering, branding shown |
-| Staff — manager | `manager@tawla.local` | `Staff1234!` | manager at the demo venue |
-| Staff — waiter | `waiter@tawla.local` | `Staff1234!` | waiter at the demo venue and at Khezama Coffee House |
-| Staff — editor | `editor@tawla.local` | `Staff1234!` | editor at the demo venue and at L'Atelier Torréfié |
-| Customers | `customer1@tawla.local` … `customer5@tawla.local` | `Customer1234!` | locales fr, fr, ar, en, fr |
+| Admin | `admin@ordery.local` | `Admin1234!` | `role = admin` |
+| Owner (premium) | `owner1@ordery.local` | `Owner1234!` | Groupe Jasmin — 26 venues, incl. the demo venue |
+| Owner (pro) | `owner2@ordery.local` | `Owner1234!` | Sahel Coffee Co. — 3 venues in Sousse |
+| Owner (free) | `owner3@ordery.local` | `Owner1234!` | Café El Fell — 1 venue, no ordering, branding shown |
+| Staff — manager | `manager@ordery.local` | `Staff1234!` | manager at the demo venue |
+| Staff — waiter | `waiter@ordery.local` | `Staff1234!` | waiter at the demo venue and at Khezama Coffee House |
+| Staff — editor | `editor@ordery.local` | `Staff1234!` | editor at the demo venue and at L'Atelier Torréfié |
+| Customers | `customer1@ordery.local` … `customer5@ordery.local` | `Customer1234!` | locales fr, fr, ar, en, fr |
 
-### Fixed ids, slugs and tokens (import them from `@tawla/db/seed-constants`)
+### Fixed ids, slugs and tokens (import them from `@ordery/db/seed-constants`)
 
 | Constant | Value |
 | --- | --- |
@@ -158,7 +158,7 @@ seeded physical orders: generate the PDFs on demand.
 | `SEED_PHYSICAL_ORDER_OUT_OF_SYNC` | `seed_physical_order_1` — wall board A2 of the demo venue, **delivered**, 27 slots, 3 out of sync |
 | `SEED_PHYSICAL_ORDER_IN_PRODUCTION` | `seed_physical_order_2` — 12 table stands A5 for Maison Zitouna (`seed_venue_05`), paid, in production |
 | `SEED_OUT_OF_SYNC_CHANGES` | Citronnade `4,500→5,000`, Thé aux pignons `5,000→5,500`, Mojito `9,500→10,500` (tiles `_9,500`→`10,500`) |
-| `SEED_STAFF_INVITE` | token `seedinvite000000000001`, `nouveau.serveur@tawla.local`, waiter, pending |
+| `SEED_STAFF_INVITE` | token `seedinvite000000000001`, `nouveau.serveur@ordery.local`, waiter, pending |
 | Id patterns | venues `seed_venue_NN` (01–30), tables `seed_table_NN_TT`, menus `seed_menu_NN_1` (`_2` = breakfast menu), sections `seed_sec_NN_<key>`, items `seed_item_NN_<key>` (e.g. `seed_item_01_cappuccino`), variants `seed_var_NN_<key>_<i>`, options `seed_opt_NN_<key>_<i>`, orders `seed_order_NN_SSS`, boosts `seed_boost_1…5`, events `seed_event_NN`, templates `seed_template_<code>` |
 
 No seeded order uses tables T1/T2 of the demo venue (kept clean for e2e). The demo venue has 3 live orders
@@ -196,5 +196,5 @@ No seeded order uses tables T1/T2 of the demo venue (kept clean for e2e). The de
 ## Changes made outside `packages/db`
 
 - `.gitignore`: added `.tools/` (local Visual C++ runtime DLLs for the embedded PostgreSQL on Windows).
-- `.env.example`: documented the optional `DATABASE_POOL_MAX`, `PRISMA_LOG_QUERIES`, `TAWLA_PGDATA`,
-  `TAWLA_VCRUNTIME_DIR`.
+- `.env.example`: documented the optional `DATABASE_POOL_MAX`, `PRISMA_LOG_QUERIES`, `ORDERY_PGDATA`,
+  `ORDERY_VCRUNTIME_DIR`.

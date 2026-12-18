@@ -1,4 +1,4 @@
-import { idSchema, localDayBounds, toLocalDate } from '@tawla/shared';
+import { idSchema, localDayBounds, toLocalDate } from '@ordery/shared';
 import { z } from 'zod';
 import { requireVenueAccess, route } from '@/server/api';
 import { loadBoard } from '@/server/orders/board';

@@ -23,7 +23,7 @@ import {
   TableHeader,
   TableRow,
   toast,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, Users } from 'lucide-react';
 import Link from 'next/link';

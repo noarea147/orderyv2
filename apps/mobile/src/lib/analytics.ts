@@ -1,5 +1,5 @@
-import type { AnalyticsEventInput } from '@tawla/shared';
-import { ANALYTICS_MAX_BATCH } from '@tawla/shared';
+import type { AnalyticsEventInput } from '@ordery/shared';
+import { ANALYTICS_MAX_BATCH } from '@ordery/shared';
 import { AppState } from 'react-native';
 
 import { endpoints } from '@/api/endpoints';

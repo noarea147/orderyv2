@@ -8,7 +8,7 @@
  * Failures throw `ApiClientError` carrying the server envelope `{ error: { code, message, details } }`.
  * Cookies are always sent (`credentials: 'include'`), which is what authenticates web requests.
  */
-import type { ApiErrorCode } from '@tawla/shared';
+import type { ApiErrorCode } from '@ordery/shared';
 
 export const API_BASE = '/api/v1';
 

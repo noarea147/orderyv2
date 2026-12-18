@@ -1,4 +1,4 @@
-import { idSchema, localeSchema, markSyncedSchema, toLocale } from '@tawla/shared';
+import { idSchema, localeSchema, markSyncedSchema, toLocale } from '@ordery/shared';
 import { z } from 'zod';
 import { route } from '@/server/api';
 import { markSynced } from '@/server/physical-menu/swap';

@@ -2,15 +2,15 @@ import { expect, type APIRequestContext, type BrowserContext, type Page } from '
 
 /**
  * Shared helpers of the `flow-*` specs (spec §15 end-to-end scenarios). Seed values come from
- * docs/contracts/db.md (`@tawla/db/seed-constants`); they are repeated here so the specs do not
+ * docs/contracts/db.md (`@ordery/db/seed-constants`); they are repeated here so the specs do not
  * pull the Prisma client into the Playwright process.
  */
 export const API = '/api/v1';
 
 export const ACCOUNTS = {
-  owner1: { email: 'owner1@tawla.local', password: 'Owner1234!' },
-  manager: { email: 'manager@tawla.local', password: 'Staff1234!' },
-  admin: { email: 'admin@tawla.local', password: 'Admin1234!' },
+  owner1: { email: 'owner1@ordery.local', password: 'Owner1234!' },
+  manager: { email: 'manager@ordery.local', password: 'Staff1234!' },
+  admin: { email: 'admin@ordery.local', password: 'Admin1234!' },
 } as const;
 
 /** The demo venue (owner1, premium) and its table T1 (no seeded order uses it). */
@@ -44,24 +44,24 @@ export async function signIn(
 
 /** Selects the dashboard's current venue (cookie read by `getCurrentVenue`). */
 export async function selectVenue(context: BrowserContext, venueId: string): Promise<void> {
-  await context.addCookies([{ name: 'tawla_venue', value: venueId, url: baseUrl() }]);
+  await context.addCookies([{ name: 'ordery_venue', value: venueId, url: baseUrl() }]);
 }
 
 /**
- * Mocks the server clock for every request of the context (cookie `tawla_now`, honoured because
+ * Mocks the server clock for every request of the context (cookie `ordery_now`, honoured because
  * the suite runs the server with `E2E=1`). `null` removes the mock.
  */
 export async function mockNow(context: BrowserContext, instant: Date | null): Promise<void> {
   if (instant === null) {
-    await context.clearCookies({ name: 'tawla_now' });
+    await context.clearCookies({ name: 'ordery_now' });
     return;
   }
-  await context.addCookies([{ name: 'tawla_now', value: instant.toISOString(), url: baseUrl() }]);
+  await context.addCookies([{ name: 'ordery_now', value: instant.toISOString(), url: baseUrl() }]);
 }
 
-/** `x-tawla-now` header for one API request. */
+/** `x-ordery-now` header for one API request. */
 export function nowHeader(instant: Date): Record<string, string> {
-  return { 'x-tawla-now': instant.toISOString() };
+  return { 'x-ordery-now': instant.toISOString() };
 }
 
 /** JSON call to the REST API; asserts the status and returns the body. */

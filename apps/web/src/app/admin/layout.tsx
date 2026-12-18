@@ -1,4 +1,4 @@
-import { Badge } from '@tawla/ui';
+import { Badge } from '@ordery/ui';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { NextIntlClientProvider } from 'next-intl';

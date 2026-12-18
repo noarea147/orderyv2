@@ -1,4 +1,4 @@
-# Contract — `@tawla/pdf`
+# Contract — `@ordery/pdf`
 
 Print-ready vector PDFs for the physical menu shop (§8) and table QR codes (§6.5). **Node only**, consumed **as
 source** (no build), no database access: plain typed inputs in, `Promise<Buffer>` out.
@@ -12,27 +12,27 @@ import {
   buildPartnerSpec,
   fitsTemplate,
   qrSvg,
-} from '@tawla/pdf';
+} from '@ordery/pdf';
 ```
 
 ## Setup per consumer
 
-- Dependency: `"@tawla/pdf": "workspace:*"`.
-- Next.js (`apps/web/next.config`): `transpilePackages: ['@tawla/shared', '@tawla/pdf']` **and**
+- Dependency: `"@ordery/pdf": "workspace:*"`.
+- Next.js (`apps/web/next.config`): `transpilePackages: ['@ordery/shared', '@ordery/pdf']` **and**
   `serverExternalPackages: ['@react-pdf/renderer']`. Call the renderers only from Node route handlers
   (`export const runtime = 'nodejs'`), never from the edge runtime or client components.
 - Fonts (10 TTF files in `packages/pdf/fonts`, SIL OFL) are found automatically: next to the module, then
-  `node_modules/@tawla/pdf/fonts` / `packages/pdf/fonts` in the working directory and up to 5 parents. For a
-  deployment that copies files elsewhere (standalone Docker image, serverless bundle) set **`TAWLA_PDF_FONTS_DIR`**
+  `node_modules/@ordery/pdf/fonts` / `packages/pdf/fonts` in the working directory and up to 5 parents. For a
+  deployment that copies files elsewhere (standalone Docker image, serverless bundle) set **`ORDERY_PDF_FONTS_DIR`**
   (absolute path, new env var) or call `configureFonts({ dir })`, and make sure the folder is shipped
   (Next: `outputFileTracingIncludes: { '/api/**': ['../../packages/pdf/fonts/**'] }`).
 - Images (`PdfImage`, used for logos): file path, http(s) URL, `data:` URI or `{ data: Buffer, format: 'png' | 'jpg' }`.
   **PNG / JPEG only** — uploads are stored as WebP, so convert first: `await sharp(buf).png().toBuffer()`.
-- Scripts: `pnpm --filter @tawla/pdf lint | typecheck | test` (Vitest, 43 tests), `samples [outDir]` (writes 10
+- Scripts: `pnpm --filter @ordery/pdf lint | typecheck | test` (Vitest, 43 tests), `samples [outDir]` (writes 10
   sample PDFs for a visual check), `fonts:copy` (refreshes `fonts/` from the `@expo-google-fonts/*` dev deps).
 
 Conventions: all dimensions in **millimetres**; tiles strings, tile counts, slot width and formats are the
-`@tawla/shared` ones (`priceToTiles`, `computeDigitKit`, `computeSlotWidth`, `planSwapGuide`).
+`@ordery/shared` ones (`priceToTiles`, `computeDigitKit`, `computeSlotWidth`, `planSwapGuide`).
 
 ---
 
@@ -44,7 +44,7 @@ type SizeInput =
 // 'custom' without dimensions falls back to the template's reference size. Sides must be 40–2000 mm.
 
 interface PdfTemplateLayout {
-  // = TemplateLayout from @tawla/shared (PhysicalMenuTemplate.layout JSON)
+  // = TemplateLayout from @ordery/shared (PhysicalMenuTemplate.layout JSON)
   columns: number; // max columns; fewer are used if a column could not hold a slot + text
   capacity: number; // max price rows at the reference size
   orientation?: 'portrait' | 'landscape'; // default portrait
@@ -227,7 +227,7 @@ interface TableQrSheetPdfInput {
   columns?: number; // 1–5, default 3
   rows?: number; // 1–7, default 4
   caption?: string | null; // default PHYSICAL_MENU_QR_CAPTION[locale]
-  showBranding?: boolean; // small "Tawla" on each card, default true (pass false for paid plans)
+  showBranding?: boolean; // small "Ordery" on each card, default true (pass false for paid plans)
   fontPair?: PhysicalMenuFontPair;
   colorTheme?: string | MenuColorTheme | null;
 }
@@ -268,7 +268,7 @@ interface PartnerSpecInput {
 }
 ```
 
-Returns the JSON for the partner ZIP, validated with `partnerSpecSchema` (`@tawla/shared`): `size` label (`"A2"` or
+Returns the JSON for the partner ZIP, validated with `partnerSpecSchema` (`@ordery/shared`): `size` label (`"A2"` or
 `"600x900mm"`), oriented `sizeMm`, `bleedMm`, `material`, `quantity`, `priceFormat`, `slotWidth`, `slotCount`,
 `tileMm`, `tileCounts` (= `digitKit.total`), `shippingAddress`, `files`. Synchronous. Throws `RangeError` on a bad
 quantity and `ZodError` on an invalid address.

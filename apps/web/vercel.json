@@ -4,7 +4,7 @@
   "regions": [
     "fra1"
   ],
-  "installCommand": "cd ../.. && pnpm install --frozen-lockfile --filter @tawla/web...",
+  "installCommand": "cd ../.. && pnpm install --frozen-lockfile --filter @ordery/web...",
   "buildCommand": "cd ../.. && node scripts/vercel-build.mjs",
   "crons": [{ "path": "/api/cron/daily", "schedule": "5 23 * * *" }]
 }

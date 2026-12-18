@@ -45,7 +45,7 @@ const PUBLIC_ACTIONS = [
   'event:read',
   'qr:scan',
   'analytics:track',
-  /** Guests may order from the QR web menu (name + phone); the API checks the QR context. */
+  /** The API checks the table QR for dine-in and guest contact details for pickup. */
   'order:create',
 ] as const;
 

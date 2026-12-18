@@ -1,4 +1,4 @@
-import { itemCreateSchema } from '@tawla/shared';
+import { itemCreateSchema } from '@ordery/shared';
 import { audit, route } from '@/server/api';
 import { requireAccessTo } from '@/server/biz/common';
 import { createItem } from '@/server/biz/menu';

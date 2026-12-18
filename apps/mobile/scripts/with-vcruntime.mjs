@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../../..');
-const vc = process.env.TAWLA_VCRUNTIME_DIR || path.join(repo, '.tools', 'vcruntime');
+const vc = process.env.ORDERY_VCRUNTIME_DIR || path.join(repo, '.tools', 'vcruntime');
 const env = { ...process.env };
 if (process.platform === 'win32' && existsSync(vc)) {
   const key = Object.keys(env).find((k) => k.toLowerCase() === 'path') ?? 'Path';

@@ -1,6 +1,6 @@
-# Tawla — Full App Specification (for Claude Code)
+# Ordery — Full App Specification (for Claude Code)
  
-> Working name: **Tawla** (طاولة, "table"). Keep the name in one config constant (`APP_NAME`) so it can be changed later.
+> Working name: **Ordery** (طاولة, "table"). Keep the name in one config constant (`APP_NAME`) so it can be changed later.
 >
 > **Instruction to Claude Code:** Build the complete system in this document in one pass. Follow the build order in §14, and do not stop at a scaffold. Every feature in §5–§9 must work end to end against a real database with seed data. When a detail is not specified, choose the simplest sensible option, write it in `DECISIONS.md`, and keep going. At the end, run every check in §15 and fix what fails.
  
@@ -8,7 +8,7 @@
  
 ## 1. Product summary
  
-Tawla is a platform for **cafés and restaurants in Tunisia**. It has four parts:
+Ordery is a platform for **cafés and restaurants in Tunisia**. It has four parts:
  
 1. **Business dashboard (web):** venues manage their digital menu, prices, opening hours/calendar, events, photos, tables, orders and reviews. They can also buy **boosts/ads** to rank higher in the customer app.
 2. **Customer app (mobile, iOS + Android):** people discover nice cafés and restaurants nearby. They can see menus with prices, reviews, events and opening hours, scan a table QR code, and place an order.
@@ -191,7 +191,7 @@ Add indexes for: venue slug, (governorate, neighborhood), lat/lng, published sta
 - A results page per boost with impressions, clicks, CTR and resulting venue views.
  
 ### 6.10 Plans & billing
-- `free`: 1 venue, 1 menu, 60 items, basic analytics (7 days), no ordering, Tawla branding on the QR menu.
+- `free`: 1 venue, 1 menu, 60 items, basic analytics (7 days), no ordering, Ordery branding on the QR menu.
 - `pro`: 3 venues, unlimited menus and items, ordering, 90-day analytics, events, staff accounts, no branding, priority listing tiebreak.
 - `premium`: unlimited venues, everything in pro, 1 free `featured_home` boost (7 days) per month, CSV exports, and a discount on physical menus.
 - Limits are enforced server-side through a single `assertPlanLimit()` helper.
@@ -219,7 +219,7 @@ Add indexes for: venue slug, (governorate, neighborhood), lat/lng, published sta
   - **Sponsored banner** (if any for the area).
   - **"Featured near you"** (boosted, labelled Sponsorisé).
   - **"Open now near you"** and **"Events this week"**.
-  - "Top rated in <neighborhood>" and "New on Tawla".
+  - "Top rated in <neighborhood>" and "New on Ordery".
 - **Search & filters:**
   - Text search on venue names, item names (e.g. "matcha", "ojja") and neighborhoods.
   - Filters: open now, distance, price level, rating ≥, types and amenities.
@@ -233,19 +233,19 @@ Add indexes for: venue slug, (governorate, neighborhood), lat/lng, published sta
   - Tabs: **Menu** (sections, item cards with photo, price and tags, search within the menu, sold-out greyed), **Info** (hours with today highlighted, special hours, amenities, address and mini map), **Events**, **Reviews** (summary, distribution bars, sort by recent/helpful, photo reviews, owner replies) and **Photos**.
   - "Menu last updated X days ago" is a trust signal.
 - **Item detail:** photo, description, variants/options picker and "Add to order" (only if the venue accepts orders and the user is at the venue via QR, or pickup is enabled).
-- **Scan:** a camera QR scanner. A Tawla QR opens the venue with its table context, and a banner reads "You are at T12 — Terrasse".
+- **Scan:** a camera QR scanner. A Ordery QR opens the venue with its table context, and a banner reads "You are at T12 — Terrasse".
 - **Cart & checkout:** items, options and notes, plus dine-in (table pre-filled from QR) or pickup (pickup time). Pay with **cash at counter** or **Konnect** (card/e-wallet). Place the order.
 - **Order tracking:** live status (SSE/poll), with a push notification when it is "Ready". Order history is in the profile.
 - **Write review:** stars, optional sub-ratings, text and up to 5 photos. Requires login. One per venue (editable). Basic profanity filter (FR/AR/EN/Derja word list in shared).
 - **Event page:** details, add to calendar (expo-calendar), share and the venue link.
 - **Favorites:** saved venues and followed venues.
-- **Profile:** account, language, notification settings, my reviews, my orders, "Own a café? List it on Tawla" (opens the web onboarding) and logout/delete account.
+- **Profile:** account, language, notification settings, my reviews, my orders, "Own a café? List it on Ordery" (opens the web onboarding) and logout/delete account.
 - **Notifications:** inbox for order updates, new events from followed venues and replies to my reviews.
  
 ### 7.3 Mobile requirements
 - Full RTL support when Arabic is selected (use `I18nManager`, with a reload prompt).
 - Offline: cache the last-viewed venues and menus (React Query persistence + MMKV/AsyncStorage).
-- Deep links: `tawla://venue/<slug>`, `tawla://q/<qrToken>` and https universal links for `/v/<slug>` and `/q/<token>`.
+- Deep links: `ordery://venue/<slug>`, `ordery://q/<qrToken>` and https universal links for `/v/<slug>` and `/q/<token>`.
 - Skeleton loaders, pull-to-refresh, image caching (expo-image) and accessible tap targets.
 - Analytics events are batched to `/api/v1/analytics`.
  
@@ -294,7 +294,7 @@ A business orders a printed menu built from its digital menu. The menu lists ite
 - `/explore`: web search with the same filters as the app, plus a map.
 - `/v/<slug>`: public venue page, **server-rendered for SEO** (title/meta in the locale, `Restaurant`/`CafeOrCoffeeShop` JSON-LD with `openingHoursSpecification`, `aggregateRating` and `menu`), plus Open Graph images.
 - SEO listing pages: `/<locale>/<type>/<governorate>/<neighborhood>`, e.g. `/fr/cafe/tunis/la-marsa`. Include a sitemap.xml and robots.txt.
-- `/q/<qrToken>`: the **QR web menu**, mobile-first and fast (target LCP < 2 s on 4G). It shows the menu with the table context, lets the visitor order as a guest (name + phone) if ordering is enabled, has a language switcher and a dismissible "Get the app" banner. Free-plan venues show "Powered by Tawla".
+- `/q/<qrToken>`: the **QR web menu**, mobile-first and fast (target LCP < 2 s on 4G). It shows the menu with the table context, lets the visitor order as a guest (name + phone) if ordering is enabled, has a language switcher and a dismissible "Get the app" banner. Free-plan venues show "Powered by Ordery".
 - `/business/pricing`: plans and the physical menu price list.
 - Legal: terms, privacy (Tunisian data protection law — INPDP — mention) and a sponsored-content policy.
  
@@ -346,7 +346,7 @@ Base: `/api/v1`. JSON. Error format `{ error: { code, message, details? } }`. Pa
  
 ## 13. Seed data (must exist after `pnpm db:seed`)
  
-- 1 admin (`admin@tawla.local` / `Admin1234!`), 3 business owners, 5 customers and staff examples. Print all credentials in the README.
+- 1 admin (`admin@ordery.local` / `Admin1234!`), 3 business owners, 5 customers and staff examples. Print all credentials in the README.
 - **30 venues** spread across Tunis (Lac 1, Lac 2, La Marsa, Sidi Bou Said, Ennasr, Menzah, Centre-ville), Ariana, Manouba and Sousse, with realistic fictional names, coordinates, hours (some past midnight), amenities and photos (placeholder images generated locally or picsum-style URLs).
 - Each venue has a realistic Tunisian menu (FR + AR names), e.g. express 1,800–3,500 DT, capucin, direct, citronnade, thé à la menthe/aux pignons, jus d'orange, ojja, lablabi, chapati, makloub, kafteji, brik, couscous, pizza, crêpes, bambalouni, gâteaux, brunch plates, with variants and options.
 - Events (football nights, live music), 150 reviews with replies, past orders, 4 active boosts, 1 banner, physical menu templates (4), and 2 physical menu orders in different statuses (one "out of sync" with 3 price changes so the Swap Guide demo works).

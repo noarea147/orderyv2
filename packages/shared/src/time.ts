@@ -438,7 +438,7 @@ export function nextOpening(input: OpeningHoursInput): Date | null {
 }
 
 export interface OpenStatusLabel {
-  /** i18n key under `venue.status.*` in `@tawla/shared/i18n`. */
+  /** i18n key under `venue.status.*` in `@ordery/shared/i18n`. */
   key:
     | 'venue.status.openUntil'
     | 'venue.status.open'

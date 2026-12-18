@@ -1,4 +1,4 @@
-import { translate } from '@tawla/shared';
+import { translate } from '@ordery/shared';
 import { assertPlanFeature, getBusinessPlan, requireVenueAccess, route } from '@/server/api';
 import { analyticsCsv, analyticsQuery, venueAnalytics } from '@/server/analytics/report';
 import { requestLocale } from '@/server/public/context';
@@ -17,7 +17,7 @@ export const GET = route({
     const plan = await getBusinessPlan(venue.businessId);
     const locale = requestLocale(request, auth);
     const report = await venueAnalytics(venue.id, query.days, plan.limits, { now, locale, generalQrLabel: translate(locale, 'growth.analytics.generalQr'), topLimit: 50 });
-    const file = `tawla-${venue.slug}-${report.effectiveDays}j-${now.toISOString().slice(0, 10)}.csv`;
+    const file = `ordery-${venue.slug}-${report.effectiveDays}j-${now.toISOString().slice(0, 10)}.csv`;
     return new Response(analyticsCsv(report), {
       headers: {
         'content-type': 'text/csv; charset=utf-8',

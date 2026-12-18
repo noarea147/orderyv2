@@ -1,5 +1,5 @@
-import { prisma } from '@tawla/db';
-import { idSchema, sectionCreateSchema } from '@tawla/shared';
+import { prisma } from '@ordery/db';
+import { idSchema, sectionCreateSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { audit, route } from '@/server/api';
 import { requireAccessTo, touchVenueMenu } from '@/server/biz/common';

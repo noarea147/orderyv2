@@ -1,6 +1,6 @@
 /**
  * Admin-editable platform configuration stored in `PlatformConfig` (key → Json).
- * Readers always fall back to the defaults of @tawla/shared, so a missing or broken row never
+ * Readers always fall back to the defaults of @ordery/shared, so a missing or broken row never
  * takes the platform down.
  */
 import {
@@ -9,7 +9,7 @@ import {
   pricingConfigSchema,
   type BannerPlacement,
   type PricingConfig,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import type { PrismaClient } from './generated/prisma/client';
 
 /** A client or a transaction client. */

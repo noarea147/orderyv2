@@ -6,8 +6,8 @@ import {
   type Locale,
   type PaymentDto,
   type ShippingAddress,
-} from '@tawla/shared';
-import { Button, FormField, Input, NativeSelect, Textarea, cn, toast } from '@tawla/ui';
+} from '@ordery/shared';
+import { Button, FormField, Input, NativeSelect, Textarea, cn, toast } from '@ordery/ui';
 import { CreditCard, Truck } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';

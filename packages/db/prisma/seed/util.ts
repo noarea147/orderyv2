@@ -7,7 +7,7 @@ import {
   toLocalDate,
   zonedTimeToUtc,
   type ImageVariants,
-} from '@tawla/shared';
+} from '@ordery/shared';
 
 /** mulberry32 — small, fast, deterministic PRNG. */
 export function createRng(seed: number) {

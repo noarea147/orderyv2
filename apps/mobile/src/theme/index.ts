@@ -1,18 +1,18 @@
 /** Design tokens — same palette as the web (`packages/ui/src/styles.css`). All text pairs meet WCAG AA. */
 export const colors = {
-  background: '#FBF7F1', // sand
+  background: '#FFFAF5', // sand
   card: '#FFFFFF',
   foreground: '#271C17',
   muted: '#F0EAE1',
   mutedForeground: '#5C5149',
   border: '#E3D9CE',
-  primary: '#A5411D', // terracotta
+  primary: '#BC4906', // deep orange
   primaryForeground: '#FFFFFF',
-  primarySoft: '#F6E4DC',
-  secondary: '#1D507C', // Sidi Bou Said blue
+  primarySoft: '#FFE7D6',
+  secondary: '#3C2920', // espresso
   secondaryForeground: '#FFFFFF',
-  secondarySoft: '#E1ECF6',
-  accent: '#FAEDD3', // jasmine
+  secondarySoft: '#F1E7E1',
+  accent: '#FFE7D6', // jasmine
   accentForeground: '#43301A',
   success: '#3F6826', // olive
   successSoft: '#E5EFDC',

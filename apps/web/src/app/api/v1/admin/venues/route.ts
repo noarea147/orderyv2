@@ -1,4 +1,4 @@
-import { adminVenueListQuerySchema } from '@tawla/shared';
+import { adminVenueListQuerySchema } from '@ordery/shared';
 import { authorize, route } from '@/server/api';
 import { listAdminVenues } from '@/server/admin/venues';
 

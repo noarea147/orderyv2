@@ -75,7 +75,7 @@
 - **Allergen chips** filter on what the venue declared and always show the "check with the staff" notice.
 - **Order line names per language**: `OrderItem.nameTranslations` (`{ fr, ar?, en? }`, nullable) and the option snapshot
   (`nameAr/nameEn/groupAr/groupEn`) freeze every menu language at order time. Show them with `orderItemName()` /
-  `orderOptionName()` of `@tawla/shared`; orders placed before the column fall back to the French `nameSnapshot`.
+  `orderOptionName()` of `@ordery/shared`; orders placed before the column fall back to the French `nameSnapshot`.
 - **"Order again"** (`GET /orders/:id/reorder`, guest token or owner of the order) writes nothing: it returns the lines
   that can be ordered now, at today's prices, plus a list of changes (removed, sold out, menu not active, size gone,
   option gone, price changed). The QR page asks before filling the cart when something changed; the app shows the

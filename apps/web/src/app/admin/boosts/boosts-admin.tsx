@@ -1,6 +1,6 @@
 'use client';
 
-import { BANNER_STATUSES, BOOST_TYPES, currencySymbol, type BannerStatus } from '@tawla/shared';
+import { BANNER_STATUSES, BOOST_TYPES, currencySymbol, type BannerStatus } from '@ordery/shared';
 import {
   Badge,
   Button,
@@ -25,7 +25,7 @@ import {
   TabsList,
   TabsTrigger,
   toast,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ImageIcon, Rocket } from 'lucide-react';
 import Link from 'next/link';

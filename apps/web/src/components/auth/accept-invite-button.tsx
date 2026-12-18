@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, FormError } from '@tawla/ui';
+import { Button, FormError } from '@ordery/ui';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';

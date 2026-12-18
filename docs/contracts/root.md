@@ -6,8 +6,8 @@
 apps/web  apps/mobile  packages/db  packages/shared  packages/ui  packages/pdf  docs/  scripts/
 ```
 
-Workspaces: `apps/*`, `packages/*` (pnpm 9, `node-linker=hoisted` for Expo/Metro). Package names: `@tawla/web`,
-`@tawla/mobile`, `@tawla/db`, `@tawla/shared`, `@tawla/ui`, `@tawla/pdf`.
+Workspaces: `apps/*`, `packages/*` (pnpm 9, `node-linker=hoisted` for Expo/Metro). Package names: `@ordery/web`,
+`@ordery/mobile`, `@ordery/db`, `@ordery/shared`, `@ordery/ui`, `@ordery/pdf`.
 
 ## Root scripts (`package.json`)
 
@@ -16,16 +16,16 @@ Workspaces: `apps/*`, `packages/*` (pnpm 9, `node-linker=hoisted` for Expo/Metro
 | `pnpm dev`                                   | `dev` in every workspace (web on :3000 + Expo)                    |
 | `pnpm build` / `lint` / `typecheck` / `test` | the same-named script in every workspace that defines it          |
 | `pnpm run ci`                                | `pnpm lint && pnpm typecheck && pnpm test`                        |
-| `pnpm e2e`                                   | `pnpm --filter @tawla/web e2e` (Playwright)                       |
+| `pnpm e2e`                                   | `pnpm --filter @ordery/web e2e` (Playwright)                       |
 | `pnpm db:bootstrap [--admin <email>]`        | reference data of a real platform (no demo data), see db.md       |
-| `pnpm db:local`                              | `pnpm --filter @tawla/db db:local` (embedded Postgres, port 5432) |
-| `pnpm db:migrate` / `db:seed` / `db:reset`   | `pnpm --filter @tawla/db <same>`                                  |
+| `pnpm db:local`                              | `pnpm --filter @ordery/db db:local` (embedded Postgres, port 5432) |
+| `pnpm db:migrate` / `db:seed` / `db:reset`   | `pnpm --filter @ordery/db <same>`                                  |
 | `pnpm format` / `format:check`               | Prettier                                                          |
 
 **Smoke crawl** (whole-system check against a running server, after `pnpm db:seed`):
-`NEXT_DIST_DIR=.next-smoke pnpm --filter @tawla/web build`, then `pnpm --filter @tawla/web start` (same env), then
+`NEXT_DIST_DIR=.next-smoke pnpm --filter @ordery/web build`, then `pnpm --filter @ordery/web start` (same env), then
 `node apps/web/scripts/smoke-crawl.mjs` (`SMOKE_BASE_URL`, `SMOKE_ROLES`, `SMOKE_VERBOSE=1`). It signs in every
-seeded role, GETs every page route (fr + `tawla_locale=ar`) and every GET operation of `/api/v1/openapi.json`, and
+seeded role, GETs every page route (fr + `ordery_locale=ar`) and every GET operation of `/api/v1/openapi.json`, and
 exits 1 on 5xx, error overlays / "Application error", missing `dir="rtl"`, soft or unexpected 404s and RBAC
 surprises (non-admins on `/admin` must get a real 404). ≈ 1 450 checks in ≈ 45 s.
 
@@ -33,10 +33,10 @@ surprises (non-admins on `/admin` must get a real 404). ≈ 1 450 checks in ≈ 
 :8081) side by side; stop it with Ctrl+C (or `taskkill /T /F /PID <pid>` when started detached).
 
 `dev|build|lint|typecheck|test` go through `scripts/task.mjs <task>`: it runs `turbo run <task>` and falls back to
-`pnpm -r run <task>` when the turbo binary cannot start (see decisions). Force the fallback with `TAWLA_NO_TURBO=1`.
+`pnpm -r run <task>` when the turbo binary cannot start (see decisions). Force the fallback with `ORDERY_NO_TURBO=1`.
 
 **Each workspace must define** the scripts it supports among: `dev`, `build`, `lint`, `typecheck`, `test`
-(missing ones are skipped). `@tawla/web` must define `e2e`; `@tawla/db` must define `db:local`, `db:migrate`,
+(missing ones are skipped). `@ordery/web` must define `e2e`; `@ordery/db` must define `db:local`, `db:migrate`,
 `db:seed`, `db:reset`.
 
 ## Shared config
@@ -54,7 +54,7 @@ surprises (non-admins on `/admin` must get a real 404). ≈ 1 450 checks in ≈ 
 ## Environment (`.env.example`, copied to `.env` for dev)
 
 `NODE_ENV`, `NEXT_PUBLIC_APP_URL`, `EXPO_PUBLIC_API_URL`, `LOG_LEVEL`, `DATABASE_URL`
-(`postgresql://tawla:tawla@localhost:5432/tawla?schema=public`), `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`,
+(`postgresql://ordery:ordery@localhost:5432/ordery?schema=public`), `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`,
 `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `OTP_DRIVER=console`, `STORAGE_DRIVER=local|s3`, `STORAGE_LOCAL_DIR`,
 `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_FORCE_PATH_STYLE`,
 `S3_PUBLIC_URL`, `PAYMENT_MOCK=true`, `KONNECT_API_URL`, `KONNECT_API_KEY`, `KONNECT_WALLET_ID`,
@@ -77,5 +77,5 @@ A new workspace package must be added to the `manifests` stage of the Dockerfile
 ## docker-compose
 
 Host ports overridable by env (`POSTGRES_PORT`, `MINIO_PORT`, `MINIO_CONSOLE_PORT`, `MAILPIT_SMTP_PORT`, `MAILPIT_UI_PORT`); every service has a healthcheck.
-`postgres:16-alpine` (5432, tawla/tawla/tawla), `minio` (Chainguard image; 9000 API, 9001 console, root `tawla` / `tawla-secret`) with a
-one-shot `minio-init` that creates the public-read bucket `tawla`, `mailpit` (SMTP 1025, UI 8025).
+`postgres:16-alpine` (5432, ordery/ordery/ordery), `minio` (Chainguard image; 9000 API, 9001 console, root `ordery` / `ordery-secret`) with a
+one-shot `minio-init` that creates the public-read bucket `ordery`, `mailpit` (SMTP 1025, UI 8025).

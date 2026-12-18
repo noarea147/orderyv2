@@ -1,0 +1,55 @@
+name: ordery
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file: ./db.env
+    volumes:
+      - data:/var/lib/postgresql/data
+    mem_limit: 384m
+    cpus: 0.50
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ordery -d ordery"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  migrate:
+    image: ${WEB_IMAGE:?set WEB_IMAGE}
+    pull_policy: never
+    command: ["sh", "/migrate/release.sh"]
+    env_file: ./database.env
+    depends_on:
+      db: { condition: service_healthy }
+    mem_limit: 512m
+    healthcheck: { disable: true }
+  web:
+    image: ${WEB_IMAGE:?set WEB_IMAGE}
+    pull_policy: never
+    restart: unless-stopped
+    env_file:
+      - ./database.env
+      - ./web.env
+    environment:
+      NODE_ENV: production
+      STORAGE_DRIVER: local
+      STORAGE_LOCAL_DIR: /app/storage
+      PAYMENT_MOCK: 'false'
+      ALLOW_TIME_MOCK: 'false'
+      TRUSTED_PROXY_HOPS: '1'
+      IN_PROCESS_CRON: '1'
+      RATE_LIMIT_DRIVER: postgres
+      NODE_OPTIONS: --max-old-space-size=600
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    volumes:
+      - uploads:/app/storage
+    ports:
+      - '127.0.0.1:3220:3000'
+    mem_limit: 850m
+    cpus: 1.0
+    logging:
+      driver: json-file
+      options: { max-size: '10m', max-file: '3' }
+volumes:
+  data:
+  uploads:

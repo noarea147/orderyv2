@@ -3,8 +3,8 @@
  * a VPS crontab with curl) or by the in-process timer of `src/server/cron.ts` (`IN_PROCESS_CRON`).
  * Every job is idempotent: running it twice is harmless.
  */
-import { prisma } from '@tawla/db';
-import { localDayBounds, toLocalDate } from '@tawla/shared';
+import { prisma } from '@ordery/db';
+import { localDayBounds, toLocalDate } from '@ordery/shared';
 import { runGrowthJobs, type GrowthJobsResult } from '../billing/jobs';
 import { log } from '../logger';
 import { cancelAbandonedOnlineOrders } from '../orders/jobs';

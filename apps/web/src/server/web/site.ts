@@ -2,7 +2,7 @@
  * Public web helpers shared by the `(site)` pages: absolute URLs, the request context of server
  * components (session, mocked clock, locale) and the cached venue page loader.
  */
-import { LOCALES, isLocale, localDaysBetween, type Locale } from '@tawla/shared';
+import { LOCALES, isLocale, localDaysBetween, type Locale } from '@ordery/shared';
 import { getLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';

@@ -2,8 +2,8 @@
  * Live boosts / banners for public feeds, and server-side impression counting.
  * A boost is live when `status = active` and `startsAt <= now < endsAt` (ctx.now, mockable).
  */
-import { prisma, type BoostType } from '@tawla/db';
-import { scopeCoversLocation, type AreaScope } from '@tawla/shared';
+import { prisma, type BoostType } from '@ordery/db';
+import { scopeCoversLocation, type AreaScope } from '@ordery/shared';
 import { trackEvents, type TrackedEvent } from '../analytics';
 import { log } from '../logger';
 import type { Area } from './context';

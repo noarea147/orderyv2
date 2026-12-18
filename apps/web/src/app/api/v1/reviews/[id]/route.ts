@@ -1,4 +1,4 @@
-import { idSchema, reviewUpsertSchema } from '@tawla/shared';
+import { idSchema, reviewUpsertSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { RATE_LIMITS, route } from '@/server/api';
 import { requestLocale } from '@/server/public/context';

@@ -11,7 +11,7 @@ const rootEnv = join(here, '..', '..', '.env');
 if (existsSync(rootEnv)) loadEnv({ path: rootEnv });
 
 /** Same default as `.env.example`, so `prisma generate` works on a fresh clone without a `.env`. */
-const DEFAULT_DATABASE_URL = 'postgresql://tawla:tawla@localhost:5432/tawla?schema=public';
+const DEFAULT_DATABASE_URL = 'postgresql://ordery:ordery@localhost:5432/ordery?schema=public';
 
 export default defineConfig({
   schema: 'prisma/schema.prisma',

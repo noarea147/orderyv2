@@ -53,7 +53,7 @@ admin: paid / in_production → cancelled (paid Konnect payment marked refunded)
 | `GET /admin/physical-orders` | admin + `physical_menu:fulfil` | query `status, paymentStatus, kind=menu\|refill_kit, q, includeDrafts=1, cursor, limit` → `{ items, nextCursor, countsByStatus }` (drafts / proofs hidden by default) |
 | `GET /admin/physical-orders/:orderId` | admin | `PhysicalMenuOrderDetail` |
 | `PATCH /admin/physical-orders/:orderId` | admin | `physicalMenuAdminUpdateSchema` `{ status?, trackingNote? }` → detail. Transitions validated with `canTransitionPhysicalMenu` ∩ `PHYSICAL_MENU_ADMIN_STATUSES` (409 `INVALID_TRANSITION`). Side effects below |
-| `GET /admin/physical-orders/:orderId/export.zip` | admin | ZIP `tawla-<venue>-<REF>/{menu.pdf, tiles.pdf, spec.json}` (`spec.json` = `buildPartnerSpec` + `kind`, validated with `partnerSpecSchema`); refill kits: `tiles.pdf` + refill `spec.json` |
+| `GET /admin/physical-orders/:orderId/export.zip` | admin | ZIP `ordery-<venue>-<REF>/{menu.pdf, tiles.pdf, spec.json}` (`spec.json` = `buildPartnerSpec` + `kind`, validated with `partnerSpecSchema`); refill kits: `tiles.pdf` + refill `spec.json` |
 | `GET /admin/templates` · `POST /admin/templates` | admin + `physical_menu_template:manage` | list (`TemplateDto & { orderCount }`) · create (`physicalMenuTemplateSchema`, layout validated by `templateLayoutSchema`) |
 | `GET / PATCH / DELETE /admin/templates/:templateId` | admin | PATCH = partial schema + `sortOrder`; DELETE deletes a never-ordered template, otherwise deactivates it (`{ deleted, deactivated }`) |
 
@@ -138,7 +138,7 @@ admin transitions (invalid skip refused, delivery confirms cash) → price chang
 (`4,500 → 5,000` = tile 1 `4→5`, tile 3 `5→0`) → mark synced (spare accounting) → overflow `SLOT_TOO_SMALL` +
 layout change → refill suggestion, RBAC (waiter / manager / stranger), refill order + delivery credit → partner
 ZIP contents; seeded order shows exactly the 3 seeded changes; seeded orders render PDFs on demand.
-Run: `WEB_TEST_DATABASE=<own db> pnpm --filter @tawla/web exec vitest run test/physical-menu.test.ts`.
+Run: `WEB_TEST_DATABASE=<own db> pnpm --filter @ordery/web exec vitest run test/physical-menu.test.ts`.
 
 ## Changes outside the owned paths
 

@@ -14,7 +14,7 @@ import {
   setPricingConfig,
   type BannerPricing,
   type Prisma,
-} from '@tawla/db';
+} from '@ordery/db';
 import {
   PHYSICAL_MENU_MATERIALS,
   PHYSICAL_MENU_SIZES,
@@ -26,7 +26,7 @@ import {
   type PlanCode,
   type PlanLimits,
   type PricingConfig,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import { z } from 'zod';
 import type { AuditActor } from '../audit';
 import { audit, diffOf } from '../audit';

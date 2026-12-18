@@ -1,6 +1,6 @@
 'use client';
 
-import { ORDER_STATUSES, TIME_ZONE, orderItemName, type Locale, type OrderStatus, type OrderType } from '@tawla/shared';
+import { ORDER_STATUSES, TIME_ZONE, orderItemName, type Locale, type OrderStatus, type OrderType } from '@ordery/shared';
 import {
   Badge,
   Button,
@@ -18,7 +18,7 @@ import {
   TableRow,
   buttonVariants,
   cn,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Download, ReceiptText } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';

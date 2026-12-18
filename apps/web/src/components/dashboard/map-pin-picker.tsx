@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Input, Label, Skeleton, toast } from '@tawla/ui';
+import { Button, Input, Label, Skeleton, toast } from '@ordery/ui';
 import { LocateFixed } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';

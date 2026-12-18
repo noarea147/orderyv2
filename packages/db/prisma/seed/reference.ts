@@ -17,7 +17,7 @@ import {
   addDaysToLocalDate,
   physicalMenuTemplateSchema,
   type PlanCode,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import {
   DEFAULT_BANNER_PRICING,
   DEFAULT_PRICING_CONFIG,
@@ -225,7 +225,7 @@ export async function seedReferenceData(prisma: PrismaClient, options: Reference
     physicalMenuTemplateSchema.parse({
       ...t,
       ...(options.demo
-        ? { previewImage: `https://picsum.photos/seed/tawla-template-${t.code}/600/800` }
+        ? { previewImage: `https://picsum.photos/seed/ordery-template-${t.code}/600/800` }
         : {}),
     }),
   );

@@ -1,7 +1,7 @@
 'use client';
 
-import { signUpSchema } from '@tawla/shared';
-import { Button, FormError, FormField, Input, cn, firstFieldErrors } from '@tawla/ui';
+import { signUpSchema } from '@ordery/shared';
+import { Button, FormError, FormField, Input, cn, firstFieldErrors } from '@ordery/ui';
 import { Store, UserRound } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';

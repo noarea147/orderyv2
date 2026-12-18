@@ -4,7 +4,7 @@
  * `meta.refund`. Konnect and cash have no refund API: the result is `manual` and the admin returns
  * the money from the Konnect back-office / at the counter — the bookkeeping is the same.
  */
-import { prisma, type Payment, type Prisma } from '@tawla/db';
+import { prisma, type Payment, type Prisma } from '@ordery/db';
 import type { AuditActor } from '../audit';
 import { audit } from '../audit';
 import { ApiError } from '../errors';

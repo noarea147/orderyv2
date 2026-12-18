@@ -1,5 +1,5 @@
 /**
- * Tawla demo seed (spec §13). Deterministic (seeded PRNG + fixed ids); the only moving part is
+ * Ordery demo seed (spec §13). Deterministic (seeded PRNG + fixed ids); the only moving part is
  * "now", so events, boosts and orders are always relative to the time of seeding.
  * Idempotent: every table is truncated first.
  */
@@ -27,7 +27,7 @@ import {
   type BoostDurationDays,
   type BoostType,
   type PlanCode,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import { hashPassword } from 'better-auth/crypto';
 import {
   DEFAULT_BANNER_PRICING,
@@ -205,7 +205,7 @@ export async function runSeed(
       name: u.name,
       email: u.email,
       emailVerified: true,
-      image: `https://picsum.photos/seed/tawla-avatar-${u.id}/200/200`,
+      image: `https://picsum.photos/seed/ordery-avatar-${u.id}/200/200`,
       role: u.role,
       phoneNumber: u.phone,
       phoneNumberVerified: u.phone !== null,
@@ -306,7 +306,7 @@ export async function runSeed(
     );
     const plan = planOf(v);
     const canOrder = DEFAULT_PLAN_LIMITS[plan].features.ordering && v.ordering === true;
-    // The 4 most recent venues feed "New on Tawla".
+    // The 4 most recent venues feed "New on Ordery".
     const created = [30, 27, 25, 18].includes(v.n) ? rng.int(3, 20) : rng.int(45, 290);
     createdDaysAgo.set(v.n, created);
     const id = venueId(v.n);
@@ -330,8 +330,8 @@ export async function runSeed(
           : `+2165${pad2(v.n)}${pad2(20 + v.n)}${pad3(200 + v.n * 3)}`.slice(0, 12),
       instagram: v.instagram ?? null,
       facebook: v.n % 2 === 0 ? slugify(v.name).replace(/-/g, '') : null,
-      coverImage: image(`tawla-cover-${v.n}`),
-      logo: image(`tawla-logo-${v.n}`, 'square'),
+      coverImage: image(`ordery-cover-${v.n}`),
+      logo: image(`ordery-logo-${v.n}`, 'square'),
       amenities: v.amenities,
       priceLevelOverride: v.priceLevelOverride ?? null,
       status: 'published',
@@ -373,7 +373,7 @@ export async function runSeed(
     for (let p = 0; p < photoCount; p += 1) {
       photoRows.push({
         venueId: id,
-        url: image(`tawla-venue-${v.n}-photo-${p + 1}`),
+        url: image(`ordery-venue-${v.n}-photo-${p + 1}`),
         caption: captions[p] ?? null,
         order: p,
       });
@@ -497,7 +497,7 @@ export async function runSeed(
           name,
           description: def.desc ?? undefined,
           priceMillimes: base,
-          photo: withPhoto ? image(`tawla-item-${def.key}-${v.n % 5}`) : undefined,
+          photo: withPhoto ? image(`ordery-item-${def.key}-${v.n % 5}`) : undefined,
           tags: def.tags ?? [],
           allergens: def.allergens ?? [],
           available,
@@ -653,7 +653,7 @@ export async function runSeed(
     eventRows.push({
       ...e,
       id,
-      coverImage: image(`tawla-event-${eventSeq}`),
+      coverImage: image(`ordery-event-${eventSeq}`),
       notifiedAt: e.status === 'published' ? (e.createdAt ?? clock.daysAgo(20)) : null,
     });
     return id;
@@ -907,7 +907,7 @@ export async function runSeed(
         valueRating: withSub ? sub() : null,
         text,
         photos: Array.from({ length: photoCount }, (_, p) =>
-          image(`tawla-review-${v.n}-${c}-${p}`),
+          image(`ordery-review-${v.n}-${c}-${p}`),
         ),
         visitDate: clock.dateOnly(addDaysToLocalDate(clock.today, -ageDays - rng.int(0, 3))),
         status,
@@ -1385,7 +1385,7 @@ export async function runSeed(
       venueId: venueId(8),
       businessId: SEED_OWNERS[0].businessId,
       title: 'Sunset Rooftop — les soirées du lac',
-      image: image('tawla-banner-sunset-rooftop', 'banner'),
+      image: image('ordery-banner-sunset-rooftop', 'banner'),
       targetVenueId: venueId(8),
       placement: 'home_top',
       scopeKind: bannerScope.kind,
@@ -1978,7 +1978,7 @@ export async function runSeed(
         userId: SEED_OWNERS[2].id,
         type: 'system',
         payload: {
-          title: 'Bienvenue sur Tawla',
+          title: 'Bienvenue sur Ordery',
           body: 'Complétez votre fiche pour apparaître dans les recherches.',
         },
         createdAt: clock.daysAgo(30),

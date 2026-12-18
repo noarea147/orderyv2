@@ -1,4 +1,4 @@
-import type { VenueCard } from '@tawla/shared';
+import type { VenueCard } from '@ordery/shared';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 

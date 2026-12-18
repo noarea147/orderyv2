@@ -2,9 +2,9 @@
  * Local PostgreSQL 16 without Docker, powered by the binaries of the `embedded-postgres` package.
  *
  * The cluster lives in `<repo>/.pgdata` (gitignored) and listens on the host/port of `DATABASE_URL`
- * (default `postgresql://tawla:tawla@localhost:5432/tawla`). It is driven with `initdb` / `pg_ctl`
+ * (default `postgresql://ordery:ordery@localhost:5432/ordery`). It is driven with `initdb` / `pg_ctl`
  * directly so it can run either in the foreground (`pnpm db:local`) or detached
- * (`pnpm --filter @tawla/db db:local:start` / `db:local:stop`).
+ * (`pnpm --filter @ordery/db db:local:start` / `db:local:stop`).
  */
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -17,7 +17,7 @@ import pg from 'pg';
 const here = dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = resolve(here, '..', '..', '..');
 export const DB_PACKAGE_DIR = resolve(here, '..');
-export const DEFAULT_DATABASE_URL = 'postgresql://tawla:tawla@localhost:5432/tawla?schema=public';
+export const DEFAULT_DATABASE_URL = 'postgresql://ordery:ordery@localhost:5432/ordery?schema=public';
 
 /** Loads the root `.env` (existing environment variables win). */
 export function loadRootEnv(): void {
@@ -38,9 +38,9 @@ export function parseDatabaseUrl(url: string = databaseUrl()): PgTarget {
   return {
     host: u.hostname || 'localhost',
     port: u.port ? Number(u.port) : 5432,
-    user: decodeURIComponent(u.username || 'tawla'),
-    password: decodeURIComponent(u.password || 'tawla'),
-    database: decodeURIComponent(u.pathname.replace(/^\//, '') || 'tawla'),
+    user: decodeURIComponent(u.username || 'ordery'),
+    password: decodeURIComponent(u.password || 'ordery'),
+    database: decodeURIComponent(u.pathname.replace(/^\//, '') || 'ordery'),
   };
 }
 
@@ -57,7 +57,7 @@ export function withDatabase(url: string, database: string): string {
 }
 
 export function dataDir(): string {
-  return process.env.TAWLA_PGDATA ? resolve(process.env.TAWLA_PGDATA) : join(REPO_ROOT, '.pgdata');
+  return process.env.ORDERY_PGDATA ? resolve(process.env.ORDERY_PGDATA) : join(REPO_ROOT, '.pgdata');
 }
 
 const logFile = (): string => join(dataDir(), 'server.log');
@@ -90,12 +90,12 @@ const STATUS_DLL_NOT_FOUND = 0xc0000135;
 /**
  * The Windows PostgreSQL binaries need the Microsoft Visual C++ runtime (vcruntime140.dll,
  * vcruntime140_1.dll, msvcp140.dll). When it is not installed system-wide, the DLLs can be dropped
- * in `<repo>/.tools/vcruntime` (or any folder named by `TAWLA_VCRUNTIME_DIR`): we put that folder
+ * in `<repo>/.tools/vcruntime` (or any folder named by `ORDERY_VCRUNTIME_DIR`): we put that folder
  * on PATH for the child processes.
  */
 function prepareWindowsRuntime(): void {
   if (os.platform() !== 'win32') return;
-  const candidates = [process.env.TAWLA_VCRUNTIME_DIR, join(REPO_ROOT, '.tools', 'vcruntime')];
+  const candidates = [process.env.ORDERY_VCRUNTIME_DIR, join(REPO_ROOT, '.tools', 'vcruntime')];
   for (const dir of candidates) {
     if (dir && existsSync(join(dir, 'vcruntime140.dll'))) {
       const current = process.env.Path ?? process.env.PATH ?? '';
@@ -125,7 +125,7 @@ async function binaries(): Promise<PgBinaries> {
       'PostgreSQL could not start: the Microsoft Visual C++ runtime is missing.\n' +
         'Install "Microsoft Visual C++ Redistributable 2015-2022 (x64)", or copy vcruntime140.dll, ' +
         'vcruntime140_1.dll and msvcp140.dll (x64) into <repo>/.tools/vcruntime ' +
-        '(or point TAWLA_VCRUNTIME_DIR at a folder that has them).',
+        '(or point ORDERY_VCRUNTIME_DIR at a folder that has them).',
     );
   }
   if (probe.code !== 0) throw new Error(`postgres --version failed (${probe.code}): ${probe.out}`);
@@ -199,7 +199,7 @@ const isInitialised = (): boolean => existsSync(join(dataDir(), 'PG_VERSION'));
 function initCluster(bins: PgBinaries, target: PgTarget): void {
   const dir = dataDir();
   mkdirSync(dir, { recursive: true });
-  const pwFile = join(os.tmpdir(), `tawla-pg-${process.pid}.pw`);
+  const pwFile = join(os.tmpdir(), `ordery-pg-${process.pid}.pw`);
   writeFileSync(pwFile, `${target.password}\n`, { mode: 0o600 });
   try {
     const res = run(bins.initdb, [

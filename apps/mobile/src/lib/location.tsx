@@ -1,4 +1,4 @@
-import { coarsenCoordinates, isInTunisia } from '@tawla/shared';
+import { coarsenCoordinates, isInTunisia } from '@ordery/shared';
 import * as Location from 'expo-location';
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 

@@ -2,8 +2,8 @@
  * Server helpers of the dashboard pages: the current venue, the caller's permissions on it and the
  * plan features, resolved once per request.
  */
-import { prisma } from '@tawla/db';
-import { hasFeature, type Action, type PlanFeature } from '@tawla/shared';
+import { prisma } from '@ordery/db';
+import { hasFeature, type Action, type PlanFeature } from '@ordery/shared';
 import { getSession, requireCurrentVenue } from '@/server/auth/session';
 import type { BizVenueDto } from '@/components/dashboard/types';
 import { toBizVenueDto } from '@/server/biz/venues';

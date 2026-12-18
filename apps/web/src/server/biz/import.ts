@@ -2,7 +2,7 @@
  * Menu import: CSV parsing / validation (per-row errors), the downloadable template, and the
  * commit step shared by CSV and AI photo imports (preview → owner review → commit).
  */
-import { Prisma, itemSearchText, prisma, readTranslations } from '@tawla/db';
+import { Prisma, itemSearchText, prisma, readTranslations } from '@ordery/db';
 import {
   ITEM_TAGS,
   ITEM_TAG_LABELS,
@@ -13,7 +13,7 @@ import {
   type ImportedMenu,
   type ItemTag,
   type MenuImportCommitInput,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import { ApiError } from '../errors';
 import { assertPlanLimit } from '../plan';
 import { recordPriceChanges, touchVenueMenu, type PriceChangeRow } from './common';

@@ -1,7 +1,7 @@
 'use client';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MoneyLocaleProvider, Toaster, TooltipProvider } from '@tawla/ui';
+import { MoneyLocaleProvider, Toaster, TooltipProvider } from '@ordery/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
 import { isApiClientError } from '@/lib/api-client';

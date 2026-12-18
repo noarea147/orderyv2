@@ -21,7 +21,7 @@ import {
   Input,
   Skeleton,
   toast,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { Copy, Download, FileDown, Pencil, Plus, QrCode, RefreshCw, Rows3, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';

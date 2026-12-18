@@ -1,7 +1,7 @@
 'use client';
 
-import { ALLERGEN_LABELS, ITEM_TAG_LABELS, normalizeText, type Locale, type MenuDto, type MenuItemDto, type QrContext } from '@tawla/shared';
-import { Badge, Button, Input, cn } from '@tawla/ui';
+import { ALLERGEN_LABELS, ITEM_TAG_LABELS, normalizeText, type Locale, type MenuDto, type MenuItemDto, type QrContext } from '@ordery/shared';
+import { Badge, Button, Input, cn } from '@ordery/ui';
 import { ChevronRight, MapPin, Search, ShoppingBag, SlidersHorizontal, Smartphone, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Image from 'next/image';

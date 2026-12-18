@@ -1,10 +1,11 @@
-import { LOCALES, type Locale } from '@tawla/shared';
+import { LOCALES, type Locale } from '@ordery/shared';
 import { type Href, router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BrandLogo } from '@/components/BrandLogo';
 import { Button } from '@/components/Button';
 import { Icon, type IconName } from '@/components/Icon';
 import { Text } from '@/components/Text';
@@ -18,9 +19,11 @@ const LANG_NAMES: Record<Locale, string> = { fr: 'Français', ar: 'العربي�
 function Step({ icon, title, body }: { icon: IconName; title: string; body: string }) {
   return (
     <View style={{ alignItems: 'center', gap: spacing.md }}>
-      <View style={styles.bigIcon}>
-        <Icon name={icon} size={44} color={colors.primary} />
-      </View>
+      {icon === 'language' ? <BrandLogo size={84} /> : (
+        <View style={styles.bigIcon}>
+          <Icon name={icon} size={44} color={colors.primary} />
+        </View>
+      )}
       <Text variant="title" center accessibilityRole="header">
         {title}
       </Text>

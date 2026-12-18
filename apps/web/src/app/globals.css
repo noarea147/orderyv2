@@ -2,7 +2,7 @@
 @import 'tailwindcss/base';
 @import 'tailwindcss/components';
 @import 'tailwindcss/utilities';
-/* Design tokens (palette, radius, RTL helpers) shared with @tawla/ui. */
+/* Design tokens (palette, radius, RTL helpers) shared with @ordery/ui. */
 @import '../../../../packages/ui/src/styles.css';
 
 @layer base {

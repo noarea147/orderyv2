@@ -1,4 +1,4 @@
-# Contract — web core (`apps/web`, `@tawla/web`) and `@tawla/ui`
+# Contract — web core (`apps/web`, `@ordery/web`) and `@ordery/ui`
 
 Everything feature agents need to add API routes and pages on top of the core. Paths are relative
 to `apps/web/` unless they start with `packages/`. Import alias: `@/…` → `apps/web/src/…`.
@@ -11,7 +11,7 @@ to `apps/web/` unless they start with `packages/`. Import alias: `@/…` → `ap
 - **Errors**: `throw new ApiError(code, message?, { details })`. Never build error JSON yourself.
 - **Time**: `ctx.now` in routes, `now()` from `@/server/clock` elsewhere, `await serverNow()` in
   server components. Never `new Date()` for business logic (the e2e suite mocks time).
-- **Money**: integer millimes everywhere; format with `formatTND` from `@tawla/shared`.
+- **Money**: integer millimes everywhere; format with `formatTND` from `@ordery/shared`.
 - **Venue-scoped routes**: `await requireVenueAccess(auth, venueId, action)` first. It returns 404
   for people unrelated to the venue and 403 for members whose role lacks the action.
 - **Plan limits**: `await assertPlanLimit(...)` / `assertPlanFeature(...)` before creating.
@@ -26,13 +26,13 @@ to `apps/web/` unless they start with `packages/`. Import alias: `@/…` → `ap
 
 ## 1. Scripts
 
-| Command (in `apps/web`, or `pnpm --filter @tawla/web <script>`) | What |
+| Command (in `apps/web`, or `pnpm --filter @ordery/web <script>`) | What |
 |---|---|
 | `pnpm dev` | `next dev` on :3000 with the root `.env` loaded (`scripts/run.mjs`) |
 | `pnpm build` / `pnpm start` | production build / server (NODE_ENV forced to `production`) |
 | `pnpm lint` / `pnpm typecheck` | eslint (`src test e2e scripts`) / `tsc --noEmit` |
-| `pnpm test` | Vitest integration tests against a seeded `tawla_web_test` database (starts the embedded Postgres when none is running, and stops it afterwards) |
-| `pnpm e2e` | Playwright (`e2e/*.spec.ts`); global setup runs `db:migrate` + `db:seed` on `E2E_DATABASE_URL` (default db `tawla_e2e`); web server = production build (`next build` + `next start`, `E2E=1`) in `NEXT_DIST_DIR` (default `.next-e2e`) on `E2E_PORT` (default 3000). `E2E_SERVER=dev` uses `next dev`, `E2E_SKIP_BUILD=1` reuses the last build, `E2E_OUTPUT_DIR` moves the artifacts, `TEST_NOW` freezes the server clock. Decision: a production build (≈ 3 min) is used because `next dev` compiles each route on first hit (slow, flaky timeouts). First time: `pnpm e2e:install` |
+| `pnpm test` | Vitest integration tests against a seeded `ordery_web_test` database (starts the embedded Postgres when none is running, and stops it afterwards) |
+| `pnpm e2e` | Playwright (`e2e/*.spec.ts`); global setup runs `db:migrate` + `db:seed` on `E2E_DATABASE_URL` (default db `ordery_e2e`); web server = production build (`next build` + `next start`, `E2E=1`) in `NEXT_DIST_DIR` (default `.next-e2e`) on `E2E_PORT` (default 3000). `E2E_SERVER=dev` uses `next dev`, `E2E_SKIP_BUILD=1` reuses the last build, `E2E_OUTPUT_DIR` moves the artifacts, `TEST_NOW` freezes the server clock. Decision: a production build (≈ 3 min) is used because `next dev` compiles each route on first hit (slow, flaky timeouts). First time: `pnpm e2e:install` |
 
 Test helpers for new Vitest files: `test/helpers.ts` → `call(handler, path, { method, as, body, params, headers })`
 (calls a `route()` handler like Next does; `as: 'admin' | 'owner1' | 'owner2' | 'owner3' | 'manager' | 'waiter' | 'editor' | 'customer'`
@@ -43,8 +43,8 @@ signs the seeded user in with a bearer token), `tokenFor(user)`, `ORIGIN`, `Erro
 `src/app/api/v1/biz/venues/[venueId]/tables/route.ts`
 
 ```ts
-import { prisma } from '@tawla/db';
-import { idSchema, paginationQuerySchema } from '@tawla/shared';
+import { prisma } from '@ordery/db';
+import { idSchema, paginationQuerySchema } from '@ordery/shared';
 import { z } from 'zod';
 import {
   ApiError, RATE_LIMITS, assertPlanFeature, audit, paginate, prismaCursor, requireVenueAccess, route,
@@ -132,7 +132,7 @@ Envelope: `{ "error": { "code", "message", "details"? } }` + header `x-request-i
 | `CONFLICT` | 409 | | other codes of `API_ERROR_CODES` | see `ERROR_STATUS` |
 
 Thrown Prisma errors are mapped: `P2002` → 409 `CONFLICT`, `P2025` → 404, `P2003` → 409. Errors
-thrown by `@tawla/shared` that carry a known `.code` keep it.
+thrown by `@ordery/shared` that carry a known `.code` keep it.
 
 ### Auth context — `@/server/auth/context`
 
@@ -142,7 +142,7 @@ interface AuthContext {
   user: AuthUser | null;           // { id, name, email, emailVerified, phone, avatar, locale, role: 'customer'|'admin', banned }
   session: { id, expiresAt } | null;
   via: 'cookie' | 'bearer' | null;
-  actor: Actor;                    // for can() of @tawla/shared
+  actor: Actor;                    // for can() of @ordery/shared
   memberships: { businesses: { id, displayName, planCode, verified }[];
                  venues: { id, slug, name, businessId, status, role: 'owner'|'manager'|'waiter'|'editor' }[] };
   isAdmin: boolean;
@@ -162,7 +162,7 @@ Banned users are treated as guests by `user` / `admin` routes (403).
 | `requireVenueAccessVia(auth, action, loadVenueId)` | same, when the route has an item / order id: `loadVenueId` returns the venue id or null (→ 404) |
 | `requireBusinessAccess(auth, businessId, action)` / `requireBusinessOwner(auth, businessId)` → `BusinessRef` | owner or admin |
 
-Actions are the `Action` union of `@tawla/shared` (`menu:write`, `order:board`, `venue:settings`,
+Actions are the `Action` union of `@ordery/shared` (`menu:write`, `order:board`, `venue:settings`,
 `boost:purchase`, `subscription:manage`, …).
 
 ### Plans — `@/server/plan`
@@ -193,7 +193,7 @@ Pass `db: tx` inside `prisma.$transaction` for a consistent count + insert.
 `RATE_LIMIT_DISABLED=1` switches it off (e2e).
 `clientIp(headers, { header?, hops? })`: `CLIENT_IP_HEADER` only when set, else `X-Forwarded-For` read from the right
 skipping `TRUSTED_PROXY_HOPS` (default 1) — never the leftmost, client-controlled entry. `withTrustedClientIp(request)`
-sets `x-tawla-client-ip` for Better Auth (its only IP header).
+sets `x-ordery-client-ip` for Better Auth (its only IP header).
 
 ### CSRF — `@/server/csrf`
 
@@ -212,8 +212,8 @@ client needs nothing special. Failure → 403 `FORBIDDEN`, `details.reason = 'cs
 `src/app/dashboard/tables/page.tsx`
 
 ```tsx
-import { prisma } from '@tawla/db';
-import { Card, CardContent, CardHeader, CardTitle, EmptyState } from '@tawla/ui';
+import { prisma } from '@ordery/db';
+import { Card, CardContent, CardHeader, CardTitle, EmptyState } from '@ordery/ui';
 import { getTranslations } from 'next-intl/server';
 import { requireCurrentVenue } from '@/server/auth/session';
 import { isAllowed } from '@/server/rbac';
@@ -244,13 +244,13 @@ export default async function TablesPage() {
 | `requireUser(next?)` | redirects to `/login?next=…` when signed out (or banned) |
 | `requireRole('admin', next?)` | signed out → login; wrong role → `notFound()` |
 | `requireDashboardUser()` | signed in **and** owner/staff, else `/dashboard/onboarding`. Do not use in `dashboard/layout.tsx` |
-| `getCurrentVenue(ctx?)` | venue selected in the switcher (cookie `tawla_venue`), else the first membership, else null |
+| `getCurrentVenue(ctx?)` | venue selected in the switcher (cookie `ordery_venue`), else the first membership, else null |
 | `requireCurrentVenue(ctx?)` | same, redirecting to `/dashboard/onboarding` when the user has no venue |
 
 Admins have no memberships: admin pages take the venue id from the URL.
 
 `src/middleware.ts` only bounces cookie-less visitors from `/dashboard` and `/admin` to login,
-forwards `x-tawla-pathname`, sets `x-tawla-locale` on `/<locale>/…` pages and hard-404s `/dev/*`
+forwards `x-ordery-pathname`, sets `x-ordery-locale` on `/<locale>/…` pages and hard-404s `/dev/*`
 in production. It never rewrites, so `/[locale]/[type]/[governorate]/[neighborhood]` routes work
 as plain App Router pages (put them in `src/app/(site)/[locale]/[type]/…` and validate the
 segments with `toLocale` / `notFound()`).
@@ -262,11 +262,11 @@ segments with `toLocale` / `notFound()`).
 - `src/app/admin/layout.tsx` — `AppShell` with `/admin`, `/admin/venues`, `/moderation`, `/users`, `/boosts`, `/physical-orders`, `/templates`, `/plans`, `/content`, `/audit`.
 - `AppShell` props (`@/components/shell/app-shell`): `{ root, navLabel, groups: { title?, items: { href, label, icon, badge? }[] }[], sidebarTop?, sidebarBottom?, topbarStart?, topbarEnd?, children }`. Content max width 1200 px; main has `id="main"`.
 - Placeholders to replace: `src/app/(site)/page.tsx` (landing), `src/app/dashboard/page.tsx`, `src/app/admin/page.tsx`.
-- CSS helpers (`src/app/globals.css`): `.page-title`, `.page-subtitle`, `.skip-link`; from `@tawla/ui`: `.ltr-nums`, `.rtl-flip`, `.tap-target`.
+- CSS helpers (`src/app/globals.css`): `.page-title`, `.page-subtitle`, `.skip-link`; from `@ordery/ui`: `.ltr-nums`, `.rtl-flip`, `.tap-target`.
 
 ### i18n
 
-Locale resolution (`src/i18n/request.ts`): `/<locale>/…` path prefix → cookie `tawla_locale` →
+Locale resolution (`src/i18n/request.ts`): `/<locale>/…` path prefix → cookie `ordery_locale` →
 signed-in user's `locale` is written to the cookie by `setLocaleAction` → `Accept-Language` → `fr`.
 `<html lang dir>` is set in the root layout. `LanguageSwitcher` (`@/components/language-switcher`,
 prop `tone?: 'default' | 'inverse'`) calls `setLocaleAction(locale)` (`@/i18n/actions`), which
@@ -275,8 +275,8 @@ Fonts: Inter (Latin) + Cairo (Arabic) through `next/font/google`, CSS variables 
 
 ## 4. Auth (Better Auth) — `@/server/auth/auth`
 
-Mounted at `/api/v1/auth/*` (`src/app/api/v1/auth/[...all]/route.ts`). Cookie prefix `tawla`
-(`tawla.session_token`). Plugins: `admin` (role on `User.role`), `phoneNumber`, `bearer`, `nextCookies`.
+Mounted at `/api/v1/auth/*` (`src/app/api/v1/auth/[...all]/route.ts`). Cookie prefix `ordery`
+(`ordery.session_token`). Plugins: `admin` (role on `User.role`), `phoneNumber`, `bearer`, `nextCookies`.
 
 | Endpoint | Notes |
 |---|---|
@@ -380,7 +380,7 @@ const payment = await createPayment({ purpose, refId, amountMillimes, provider: 
 
 Client flow: `POST /api/v1/payments/:id/init?token=` with body `{ returnUrl? }` → `PaymentDto { id, provider, purpose, refId, amountMillimes, status, paymentUrl, createdAt }`.
 Konnect: redirect the browser to `paymentUrl`; the payer comes back to
-`returnUrl?payment=success|failed&paymentId=…` (`returnUrl` must be a site path or a `tawla://` link).
+`returnUrl?payment=success|failed&paymentId=…` (`returnUrl` must be a site path or a `ordery://` link).
 Calling init again within 20 minutes with the same `returnUrl` and amount gives the same hosted page back.
 Cash: `paymentUrl` is null and the payment **stays `pending`** until staff / admin call
 `confirmCashPayment(paymentId)`. `GET /api/v1/payments/:id?token=` reads the state (and reconciles
@@ -420,8 +420,8 @@ route is for the public-API agent to add on top (`rateLimit: RATE_LIMITS.analyti
 
 `now()` (inside a request: honours the override), `nowFor(headers)`, `await serverNow()` (server
 components). Overrides, only when `NODE_ENV !== 'production'` (and `ALLOW_TIME_MOCK` not `false`)
-or `E2E=1`: header `x-tawla-now` (alias `x-test-now`), cookie `tawla_now`, env `TEST_NOW` — ISO
-timestamps. Playwright: `context.addCookies([{ name: 'tawla_now', value: '2026-12-25T10:00:00Z', url }])`.
+or `E2E=1`: header `x-ordery-now` (alias `x-test-now`), cookie `ordery_now`, env `TEST_NOW` — ISO
+timestamps. Playwright: `context.addCookies([{ name: 'ordery_now', value: '2026-12-25T10:00:00Z', url }])`.
 The rate limiter and session expiry use real time.
 
 ### Misc
@@ -449,9 +449,9 @@ Paths are relative to `/api/v1`. Failures throw `ApiClientError { status, code, 
 `<Providers>` (root layout) supplies TanStack Query (`staleTime` 30 s, no retry on 4xx), the Radix
 tooltip provider and the `<Toaster>` — call `toast.success(...)` / `toast.error(...)` anywhere.
 
-## 7. `@tawla/ui` (`packages/ui`)
+## 7. `@ordery/ui` (`packages/ui`)
 
-`import { Button, … } from '@tawla/ui'`. Tailwind preset `@tawla/ui/tailwind-preset`, tokens in
+`import { Button, … } from '@ordery/ui'`. Tailwind preset `@ordery/ui/tailwind-preset`, tokens in
 `packages/ui/src/styles.css` (HSL CSS variables; terracotta primary, Sidi Bou Said blue secondary,
 warm sand background; all text pairs ≥ 4.5:1).
 
@@ -489,6 +489,6 @@ jobs timer (`@/server/cron`). `env.paymentMock` is false whenever dev tools are 
 
 ## 10. Seed accounts (for manual checks and tests)
 
-See `docs/contracts/db.md`. `admin@tawla.local` (admin), `owner1@tawla.local` (premium, business
+See `docs/contracts/db.md`. `admin@ordery.local` (admin), `owner1@ordery.local` (premium, business
 `seed_business_1`), `owner2@` (pro), `owner3@` (free), `manager@` / `waiter@` / `editor@` (staff of
 `seed_venue_01`), `customer1..5@`. Pending invitation: `/invite/seedinvite000000000001`.

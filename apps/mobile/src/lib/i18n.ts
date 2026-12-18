@@ -1,4 +1,4 @@
-import { type Locale, isRtl, messages, toLocale } from '@tawla/shared';
+import { type Locale, isRtl, messages, toLocale } from '@ordery/shared';
 import { getLocales } from 'expo-localization';
 import i18next from 'i18next';
 import { I18nManager } from 'react-native';

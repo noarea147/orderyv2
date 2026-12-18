@@ -8,7 +8,7 @@ import {
   formatTunisianPhone,
   type Locale,
   type PhysicalMenuStatus,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import {
   Badge,
   Button,
@@ -24,7 +24,7 @@ import {
   buttonVariants,
   cn,
   toast,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, CheckCircle2, Circle, Download, FileArchive } from 'lucide-react';
 import Link from 'next/link';

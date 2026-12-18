@@ -1,8 +1,8 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { formatTND, type Locale } from '@tawla/shared';
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, cn } from '@tawla/ui';
+import { formatTND, type Locale } from '@ordery/shared';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, cn } from '@ordery/ui';
 import {
   AlertTriangle,
   ArrowRight,

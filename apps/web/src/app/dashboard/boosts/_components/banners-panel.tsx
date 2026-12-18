@@ -1,7 +1,7 @@
 'use client';
 
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
-import { addDaysToLocalDate, localDayBounds, toLocalDate, type PaymentDto } from '@tawla/shared';
+import { addDaysToLocalDate, localDayBounds, toLocalDate, type PaymentDto } from '@ordery/shared';
 import {
   Badge,
   Button,
@@ -24,7 +24,7 @@ import {
   Spinner,
   toast,
   type BadgeProps,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { ImageIcon, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';

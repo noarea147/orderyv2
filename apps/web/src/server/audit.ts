@@ -1,4 +1,4 @@
-import { prisma, type Prisma } from '@tawla/db';
+import { prisma, type Prisma } from '@ordery/db';
 import type { AuthContext, AuthUser } from './auth/context';
 import { log } from './logger';
 

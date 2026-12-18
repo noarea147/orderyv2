@@ -33,7 +33,7 @@ describe('same-origin redirect targets (no open redirect)', () => {
 
   it('a decoded `?next=%2F%09%2Fevil.com` would have resolved off-origin', () => {
     const next = decodeURIComponent('%2F%09%2Fevil.com');
-    expect(new URL(next, 'https://tawla.tn').origin).toBe('https://evil.com');
+    expect(new URL(next, 'https://ordery.app').origin).toBe('https://evil.com');
     expect(safeNextPath(next)).toBe('/');
   });
 });

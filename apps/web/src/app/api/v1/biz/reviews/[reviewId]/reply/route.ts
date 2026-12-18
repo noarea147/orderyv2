@@ -1,5 +1,5 @@
-import { prisma } from '@tawla/db';
-import { containsProfanity, idSchema, reviewReplySchema } from '@tawla/shared';
+import { prisma } from '@ordery/db';
+import { containsProfanity, idSchema, reviewReplySchema } from '@ordery/shared';
 import { z } from 'zod';
 import { ApiError, RATE_LIMITS, audit, route } from '@/server/api';
 import { requireAccessTo } from '@/server/biz/common';

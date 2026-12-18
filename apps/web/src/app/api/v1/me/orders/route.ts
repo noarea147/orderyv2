@@ -1,5 +1,5 @@
-import { prisma } from '@tawla/db';
-import { paginationQuerySchema } from '@tawla/shared';
+import { prisma } from '@ordery/db';
+import { paginationQuerySchema } from '@ordery/shared';
 import { paginate, prismaCursor, route } from '@/server/api';
 import { ORDER_INCLUDE, toOrderDto } from '@/server/orders/dto';
 

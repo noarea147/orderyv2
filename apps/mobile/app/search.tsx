@@ -1,4 +1,4 @@
-import { AMENITIES, AMENITY_LABELS, VENUE_TYPES, VENUE_TYPE_LABELS, DEFAULT_MAP_CENTER, labelOf, type VenueCard } from '@tawla/shared';
+import { AMENITIES, AMENITY_LABELS, VENUE_TYPES, VENUE_TYPE_LABELS, DEFAULT_MAP_CENTER, labelOf, type VenueCard } from '@ordery/shared';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';

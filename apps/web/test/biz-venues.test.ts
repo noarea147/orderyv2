@@ -1,5 +1,5 @@
-import { prisma } from '@tawla/db';
-import { SEED_FREE_VENUE, SEED_MAIN_VENUE } from '@tawla/db/seed-constants';
+import { prisma } from '@ordery/db';
+import { SEED_FREE_VENUE, SEED_MAIN_VENUE } from '@ordery/db/seed-constants';
 import { describe, expect, it } from 'vitest';
 import { POST as createBusiness } from '@/app/api/v1/biz/businesses/route';
 import { GET as checklistRoute } from '@/app/api/v1/biz/venues/[venueId]/checklist/route';

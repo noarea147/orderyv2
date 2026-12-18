@@ -21,7 +21,7 @@
 ## Package shape
 
 - **Consumed as TypeScript source** (`exports` → `./src/*.ts`, no build step). Next needs
-  `transpilePackages: ['@tawla/shared']`; Metro and Vitest read it directly. Imports are extension-less
+  `transpilePackages: ['@ordery/shared']`; Metro and Vitest read it directly. Imports are extension-less
   (`moduleResolution: bundler`).
 - **No Node-only APIs**: time zones via `Intl`, randomness via `globalThis.crypto.getRandomValues`, base64url by hand.
 - **zod pinned to `~3.24`** (v3 API, compatible with `@asteasolutions/zod-to-openapi` v7).

@@ -3,7 +3,7 @@
  * timestamps, analytics periods…) must call `now()` instead of `new Date()` / `Date.now()`.
  *
  * Resolution order:
- *   1. the request override: header `x-tawla-now` (alias `x-test-now`) or cookie `tawla_now`,
+ *   1. the request override: header `x-ordery-now` (alias `x-test-now`) or cookie `ordery_now`,
  *      an ISO date-time — set automatically inside `route()`; in server components use
  *      `await serverNow()`;
  *   2. the `TEST_NOW` environment variable (ISO date-time; the whole process is frozen there);
@@ -14,9 +14,9 @@
 import { currentRequest } from './context';
 import { env } from './env';
 
-export const NOW_HEADER = 'x-tawla-now';
+export const NOW_HEADER = 'x-ordery-now';
 export const NOW_HEADER_ALIAS = 'x-test-now';
-export const NOW_COOKIE = 'tawla_now';
+export const NOW_COOKIE = 'ordery_now';
 
 function parseInstant(value: string | null | undefined): Date | undefined {
   if (!value) return undefined;

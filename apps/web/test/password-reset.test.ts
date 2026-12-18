@@ -1,10 +1,10 @@
-import { prisma } from '@tawla/db';
+import { prisma } from '@ordery/db';
 import { afterAll, describe, expect, it } from 'vitest';
 import { GET as authGet, POST as authPost } from '@/app/api/v1/auth/[...all]/route';
 import { clearMailbox, latestEmailTo } from '@/server/email';
 import { ORIGIN } from './helpers';
 
-const EMAIL = 'reset-me@tawla.local';
+const EMAIL = 'reset-me@ordery.local';
 const OLD = 'old-password-1';
 const NEW = 'new-password-2';
 
@@ -62,9 +62,9 @@ describe('forgot / reset password', () => {
 
   it('answers the same for unknown addresses, without sending anything, and never links to another site', async () => {
     clearMailbox();
-    const unknown = await post('/request-password-reset', { email: 'nobody@tawla.local', redirectTo: '/reset-password' });
+    const unknown = await post('/request-password-reset', { email: 'nobody@ordery.local', redirectTo: '/reset-password' });
     expect(unknown.status).toBe(200);
-    expect(latestEmailTo('nobody@tawla.local')).toBeUndefined();
+    expect(latestEmailTo('nobody@ordery.local')).toBeUndefined();
     // Better Auth refuses foreign origins outside of tests; the emailed link ignores them in any case.
     await post('/request-password-reset', { email: EMAIL, redirectTo: 'https://evil.example/x' });
     expect(latestEmailTo(EMAIL)?.html).not.toContain('evil.example');

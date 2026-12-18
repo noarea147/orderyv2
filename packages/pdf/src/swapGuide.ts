@@ -17,7 +17,7 @@ import {
   type SwapSlotInput,
   type TileChar,
   type TileCounts,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import { fontSet, hasArabic, type FontSet } from './fonts';
 import { Text, View, h, renderPdf, type Sty } from './primitives';
 import { resolveTheme, type MenuColorTheme } from './theme';

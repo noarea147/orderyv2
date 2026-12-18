@@ -1,7 +1,7 @@
 'use server';
 
-import { prisma } from '@tawla/db';
-import { isLocale } from '@tawla/shared/i18n';
+import { prisma } from '@ordery/db';
+import { isLocale } from '@ordery/shared/i18n';
 import { cookies } from 'next/headers';
 import { getSession } from '@/server/auth/session';
 import { LOCALE_COOKIE } from './config';

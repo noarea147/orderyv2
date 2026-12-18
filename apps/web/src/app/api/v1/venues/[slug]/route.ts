@@ -1,4 +1,4 @@
-import { slugSchema } from '@tawla/shared';
+import { slugSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { route } from '@/server/api';
 import { getVenueDetail } from '@/server/public/venue';

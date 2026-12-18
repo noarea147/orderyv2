@@ -1,4 +1,4 @@
-import { LOCALES, type Locale } from '@tawla/shared';
+import { LOCALES, type Locale } from '@ordery/shared';
 import { useMutation } from '@tanstack/react-query';
 import { type Href, router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
@@ -95,6 +95,7 @@ export default function ProfileScreen() {
         </View>
 
         <Card style={{ padding: 0 }}>
+          <Row icon="gift-outline" label="Fidélité" onPress={() => go("/loyalty", true)} />
           <Row icon="receipt-outline" label={t('profile.myOrders')} onPress={() => go('/orders')} testID="profile-orders" />
           <Divider />
           <Row icon="chatbubble-ellipses-outline" label={t('profile.myReviews')} onPress={() => go('/my-reviews', true)} />

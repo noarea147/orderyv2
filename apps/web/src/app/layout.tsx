@@ -1,4 +1,4 @@
-import { APP_NAME, dirOf } from '@tawla/shared';
+import { APP_NAME, dirOf } from '@ordery/shared';
 import type { Metadata, Viewport } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages, getTranslations } from 'next-intl/server';
@@ -33,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#a5411d',
+  themeColor: '#fffaf5',
   width: 'device-width',
   initialScale: 1,
 };

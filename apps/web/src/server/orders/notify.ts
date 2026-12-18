@@ -3,8 +3,8 @@
  * notification (and a push for the moments that matter, "Ready" above all); guests follow the
  * live status page instead. Staff get an in-app "new order" notification.
  */
-import { prisma, readTranslations, type OrderStatus } from '@tawla/db';
-import { formatTND, orderItemName, toLocale, translate } from '@tawla/shared';
+import { prisma, readTranslations, type OrderStatus } from '@ordery/db';
+import { formatTND, orderItemName, toLocale, translate } from '@ordery/shared';
 import { notify, notifyMany, venueRecipients } from '../notifications';
 import type { OrderRow } from './dto';
 

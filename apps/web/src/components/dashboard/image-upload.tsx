@@ -1,7 +1,7 @@
 'use client';
 
-import { IMAGE_MAX_BYTES } from '@tawla/shared';
-import { Button, cn, Spinner, toast } from '@tawla/ui';
+import { IMAGE_MAX_BYTES } from '@ordery/shared';
+import { Button, cn, Spinner, toast } from '@ordery/ui';
 import { ImagePlus, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId, useRef, useState } from 'react';

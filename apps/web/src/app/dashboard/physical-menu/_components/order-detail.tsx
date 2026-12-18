@@ -1,6 +1,6 @@
 'use client';
 
-import { formatTunisianPhone, type Locale, type PaymentDto, type PhysicalMenuStatus } from '@tawla/shared';
+import { formatTunisianPhone, type Locale, type PaymentDto, type PhysicalMenuStatus } from '@ordery/shared';
 import {
   Badge,
   Button,
@@ -17,7 +17,7 @@ import {
   buttonVariants,
   cn,
   toast,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ArrowLeftRight, CheckCircle2, Circle, Download, ExternalLink, Pencil, XCircle } from 'lucide-react';
 import Link from 'next/link';

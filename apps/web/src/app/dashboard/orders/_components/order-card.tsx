@@ -1,6 +1,6 @@
 'use client';
 
-import { TIME_ZONE, orderItemName, orderOptionName, type Locale, type OrderStatus } from '@tawla/shared';
+import { TIME_ZONE, orderItemName, orderOptionName, type Locale, type OrderStatus } from '@ordery/shared';
 import {
   Badge,
   Button,
@@ -9,7 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
   cn,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { Ban, Banknote, MoreVertical, ShoppingBag, StickyNote, UtensilsCrossed } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { OrderView } from '@/server/orders/dto';
@@ -23,7 +23,8 @@ const NEXT: Partial<Record<OrderStatus, { to: OrderStatus; key: string }>> = {
   ready: { to: 'served', key: 'markServed' },
 };
 
-interface Props {
+export interface OrderCardProps {
+  station?: 'pos' | 'prep' | 'waiter';
   order: OrderView;
   nowMs: number;
   isNew: boolean;
@@ -34,12 +35,12 @@ interface Props {
   onMarkPaid: (order: OrderView) => void;
 }
 
-export function OrderCard({ order, nowMs, isNew, busy, onStatus, onReject, onUnavailable, onMarkPaid }: Props) {
+export function OrderCard({ order, nowMs, isNew, busy, onStatus, onReject, onUnavailable, onMarkPaid, station }: OrderCardProps) {
   const t = useTranslations('dashboard.orders');
   const to = useTranslations('ordering.board');
   const locale = useLocale() as Locale;
   const minutes = Math.max(0, Math.floor((nowMs - Date.parse(order.createdAt)) / 60_000));
-  const next = NEXT[order.status];
+  const next = station === 'waiter' && (order.status === 'accepted' || order.status === 'preparing') ? undefined : NEXT[order.status];
   const editable = ['pending', 'accepted', 'preparing'].includes(order.status);
   const late = order.status === 'pending' ? minutes >= 5 : order.status !== 'served' && minutes >= 25;
   const time = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-TN' : locale, {
@@ -53,6 +54,10 @@ export function OrderCard({ order, nowMs, isNew, busy, onStatus, onReject, onUna
     <article
       className={cn(
         'space-y-3 rounded-2xl border bg-card p-4 shadow-sm',
+        station && 'border-t-4 border-t-primary',
+        station && order.status === 'ready' && 'border-t-success',
+        station && order.status === 'preparing' && 'border-t-secondary',
+        station === 'prep' && '[&_li_div]:text-lg',
         isNew && 'ring-2 ring-primary',
         order.status === 'served' && 'opacity-70',
       )}
@@ -68,12 +73,12 @@ export function OrderCard({ order, nowMs, isNew, busy, onStatus, onReject, onUna
             {order.type === 'dine_in' ? <UtensilsCrossed className="size-4" aria-hidden /> : <ShoppingBag className="size-4" aria-hidden />}
             {order.table
               ? `${t('table', { table: order.table.label })}${order.table.zone ? ` · ${order.table.zone}` : ''}`
-              : t('pickupFor', { name: order.customerName ?? '—' })}
+              : station === 'prep' ? t('acceptPickup') : t('pickupFor', { name: order.customerName ?? '—' })}
           </p>
           {order.type === 'pickup' ? (
             <p className="text-sm text-muted-foreground">
               {order.pickupAt ? to('pickupAt', { time: time.format(new Date(order.pickupAt)) }) : to('asap')}
-              {order.customerPhone ? (
+              {station !== 'prep' && order.customerPhone ? (
                 <>
                   {' · '}
                   <a href={`tel:${order.customerPhone}`} className="ltr-nums underline-offset-2 hover:underline">
@@ -82,7 +87,7 @@ export function OrderCard({ order, nowMs, isNew, busy, onStatus, onReject, onUna
                 </>
               ) : null}
             </p>
-          ) : order.customerName ? (
+          ) : station !== 'prep' && order.customerName ? (
             <p className="text-sm text-muted-foreground">{order.customerName}</p>
           ) : null}
         </div>
@@ -90,7 +95,7 @@ export function OrderCard({ order, nowMs, isNew, busy, onStatus, onReject, onUna
           <span className={cn('ltr-nums whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold', late ? 'bg-destructive/10 text-destructive' : 'bg-muted')}>
             {t('elapsed', { minutes })}
           </span>
-          {editable || order.status === 'ready' ? (
+          {station !== 'prep' && (editable || order.status === 'ready') ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button type="button" variant="ghost" size="icon-sm" aria-label={to('moreActions', { number: order.number })}>
@@ -103,7 +108,7 @@ export function OrderCard({ order, nowMs, isNew, busy, onStatus, onReject, onUna
                     <Ban aria-hidden /> {to('cancelOrder')}
                   </DropdownMenuItem>
                 ) : null}
-                {order.status === 'accepted' ? (
+                {station !== 'waiter' && order.status === 'accepted' ? (
                   <DropdownMenuItem onSelect={() => onStatus(order, 'ready')}>{t('markReady')}</DropdownMenuItem>
                 ) : null}
                 {order.status === 'pending' ? (
@@ -152,11 +157,11 @@ export function OrderCard({ order, nowMs, isNew, busy, onStatus, onReject, onUna
         </p>
       ) : null}
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
+      {station !== 'prep' && <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
         <span className="ltr-nums text-lg font-bold">{formatMoney(order.totalMillimes, locale)}</span>
         {order.paymentStatus === 'paid' ? (
           <Badge variant="success">{order.paymentMethod === 'konnect' ? to('paidOnline') : to('paid')}</Badge>
-        ) : order.paymentMethod === 'cash' ? (
+        ) : order.paymentMethod === 'cash' && !station ? (
           <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => onMarkPaid(order)}>
             <Banknote aria-hidden />
             {to('markPaid')}
@@ -169,7 +174,7 @@ export function OrderCard({ order, nowMs, isNew, busy, onStatus, onReject, onUna
             {to('refundDue', { amount: formatMoney(order.refundDueMillimes ?? 0, locale) })}
           </Badge>
         ) : null}
-      </div>
+      </div>}
 
       {next ? (
         <Button

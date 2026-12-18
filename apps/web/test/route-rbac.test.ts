@@ -1,5 +1,5 @@
-import { SEED_FREE_VENUE, SEED_MAIN_VENUE } from '@tawla/db/seed-constants';
-import type { Action } from '@tawla/shared';
+import { SEED_FREE_VENUE, SEED_MAIN_VENUE } from '@ordery/db/seed-constants';
+import type { Action } from '@ordery/shared';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { GET as getMe } from '@/app/api/v1/me/route';
@@ -132,7 +132,7 @@ describe('GET /api/v1/me', () => {
   it('returns the seeded admin', async () => {
     const result = await call<Me>(getMe, '/api/v1/me', { as: 'admin' });
     expect(result.status).toBe(200);
-    expect(result.body.email).toBe('admin@tawla.local');
+    expect(result.body.email).toBe('admin@ordery.local');
     expect(result.body.role).toBe('admin');
   });
 

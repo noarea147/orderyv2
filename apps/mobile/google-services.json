@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "826213940508",
+    "project_id": "ordery-mobile-production",
+    "storage_bucket": "ordery-mobile-production.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:826213940508:android:5bec48e72ef376c1a70ed9",
+        "android_client_info": {
+          "package_name": "com.ordery.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC2JddoeaH7YLosCLZh2qhteT0siWPRJjQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

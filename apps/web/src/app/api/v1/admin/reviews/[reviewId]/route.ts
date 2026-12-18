@@ -1,4 +1,4 @@
-import { adminReviewModerationSchema, idSchema } from '@tawla/shared';
+import { adminReviewModerationSchema, idSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { authorize, route } from '@/server/api';
 import { moderateReview } from '@/server/admin/moderation';

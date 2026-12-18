@@ -1,4 +1,4 @@
-import { adminBoostActionSchema, idSchema } from '@tawla/shared';
+import { adminBoostActionSchema, idSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { authorize, route } from '@/server/api';
 import { adminBoostAction } from '@/server/admin/boosts';

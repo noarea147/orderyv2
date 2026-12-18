@@ -1,6 +1,6 @@
 'use client';
 
-import { toast } from '@tawla/ui';
+import { toast } from '@ordery/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';

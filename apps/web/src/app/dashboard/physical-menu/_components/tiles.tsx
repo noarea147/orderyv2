@@ -1,6 +1,6 @@
 'use client';
 
-import { cn } from '@tawla/ui';
+import { cn } from '@ordery/ui';
 
 export type TileTone = 'default' | 'remove' | 'add' | 'muted';
 

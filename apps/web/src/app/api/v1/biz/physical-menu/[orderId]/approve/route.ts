@@ -1,4 +1,4 @@
-import { idSchema } from '@tawla/shared';
+import { idSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { route } from '@/server/api';
 import { approveProof } from '@/server/physical-menu/orders';

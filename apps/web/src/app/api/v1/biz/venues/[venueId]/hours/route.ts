@@ -1,5 +1,5 @@
-import { prisma } from '@tawla/db';
-import { findOverlappingDays, idSchema, toLocalDate, weeklyHoursSchema } from '@tawla/shared';
+import { prisma } from '@ordery/db';
+import { findOverlappingDays, idSchema, toLocalDate, weeklyHoursSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { ApiError, audit, requireVenueAccess, route } from '@/server/api';
 import { loadHours } from '@/server/biz/hours';

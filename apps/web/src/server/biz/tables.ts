@@ -1,7 +1,7 @@
 /** Tables and QR codes (spec §6.5). */
-import { prisma, readImage, type Table } from '@tawla/db';
-import { renderTableQrSheetPdf, qrSvg, type PdfImage } from '@tawla/pdf';
-import { hasFeature, qrUrl, toLocale, type Locale } from '@tawla/shared';
+import { prisma, readImage, type Table } from '@ordery/db';
+import { renderTableQrSheetPdf, qrSvg, type PdfImage } from '@ordery/pdf';
+import { hasFeature, qrUrl, toLocale, type Locale } from '@ordery/shared';
 import { env } from '../env';
 import { log } from '../logger';
 import { getVenuePlan } from '../plan';

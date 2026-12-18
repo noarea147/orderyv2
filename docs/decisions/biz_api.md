@@ -40,7 +40,7 @@
   ordering is enforced when orders are placed. Labels are unique per venue (case-insensitive in bulk), max 300
   tables. Deleting a table with orders in progress is refused.
 - **QR sheet PDF**: the general venue QR is the first card by default; the venue logo (WebP) is converted to PNG
-  for the PDF renderer; the small "Tawla" mark is printed on plans without `noBranding`.
+  for the PDF renderer; the small "Ordery" mark is printed on plans without `noBranding`.
 - **Owner replies are checked with the profanity filter** (422 `PROFANITY`); the reviewer is notified on the first
   reply only, not on edits. Venue reports are `ReviewReport.byVenue = true` and never hide a review by
   themselves — moderators decide.
@@ -63,4 +63,4 @@
 - **Option group names are translatable**: `ItemOption.groupAr` / `groupEn` (nullable; the French `group` stays the
   grouping key and the order snapshot). They are shared by every option of the group: the item sheet copies the
   group's names onto new options, the translation tab edits them for the whole group, and auto-translate fills
-  missing group, variant and option names. Clients show `optionGroupName(option, locale)` (`@tawla/shared`).
+  missing group, variant and option names. Clients show `optionGroupName(option, locale)` (`@ordery/shared`).

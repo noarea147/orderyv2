@@ -1,5 +1,5 @@
 /**
- * @tawla/shared — domain logic shared by web, mobile, db seed and PDF generation.
+ * @ordery/shared — domain logic shared by web, mobile, db seed and PDF generation.
  * Pure TypeScript, no Node-only APIs: safe to import from Next.js, Expo (Metro/Hermes) and Vitest.
  */
 export * from './constants';

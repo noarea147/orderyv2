@@ -1,6 +1,7 @@
 /** Venue staff and invitations (spec §6.11). */
-import { prisma, type StaffInvite, type StaffRole } from '@tawla/db';
-import { randomToken, toLocale, translate } from '@tawla/shared';
+import { isPhoneEmail } from '@/server/auth/phone-email';
+import { prisma, type StaffInvite, type StaffRole } from '@ordery/db';
+import { randomToken, toLocale, translate } from '@ordery/shared';
 import { sendEmail } from '../email';
 import { renderEmail } from '../email/template';
 import { env } from '../env';
@@ -71,7 +72,7 @@ export async function loadStaff(venueId: string, at: Date) {
       id: s.id,
       userId: s.userId,
       name: s.user.name,
-      email: s.user.email.endsWith('@phone.tawla.local') ? null : s.user.email,
+      email: isPhoneEmail(s.user.email) ? null : s.user.email,
       phone: s.user.phoneNumber,
       avatar: s.user.image,
       role: s.role,

@@ -1,4 +1,4 @@
-import { idSchema, orderHistoryQuerySchema } from '@tawla/shared';
+import { idSchema, orderHistoryQuerySchema } from '@ordery/shared';
 import { z } from 'zod';
 import { assertPlanFeature, audit, requireVenueAccess, route } from '@/server/api';
 import { exportHistoryCsv } from '@/server/orders/board';

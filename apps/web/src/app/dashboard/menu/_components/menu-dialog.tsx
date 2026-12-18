@@ -12,7 +12,7 @@ import {
   FormError,
   FormField,
   Input,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 import { useErrorMessage } from '@/components/dashboard/hooks';

@@ -1,5 +1,5 @@
 /** Full order detail for the dashboard / admin views. */
-import { prisma } from '@tawla/db';
+import { prisma } from '@ordery/db';
 import { ApiError } from '../errors';
 import { toPaymentDto } from '../payments';
 import {

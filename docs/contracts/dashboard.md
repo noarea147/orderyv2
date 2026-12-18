@@ -16,7 +16,7 @@ already in `src/app/dashboard/nav.ts`). i18n namespace: `dashboard` (new sub-key
 | `/dashboard/hours` | `hours:write` | Weekly grid, special dates (+ Tunisian fixed holidays shortcuts), Ramadan hours per year, month / week calendar |
 | `/dashboard/events` | `event:write` (+ plan feature `events`) | Upcoming / past tabs, create / edit dialog with recurrence builder, publish & notify, cancel, delete |
 | `/dashboard/tables` | `table:read` (edit: `table:write`) | Venue QR, single + bulk create, zones, QR previews, SVG / PDF downloads, copy link, regenerate token, edit, delete |
-| `/dashboard/reviews` (`?replied=false`) | `review:reply` | Summary + 12-month trend chart (Recharts), filters, reply / edit / delete reply with templates, report to Tawla |
+| `/dashboard/reviews` (`?replied=false`) | `review:reply` | Summary + 12-month trend chart (Recharts), filters, reply / edit / delete reply with templates, report to Ordery |
 | `/dashboard/staff` | `staff:read` (manage: `staff:manage`, plan feature `staff`) | Invite by email or phone (WhatsApp share link), change role, remove, pending invites (copy / resend / revoke) |
 | `/dashboard/settings` | `venue:settings` | Anchors `#publish`, `#profile`, `#amenities`, `#photos`, `#ordering`, `#display`; danger zone (owner only, `venue:delete`) |
 

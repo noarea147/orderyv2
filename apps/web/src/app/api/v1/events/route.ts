@@ -1,4 +1,4 @@
-import { eventListQuerySchema } from '@tawla/shared';
+import { eventListQuerySchema } from '@ordery/shared';
 import { RATE_LIMITS, route } from '@/server/api';
 import { requestSource } from '@/server/public/context';
 import { listEvents } from '@/server/public/events';

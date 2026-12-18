@@ -39,14 +39,14 @@ if (process.env.VERCEL_ENV === 'production') {
       process.env.DATABASE_URL_UNPOOLED ||
       process.env.DATABASE_URL,
   };
-  pnpm(['--filter', '@tawla/db', 'db:migrate'], env);
+  pnpm(['--filter', '@ordery/db', 'db:migrate'], env);
   if (process.env.SEED_DEMO_ON_BUILD === '1') {
     // One-off demo data for a showcase deployment. It ERASES the database: set the variable for
     // one deploy only, then remove it.
     console.log('SEED_DEMO_ON_BUILD=1: loading the demo data (erases the database)');
-    pnpm(['--filter', '@tawla/db', 'db:seed'], { ...env, SEED_ALLOW_PRODUCTION: '1' });
+    pnpm(['--filter', '@ordery/db', 'db:seed'], { ...env, SEED_ALLOW_PRODUCTION: '1' });
   } else {
-    pnpm(['--filter', '@tawla/db', 'db:bootstrap'], env);
+    pnpm(['--filter', '@ordery/db', 'db:bootstrap'], env);
   }
 }
-pnpm(['--filter', '@tawla/web', 'build']);
+pnpm(['--filter', '@ordery/web', 'build']);

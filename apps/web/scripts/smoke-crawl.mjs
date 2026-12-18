@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Smoke crawler — GETs every page route and every GET API route of a running Tawla web server as
+ * Smoke crawler — GETs every page route and every GET API route of a running Ordery web server as
  * each seeded role, and fails on anything that looks broken.
  *
- *   pnpm --filter @tawla/web build
- *   pnpm --filter @tawla/web start            # or `pnpm dev` (slower: pages compile on demand)
+ *   pnpm --filter @ordery/web build
+ *   pnpm --filter @ordery/web start            # or `pnpm dev` (slower: pages compile on demand)
  *   pnpm db:seed                              # the crawler relies on the seed ids / credentials
  *   node apps/web/scripts/smoke-crawl.mjs     # SMOKE_BASE_URL=http://localhost:3000 by default
  *
@@ -15,7 +15,7 @@
  *   SMOKE_VERBOSE=1    print every request
  *
  * Roles: guest (no session), customer1, owner1 (premium, owns the demo venue), waiter, editor, admin.
- * Each page is fetched twice per role: default locale (fr) and with the `tawla_locale=ar` cookie.
+ * Each page is fetched twice per role: default locale (fr) and with the `ordery_locale=ar` cookie.
  *
  * Fails (exit 1) on:
  *   - any 5xx;
@@ -57,11 +57,11 @@ const SEED = {
 };
 
 const ACCOUNTS = {
-  customer: ['customer1@tawla.local', 'Customer1234!'],
-  owner: ['owner1@tawla.local', 'Owner1234!'],
-  waiter: ['waiter@tawla.local', 'Staff1234!'],
-  editor: ['editor@tawla.local', 'Staff1234!'],
-  admin: ['admin@tawla.local', 'Admin1234!'],
+  customer: ['customer1@ordery.local', 'Customer1234!'],
+  owner: ['owner1@ordery.local', 'Owner1234!'],
+  waiter: ['waiter@ordery.local', 'Staff1234!'],
+  editor: ['editor@ordery.local', 'Staff1234!'],
+  admin: ['admin@ordery.local', 'Admin1234!'],
 };
 const ALL_ROLES = ['guest', 'customer', 'owner', 'waiter', 'editor', 'admin'];
 const ROLES = process.env.SMOKE_ROLES
@@ -89,9 +89,9 @@ function cookieHeader(role, locale) {
   const parts = [];
   if (sessions[role]) parts.push(sessions[role]);
   if (role !== 'guest' && role !== 'customer' && role !== 'admin') {
-    parts.push(`tawla_venue=${SEED.venueId}`);
+    parts.push(`ordery_venue=${SEED.venueId}`);
   }
-  if (locale) parts.push(`tawla_locale=${locale}`);
+  if (locale) parts.push(`ordery_locale=${locale}`);
   return parts.join('; ');
 }
 

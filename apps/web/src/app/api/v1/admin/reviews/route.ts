@@ -1,4 +1,4 @@
-import { paginationQuerySchema } from '@tawla/shared';
+import { paginationQuerySchema } from '@ordery/shared';
 import { z } from 'zod';
 import { authorize, route } from '@/server/api';
 import { moderationQueue } from '@/server/admin/moderation';

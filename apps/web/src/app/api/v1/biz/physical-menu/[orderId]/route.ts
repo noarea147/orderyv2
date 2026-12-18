@@ -1,4 +1,4 @@
-import { idSchema, physicalMenuCreateSchema } from '@tawla/shared';
+import { idSchema, physicalMenuCreateSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { ApiError, route } from '@/server/api';
 import { orderDetail } from '@/server/physical-menu/detail';

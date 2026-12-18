@@ -1,4 +1,4 @@
-import { prisma } from '@tawla/db';
+import { prisma } from '@ordery/db';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { POST as initRoute } from '@/app/api/v1/payments/[id]/init/route';
 import { GET as getRoute } from '@/app/api/v1/payments/[id]/route';
@@ -143,7 +143,7 @@ describe('Konnect mock flow', () => {
           as: 'owner1',
           body: { returnUrl },
           params: { id: payment.id },
-          headers: { 'x-tawla-now': at },
+          headers: { 'x-ordery-now': at },
         })
       ).body.paymentUrl;
     const first = await init('/dashboard/boosts', '2026-11-18T10:00:00.000Z');

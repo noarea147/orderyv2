@@ -1,4 +1,4 @@
-# Tawla (طاولة)
+# Ordery (طاولة)
 
 A platform for **cafés and restaurants in Tunisia**, in French, Arabic (RTL) and English:
 
@@ -36,7 +36,7 @@ Compose starts PostgreSQL 16 (5432), MinIO (9000, console 9001) and Mailpit (SMT
 
 ```bash
 pnpm i
-pnpm --filter @tawla/db db:local:start     # in the background; `pnpm db:local` keeps it in the foreground
+pnpm --filter @ordery/db db:local:start     # in the background; `pnpm db:local` keeps it in the foreground
 pnpm db:migrate
 pnpm db:seed
 pnpm dev
@@ -61,18 +61,18 @@ To use MinIO and Mailpit from the compose file instead, set `STORAGE_DRIVER=s3` 
 
 | Role | Email | Password | What to look at |
 | --- | --- | --- | --- |
-| Admin | `admin@tawla.local` | `Admin1234!` | `/admin` |
-| Owner, premium | `owner1@tawla.local` | `Owner1234!` | Groupe Jasmin: 26 venues, including the demo venue |
-| Owner, pro | `owner2@tawla.local` | `Owner1234!` | Sahel Coffee Co.: 3 venues in Sousse |
-| Owner, free | `owner3@tawla.local` | `Owner1234!` | Café El Fell: 1 venue, plan limits, no ordering |
-| Staff, manager | `manager@tawla.local` | `Staff1234!` | demo venue: everything but billing |
-| Staff, waiter | `waiter@tawla.local` | `Staff1234!` | demo venue and Khezama Coffee House: order board |
-| Staff, editor | `editor@tawla.local` | `Staff1234!` | demo venue and L'Atelier Torréfié: menu and events |
-| Customer | `customer1@tawla.local` | `Customer1234!` | French; has an order ready at the demo venue |
-| Customer | `customer2@tawla.local` | `Customer1234!` | French |
-| Customer | `customer3@tawla.local` | `Customer1234!` | Arabic |
-| Customer | `customer4@tawla.local` | `Customer1234!` | English |
-| Customer | `customer5@tawla.local` | `Customer1234!` | French |
+| Admin | `admin@ordery.local` | `Admin1234!` | `/admin` |
+| Owner, premium | `owner1@ordery.local` | `Owner1234!` | Groupe Jasmin: 26 venues, including the demo venue |
+| Owner, pro | `owner2@ordery.local` | `Owner1234!` | Sahel Coffee Co.: 3 venues in Sousse |
+| Owner, free | `owner3@ordery.local` | `Owner1234!` | Café El Fell: 1 venue, plan limits, no ordering |
+| Staff, manager | `manager@ordery.local` | `Staff1234!` | demo venue: everything but billing |
+| Staff, waiter | `waiter@ordery.local` | `Staff1234!` | demo venue and Khezama Coffee House: order board |
+| Staff, editor | `editor@ordery.local` | `Staff1234!` | demo venue and L'Atelier Torréfié: menu and events |
+| Customer | `customer1@ordery.local` | `Customer1234!` | French; has an order ready at the demo venue |
+| Customer | `customer2@ordery.local` | `Customer1234!` | French |
+| Customer | `customer3@ordery.local` | `Customer1234!` | Arabic |
+| Customer | `customer4@ordery.local` | `Customer1234!` | English |
+| Customer | `customer5@ordery.local` | `Customer1234!` | French |
 
 Addresses that never change:
 
@@ -82,10 +82,10 @@ Addresses that never change:
 | Its tables **T1** and **T2** (Terrasse) | `/q/seedtable00000000000T1`, `/q/seedtable00000000000T2` |
 | Its general QR code, no table | `/q/seedvenue0000000000001` |
 | Pro venue, Sousse | `/v/khezama-coffee-house` |
-| Free venue and its table T1 (menu only, "Powered by Tawla") | `/v/cafe-el-fell`, `/q/seedfree000000000000T1` |
+| Free venue and its table T1 (menu only, "Powered by Ordery") | `/v/cafe-el-fell`, `/q/seedfree000000000000T1` |
 | Wall board out of sync by 3 prices | `/dashboard/physical-menu/seed_physical_order_1` |
 | Table stands in production | `/admin/physical-orders/seed_physical_order_2` |
-| Pending waiter invitation (`nouveau.serveur@tawla.local`) | `/invite/seedinvite000000000001` |
+| Pending waiter invitation (`nouveau.serveur@ordery.local`) | `/invite/seedinvite000000000001` |
 
 ## A 10-minute demo
 
@@ -95,19 +95,19 @@ language switcher is in the header.
 1. **Order from a table (guest, 2 min).** Open `/q/seedtable00000000000T1`: the banner says table T1, Terrasse. Add a
    cappuccino with oat milk and a chocolate-hazelnut crêpe with banana, choose cash at the counter, enter a name and a phone
    number, and send the order. Keep the page open. Orders are only taken while the venue is open (from 07:00).
-2. **Live board (staff, 2 min).** Sign in as `waiter@tawla.local` and open `/dashboard/orders` on Café Jasmin du Lac. The
+2. **Live board (staff, 2 min).** Sign in as `waiter@ordery.local` and open `/dashboard/orders` on Café Jasmin du Lac. The
    order is in Pending. Accept it and move it to Ready: the guest's page follows without a reload.
-3. **Swap Guide (owner, 2 min).** Sign in as `owner1@tawla.local`, choose Café Jasmin du Lac, and open
+3. **Swap Guide (owner, 2 min).** Sign in as `owner1@ordery.local`, choose Café Jasmin du Lac, and open
    `/dashboard/physical-menu`: the wall board is out of sync by 3 prices. Its Swap Guide shows the tiles to take
    off and put on (citronnade 4,500 → 5,000, thé aux pignons 5,000 → 5,500, mojito 9,500 → 10,500). Change another
    price in `/dashboard/menu` and it joins the list; "I updated the physical menu" clears it.
 4. **Order a printed menu (owner, optional).** `/dashboard/physical-menu/new`: template, content, style, digit kit, then the proof — a
    print-ready PDF with empty tile frames and the sheet of digit tiles.
-5. **Buy a boost (owner, 2 min).** Sign in as `owner2@tawla.local` (Khezama Coffee House), open `/dashboard/boosts`, keep
+5. **Buy a boost (owner, 2 min).** Sign in as `owner2@ordery.local` (Khezama Coffee House), open `/dashboard/boosts`, keep
    "Featured on the home page", choose 7 days and pay on the simulated Konnect page. On the home page, with Sousse Khezama as the
    area, the venue is in "Featured", labelled **Sponsorisé**. (Premium owners get their first one each month for free, without
    payment.)
-6. **Back-office (admin, 2 min).** Sign in as `admin@tawla.local`: `/admin` for the numbers, `/admin/physical-orders` to
+6. **Back-office (admin, 2 min).** Sign in as `admin@ordery.local`: `/admin` for the numbers, `/admin/physical-orders` to
    download the partner ZIP and move an order to shipped, `/admin/moderation` for two reported reviews.
 
 ## Architecture
@@ -185,7 +185,7 @@ real deployment must set it. Comments and defaults are in [`.env.example`](./.en
 | `DIRECT_DATABASE_URL` | connection for the migrations of a Vercel build, when `DATABASE_URL` is pooled | on Vercel |
 | `DATABASE_POOL_MAX` | connections per process (10) | optional |
 | `PRISMA_LOG_QUERIES` | `1` logs SQL | optional |
-| `TAWLA_PGDATA`, `TAWLA_VCRUNTIME_DIR` | embedded PostgreSQL: data folder, Visual C++ DLLs | dev only |
+| `ORDERY_PGDATA`, `ORDERY_VCRUNTIME_DIR` | embedded PostgreSQL: data folder, Visual C++ DLLs | dev only |
 | **Sign-in** | | |
 | `BETTER_AUTH_SECRET` | signs sessions, at least 32 random characters | **required** |
 | `BETTER_AUTH_URL` | same as `NEXT_PUBLIC_APP_URL` | **required** |
@@ -222,17 +222,17 @@ real deployment must set it. Comments and defaults are in [`.env.example`](./.en
 | `TRUSTED_PROXY_HOPS` | else, how many of your proxies add to `X-Forwarded-For` (1) | optional |
 | `CRON_SECRET` | protects `/api/cron/daily` | **required** |
 | `IN_PROCESS_CRON` | `1` runs the daily jobs inside the web process | one server, no cron |
-| `TAWLA_PDF_FONTS_DIR` | fonts folder, if a deployment moves it | set by the Docker image |
+| `ORDERY_PDF_FONTS_DIR` | fonts folder, if a deployment moves it | set by the Docker image |
 | **Mobile** (read when the app is built) | | |
 | `EXPO_PUBLIC_API_URL` | address of the API; a LAN address for a real phone | **required** |
 | `EXPO_PUBLIC_APP_URL` | address of the site in links and universal links | **required** |
-| `EXPO_PUBLIC_APP_SCHEME` | deep-link scheme (`tawla`) | optional |
+| `EXPO_PUBLIC_APP_SCHEME` | deep-link scheme (`ordery`) | optional |
 | `EAS_PROJECT_ID` | push tokens on real builds | **required** for push |
 | `GOOGLE_MAPS_ANDROID_API_KEY` | Android maps; lists are shown without it | recommended |
 | `NEXT_PUBLIC_IOS_APP_URL`, `NEXT_PUBLIC_ANDROID_APP_URL` | store pages linked by the site (**build time**) | once published |
 | `IOS_TEAM_ID`, `ANDROID_SHA256_CERT` | identities for universal links, read by the web server | for universal links |
 | **Tests** | | |
-| `ALLOW_TIME_MOCK` | lets `x-tawla-now` set the time outside production | ignored |
+| `ALLOW_TIME_MOCK` | lets `x-ordery-now` set the time outside production | ignored |
 | `E2E`, `RATE_LIMIT_DISABLED` | set by Playwright: dev pages and mockable clock, no rate limits | never |
 
 **The server refuses to start in production** when `BETTER_AUTH_SECRET` is missing, short or the dev value, when
@@ -247,7 +247,7 @@ without a proxy in front: the client IP of the rate limits comes from the proxy'
 | `pnpm build` | production build of the web app |
 | `pnpm lint`, `pnpm typecheck`, `pnpm test` | in every workspace; `pnpm run ci` chains the three |
 | `pnpm e2e` | Playwright |
-| `pnpm db:local` | embedded PostgreSQL in the foreground (`--filter @tawla/db db:local:start`, `:stop`, `:status` for the background) |
+| `pnpm db:local` | embedded PostgreSQL in the foreground (`--filter @ordery/db db:local:start`, `:stop`, `:status` for the background) |
 | `pnpm db:migrate` | apply the migrations |
 | `pnpm db:seed` | empty the database and load the demo data |
 | `pnpm db:bootstrap` | first data of a real platform (plans, prices, templates), `--admin <email>` |
@@ -258,15 +258,15 @@ without a proxy in front: the client IP of the rate limits comes from the proxy'
 
 ```bash
 pnpm lint && pnpm typecheck && pnpm test
-pnpm --filter @tawla/web e2e:install     # once: Chromium
+pnpm --filter @ordery/web e2e:install     # once: Chromium
 pnpm e2e                                 # builds the app, then runs the browser tests on port 3000
 ```
 
 - **Unit and integration** (Vitest): shared rules, PDFs, schema and seed, the API against a real database. Each suite creates
-  its own database (`tawla_test`, `tawla_web_test`); your data is not touched.
-- **Web e2e** (Playwright): its own database `tawla_e2e`. `E2E_PORT=3100 pnpm e2e` uses another port; the other
+  its own database (`ordery_test`, `ordery_web_test`); your data is not touched.
+- **Web e2e** (Playwright): its own database `ordery_e2e`. `E2E_PORT=3100 pnpm e2e` uses another port; the other
   switches are at the top of [`playwright.config.ts`](./apps/web/playwright.config.ts).
-- **Mobile** (Jest + React Native Testing Library): `pnpm --filter @tawla/mobile test`. There is no device test
+- **Mobile** (Jest + React Native Testing Library): `pnpm --filter @ordery/mobile test`. There is no device test
   suite; check a build by hand before a release.
 - **Smoke crawl** of every page and GET endpoint as every role, against a running server:
   `node apps/web/scripts/smoke-crawl.mjs` ([how](./docs/contracts/root.md)).
@@ -280,11 +280,11 @@ Docker image.
 | --- | --- |
 | **Windows**: exit code `0xC0000135`, `vcruntime140.dll` missing, PostgreSQL or Jest does not start | Install the [Visual C++ runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe). Without admin rights, put `vcruntime140.dll`, `vcruntime140_1.dll` and `msvcp140.dll` (x64) in `.tools/vcruntime/` |
 | **Windows**: "turbo is not usable on this machine" | Same cause, harmless: the task runs through `pnpm -r` |
-| **Port 3000 is taken** | `NEXT_PUBLIC_APP_URL=http://localhost:3100 BETTER_AUTH_URL=http://localhost:3100 pnpm --filter @tawla/web exec node scripts/run.mjs next dev --port 3100`. The addresses must match the port, or sign-in is refused |
+| **Port 3000 is taken** | `NEXT_PUBLIC_APP_URL=http://localhost:3100 BETTER_AUTH_URL=http://localhost:3100 pnpm --filter @ordery/web exec node scripts/run.mjs next dev --port 3100`. The addresses must match the port, or sign-in is refused |
 | **Port 5432 is taken** | Another PostgreSQL is running. Stop it, or map the compose service to another port and change `DATABASE_URL` |
-| `docker compose up` after `pnpm db:local` (or the reverse) | Both want 5432: `pnpm --filter @tawla/db db:local:stop` first. Their data is separate, so migrate and seed again |
+| `docker compose up` after `pnpm db:local` (or the reverse) | Both want 5432: `pnpm --filter @ordery/db db:local:stop` first. Their data is separate, so migrate and seed again |
 | The phone cannot reach the API | `localhost` is the phone itself: set `EXPO_PUBLIC_API_URL=http://<your LAN IP>:3000`, restart Expo, and allow Node in the firewall |
-| Type errors about the Prisma client after a pull | `pnpm --filter @tawla/db generate`, then `pnpm db:migrate` |
+| Type errors about the Prisma client after a pull | `pnpm --filter @ordery/db generate`, then `pnpm db:migrate` |
 | `pnpm ci` says "not implemented" | pnpm reserves that name: `pnpm run ci` |
 | Git Bash turns `/migrate/…` into `C:/Program Files/Git/migrate/…` in a `docker` command | Prefix the command with `MSYS_NO_PATHCONV=1`, or use PowerShell |
 | The build fails while fetching fonts | `next/font` downloads Inter and Cairo from Google during `next build`: it needs the network |
@@ -330,7 +330,7 @@ certificate by itself. Plan for 2 GB of memory to run it, 4 GB to build on the s
 
 ```bash
 # DNS: an A record for your domain → the server; ports 80 and 443 open
-git clone <this repository> tawla && cd tawla
+git clone <this repository> ordery && cd ordery
 cp .env.production.example .env.production     # fill in the "Required" block
 docker compose --env-file .env.production -f docker-compose.prod.yml up -d --build
 curl https://<domain>/api/health
@@ -339,7 +339,7 @@ curl https://<domain>/api/health
 - **Update**: `git pull`, then the same `up -d --build`. A one-shot `migrate` container updates the database before the
   new web container starts; if it fails, the web container is not replaced.
 - **Images** are served at `https://<domain>/media/…`; MinIO itself is not exposed.
-- **Backups**: `docker compose --env-file .env.production -f docker-compose.prod.yml exec -T postgres pg_dump -U tawla -Fc tawla > tawla.dump`, and a copy of the
+- **Backups**: `docker compose --env-file .env.production -f docker-compose.prod.yml exec -T postgres pg_dump -U ordery -Fc ordery > ordery.dump`, and a copy of the
   `miniodata` volume.
 - **Demo data** on an empty server (it erases the database):
   `docker compose --env-file .env.production -f docker-compose.prod.yml run --rm --build -e SEED_ALLOW_PRODUCTION=1 seed`
@@ -347,10 +347,10 @@ curl https://<domain>/api/health
 The image alone, for another host. `NEXT_PUBLIC_*` and `S3_PUBLIC_URL` are compiled in, so build one per domain:
 
 ```bash
-docker build -f apps/web/Dockerfile -t tawla-web \
+docker build -f apps/web/Dockerfile -t ordery-web \
   --build-arg NEXT_PUBLIC_APP_URL=https://example.com --build-arg S3_PUBLIC_URL=https://media.example.com .
-docker run --rm -e DATABASE_URL=… tawla-web sh /migrate/release.sh
-docker run -d -p 127.0.0.1:3000:3000 --env-file .env.production -e DATABASE_URL=… tawla-web
+docker run --rm -e DATABASE_URL=… ordery-web sh /migrate/release.sh
+docker run -d -p 127.0.0.1:3000:3000 --env-file .env.production -e DATABASE_URL=… ordery-web
 ```
 
 ### C. Fly.io

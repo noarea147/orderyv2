@@ -1,6 +1,6 @@
 /**
  * Shape of the platform catalog (lists the admin edits) and its defaults, the constants of
- * @tawla/shared. No server import: used by `@/server/admin/content` and by the browser pickers.
+ * @ordery/shared. No server import: used by `@/server/admin/content` and by the browser pickers.
  */
 import {
   AMENITIES,
@@ -11,7 +11,7 @@ import {
   VENUE_TYPE_LABELS,
   labelOf,
   type Labels,
-} from '@tawla/shared';
+} from '@ordery/shared';
 
 export interface CatalogEntry {
   code: string;

@@ -6,8 +6,8 @@ import {
   type Review,
   type ReviewReply,
   type User,
-} from '@tawla/db';
-import { addDaysToLocalDate, toLocalDate, translate } from '@tawla/shared';
+} from '@ordery/db';
+import { addDaysToLocalDate, toLocalDate, translate } from '@ordery/shared';
 import { notify } from '../notifications';
 
 type ReviewRow = Review & {
@@ -36,7 +36,7 @@ export function toBizReviewDto(r: ReviewRow) {
     reply: r.reply
       ? { text: r.reply.text, createdAt: r.reply.createdAt, updatedAt: r.reply.updatedAt }
       : null,
-    /** The venue already reported this review to Tawla. */
+    /** The venue already reported this review to Ordery. */
     reportedByVenue: (r._count?.reports ?? 0) > 0,
     createdAt: r.createdAt,
     updatedAt: r.updatedAt,

@@ -1,4 +1,4 @@
-import { analyticsBatchSchema } from '@tawla/shared';
+import { analyticsBatchSchema } from '@ordery/shared';
 import { RATE_LIMITS, route } from '@/server/api';
 import { ingestAnalytics } from '@/server/public/ingest';
 

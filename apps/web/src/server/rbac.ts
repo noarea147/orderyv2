@@ -1,9 +1,9 @@
 /**
- * Server-side authorization: `can()` of `@tawla/shared` + the database lookups that turn an id
+ * Server-side authorization: `can()` of `@ordery/shared` + the database lookups that turn an id
  * into the `{ businessId, venueId }` it belongs to (ownership checks, spec §12).
  */
-import { prisma, type VenueStatus } from '@tawla/db';
-import { can, type Action, type ResourceRef } from '@tawla/shared';
+import { prisma, type VenueStatus } from '@ordery/db';
+import { can, type Action, type ResourceRef } from '@ordery/shared';
 import type { AuthContext, AuthUser } from './auth/context';
 import { ApiError } from './errors';
 

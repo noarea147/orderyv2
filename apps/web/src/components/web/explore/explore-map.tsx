@@ -6,8 +6,8 @@
  * are never clustered, drawn bigger and labelled "Sponsorisé". After the visitor pans or zooms, a
  * "Search this area" button returns the viewport as a `minLat,minLng,maxLat,maxLng` bbox.
  */
-import { DEFAULT_MAP_CENTER, type VenueCard } from '@tawla/shared';
-import { Button } from '@tawla/ui';
+import { DEFAULT_MAP_CENTER, type VenueCard } from '@ordery/shared';
+import { Button } from '@ordery/ui';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { LocateFixed, Search } from 'lucide-react';
@@ -41,7 +41,7 @@ function pinIcon(venue: PinProps, state: { selected: boolean; hovered: boolean }
   return L.divIcon({
     className: '',
     iconSize: [0, 0],
-    html: `<span class="tawla-pin${active ? ' tawla-pin--active' : ''}">${escapeHtml(label)}</span>`,
+    html: `<span class="ordery-pin${active ? ' ordery-pin--active' : ''}">${escapeHtml(label)}</span>`,
   });
 }
 
@@ -50,7 +50,7 @@ function boostedIcon(venue: PinProps, sponsored: string, active: boolean): L.Div
   return L.divIcon({
     className: '',
     iconSize: [0, 0],
-    html: `<span class="tawla-pin tawla-pin--boosted${active ? ' tawla-pin--active' : ''}">${escapeHtml(label)}<small>${escapeHtml(sponsored)}</small></span>`,
+    html: `<span class="ordery-pin ordery-pin--boosted${active ? ' ordery-pin--active' : ''}">${escapeHtml(label)}<small>${escapeHtml(sponsored)}</small></span>`,
   });
 }
 
@@ -59,7 +59,7 @@ function clusterIcon(count: number): L.DivIcon {
   return L.divIcon({
     className: '',
     iconSize: [0, 0],
-    html: `<span class="tawla-cluster" style="width:${size}px;height:${size}px">${count}</span>`,
+    html: `<span class="ordery-cluster" style="width:${size}px;height:${size}px">${count}</span>`,
   });
 }
 
@@ -246,7 +246,7 @@ export default function ExploreMap({
 
   return (
     <div className="relative h-full w-full" dir="ltr">
-      <div ref={containerRef} className="tawla-map h-full w-full" role="region" aria-label={labels.mapLabel} />
+      <div ref={containerRef} className="ordery-map h-full w-full" role="region" aria-label={labels.mapLabel} />
       {moved ? (
         <div className="pointer-events-none absolute inset-x-0 top-3 z-[500] flex justify-center">
           <Button size="sm" className="pointer-events-auto shadow-lift" onClick={searchArea}>
@@ -272,8 +272,8 @@ export default function ExploreMap({
 }
 
 const MAP_CSS = `
-.tawla-map { background: hsl(var(--muted)); font-family: inherit; }
-.tawla-pin {
+.ordery-map { background: hsl(var(--muted)); font-family: inherit; }
+.ordery-pin {
   position: absolute; transform: translate(-50%, -100%);
   display: inline-flex; align-items: center; gap: 2px; white-space: nowrap;
   padding: 3px 8px; border-radius: 999px; font: 700 12px/1.2 var(--font-sans), sans-serif;
@@ -281,23 +281,23 @@ const MAP_CSS = `
   border: 1.5px solid hsl(var(--primary)); box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
   transition: transform .15s ease;
 }
-.tawla-pin::after {
+.ordery-pin::after {
   content: ''; position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%);
   border: 5px solid transparent; border-top-color: hsl(var(--primary)); border-bottom: 0;
 }
-.tawla-pin--active { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); transform: translate(-50%, -100%) scale(1.15); }
-.tawla-pin--boosted {
+.ordery-pin--active { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); transform: translate(-50%, -100%) scale(1.15); }
+.ordery-pin--boosted {
   flex-direction: column; gap: 0; padding: 4px 10px; font-size: 13px;
   background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); border-color: hsl(var(--primary-foreground));
 }
-.tawla-pin--boosted small {
+.ordery-pin--boosted small {
   font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
   background: hsl(var(--sponsored)); color: hsl(var(--sponsored-foreground)); border-radius: 999px; padding: 0 5px; margin-top: 1px;
 }
-.tawla-cluster {
+.ordery-cluster {
   position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center;
   border-radius: 999px; font: 800 13px/1 var(--font-sans), sans-serif; color: hsl(var(--secondary-foreground));
   background: hsl(var(--secondary) / 0.92); border: 3px solid hsl(var(--card)); box-shadow: 0 2px 8px rgb(0 0 0 / 0.3);
 }
-.leaflet-marker-icon:focus-visible .tawla-pin, .leaflet-marker-icon:focus-visible .tawla-cluster { outline: 3px solid hsl(var(--ring)); outline-offset: 2px; }
+.leaflet-marker-icon:focus-visible .ordery-pin, .leaflet-marker-icon:focus-visible .ordery-cluster { outline: 3px solid hsl(var(--ring)); outline-offset: 2px; }
 `;

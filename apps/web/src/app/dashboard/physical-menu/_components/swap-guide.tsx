@@ -1,6 +1,6 @@
 'use client';
 
-import { TILE_CHARS, formatTND, totalTiles, type Locale, type PaymentDto } from '@tawla/shared';
+import { TILE_CHARS, formatTND, totalTiles, type Locale, type PaymentDto } from '@ordery/shared';
 import {
   Badge,
   Button,
@@ -20,7 +20,7 @@ import {
   buttonVariants,
   cn,
   toast,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AlertTriangle,

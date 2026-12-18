@@ -201,7 +201,7 @@ describe('units, QR and theme helpers', () => {
   });
 
   it('qrSvg returns a standalone vector SVG', () => {
-    const url = 'https://tawla.tn/q/AbCdEfGhIjKlMnOpQrStUv';
+    const url = 'https://ordery.app/q/AbCdEfGhIjKlMnOpQrStUv';
     const svg = qrSvg(url);
     expect(svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg"')).toBe(true);
     expect(svg.endsWith('</svg>')).toBe(true);

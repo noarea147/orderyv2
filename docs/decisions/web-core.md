@@ -1,6 +1,6 @@
-# Decisions — web core (`apps/web`) and `@tawla/ui`
+# Decisions — web core (`apps/web`) and `@ordery/ui`
 
-- **Locale in a cookie, no locale-prefixed routing.** `tawla_locale` cookie → `Accept-Language` →
+- **Locale in a cookie, no locale-prefixed routing.** `ordery_locale` cookie → `Accept-Language` →
   `fr`. Only the SEO listings use `/<locale>/…`; the middleware passes that locale in a request
   header instead of rewriting, so those pages are ordinary App Router routes.
 - **One `route()` wrapper for every API handler.** CSRF, session, auth mode, rate limit, zod
@@ -37,15 +37,15 @@
   `NODE_ENV` to match the Next command: the root `.env` says `development`, which breaks `next build`.
 - **Everyone signs up as `customer`.** "Business owner" is owning a `Business`, created by the
   onboarding wizard; the signup page only changes where the user lands.
-- **Phone OTP sign-up creates a placeholder email** (`<digits>@phone.tawla.local`) because
+- **Phone OTP sign-up creates a placeholder email** (`<digits>@phone.ordery.local`) because
   `User.email` is required.
 - **Local storage driver serves files through `/api/files/*`** with immutable caching; keys are
   random, so URLs are unguessable but public (same as a public bucket).
 - **Images are sniffed by magic bytes**, not by the client's content type; HEIC is converted
   before `sharp`.
 - **Fonts come from `next/font/google`** (Inter + Cairo), which needs network access at build time.
-- **Web tests use their own database** (`tawla_web_test`), seeded with a fixed clock, so they never
-  touch dev data or the `@tawla/db` test database.
+- **Web tests use their own database** (`ordery_web_test`), seeded with a fixed clock, so they never
+  touch dev data or the `@ordery/db` test database.
 - **`/dev/*` is blocked in the middleware in production** (hard 404) in addition to the layout
   check, because a streamed not-found page answers 200.
 - **Loading boundaries live in `dashboard/loading.tsx` and `admin/loading.tsx` only** (integration
@@ -67,7 +67,7 @@
   there anyway.
 - **Client IP from trusted sources only.** `clientIp()` reads `CLIENT_IP_HEADER` when set (edge-set header), else
   `X-Forwarded-For` from the right, skipping `TRUSTED_PROXY_HOPS` (default 1) of our own proxies. `x-real-ip` /
-  `fly-client-ip` are no longer trusted implicitly. The Better Auth route rewrites `x-tawla-client-ip` with that value
+  `fly-client-ip` are no longer trusted implicitly. The Better Auth route rewrites `x-ordery-client-ip` with that value
   and Better Auth reads only that header (`advanced.ipAddress.ipAddressHeaders`).
 - **`/_next/image` loopback hosts** (`localhost`, `127.0.0.1`, any port) are allowed only outside production or with
   `E2E=1`; the app / S3 public URLs are pinned to their port.

@@ -1,11 +1,11 @@
 # syntax=docker/dockerfile:1
 #
-# Production image of the Tawla web app (public site, dashboard, admin, API).
+# Production image of the Ordery web app (public site, dashboard, admin, API).
 # Build from the REPOSITORY ROOT:
 #
-#   docker build -f apps/web/Dockerfile -t tawla-web \
-#     --build-arg NEXT_PUBLIC_APP_URL=https://tawla.example \
-#     --build-arg S3_PUBLIC_URL=https://tawla.example/media .
+#   docker build -f apps/web/Dockerfile -t ordery-web \
+#     --build-arg NEXT_PUBLIC_APP_URL=https://ordery.example \
+#     --build-arg S3_PUBLIC_URL=https://ordery.example/media .
 #
 # Targets:
 #   runner (default)  Next.js standalone server + /migrate/release.sh (migrations, reference data)
@@ -37,13 +37,13 @@ COPY packages/db/package.json packages/db/prisma.config.ts packages/db/
 COPY packages/pdf/package.json packages/pdf/
 COPY packages/shared/package.json packages/shared/
 COPY packages/ui/package.json packages/ui/
-# `prisma generate` runs on postinstall of @tawla/db.
+# `prisma generate` runs on postinstall of @ordery/db.
 COPY packages/db/prisma/schema.prisma packages/db/prisma/
 
 # ── web dependencies (no Expo / React Native) ────────────────────────────────
 FROM manifests AS deps
-RUN --mount=type=cache,id=tawla-pnpm,target=/pnpm/store \
-  pnpm install --frozen-lockfile --filter '@tawla/web...'
+RUN --mount=type=cache,id=ordery-pnpm,target=/pnpm/store \
+  pnpm install --frozen-lockfile --filter '@ordery/web...'
 
 # ── build ────────────────────────────────────────────────────────────────────
 FROM deps AS builder
@@ -59,12 +59,18 @@ ENV NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL \
     NEXT_PUBLIC_ANDROID_APP_URL=$NEXT_PUBLIC_ANDROID_APP_URL \
     S3_PUBLIC_URL=$S3_PUBLIC_URL \
     NEXT_OUTPUT=standalone
-RUN pnpm --filter @tawla/web build
+# Keep type checking in its own process so Next's compiler and TypeScript do not
+# compete for memory on the shared builder.
+RUN pnpm --filter @ordery/web typecheck
+RUN ORDERY_BUILD_TYPECHECKED=1 pnpm --filter @ordery/web build
 
 # One self-contained file for `pnpm db:bootstrap` (esbuild comes with tsx).
 RUN node_modules/esbuild/bin/esbuild packages/db/prisma/bootstrap.ts --outfile=/bootstrap.mjs \
   --bundle --platform=node --format=esm --target=node22 --external:pg-native --log-level=warning \
   "--banner:js=import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);"
+
+# The standalone runner copies this directory even when all assets are bundled.
+RUN mkdir -p apps/web/public
 
 # ── migrations: only the Prisma CLI (version pinned by packages/db) ──────────
 FROM base AS migrate
@@ -81,14 +87,14 @@ COPY deploy/release.sh ./
 
 # ── tools: demo seed (`--target tools`) ──────────────────────────────────────
 FROM manifests AS tools
-RUN --mount=type=cache,id=tawla-pnpm,target=/pnpm/store \
-  pnpm install --frozen-lockfile --filter '@tawla/db...'
+RUN --mount=type=cache,id=ordery-pnpm,target=/pnpm/store \
+  pnpm install --frozen-lockfile --filter '@ordery/db...'
 COPY tsconfig.base.json ./
 COPY packages/db packages/db
 COPY packages/shared packages/shared
 # The generated Prisma client is not in the build context.
-RUN pnpm --filter @tawla/db generate
-CMD ["pnpm", "--filter", "@tawla/db", "db:seed"]
+RUN pnpm --filter @ordery/db generate
+CMD ["pnpm", "--filter", "@ordery/db", "db:seed"]
 
 # ── runner ───────────────────────────────────────────────────────────────────
 FROM base AS runner
@@ -101,7 +107,7 @@ ENV NODE_ENV=production \
     NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL \
     APP_VERSION=$APP_VERSION \
     STORAGE_LOCAL_DIR=/app/storage \
-    TAWLA_PDF_FONTS_DIR=/app/packages/pdf/fonts
+    ORDERY_PDF_FONTS_DIR=/app/packages/pdf/fonts
 COPY --from=migrate /migrate /migrate
 COPY --from=builder /bootstrap.mjs /migrate/
 COPY --from=builder /repo/apps/web/.next/standalone ./

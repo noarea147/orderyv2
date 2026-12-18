@@ -11,7 +11,7 @@ import {
   type Locale,
   type MenuDto,
   type VenueDetail,
-} from '@tawla/shared';
+} from '@ordery/shared';
 
 const SCHEMA_DAYS = [
   'Sunday',

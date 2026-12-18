@@ -8,7 +8,7 @@ import {
   formatTunisianPhone,
   labelOf,
   type Locale,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import {
   Badge,
   Button,
@@ -23,7 +23,7 @@ import {
   Skeleton,
   cn,
   toast,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { Camera, Check, ExternalLink, FileSpreadsheet, PartyPopper, PencilLine } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';

@@ -1,5 +1,5 @@
 /** Quick filters of the QR menu, built from the tags and allergens present in the menu on screen. */
-import { ALLERGENS, ITEM_TAGS, type Allergen, type ItemTag, type MenuDto, type MenuItemDto } from '@tawla/shared';
+import { ALLERGENS, ITEM_TAGS, type Allergen, type ItemTag, type MenuDto, type MenuItemDto } from '@ordery/shared';
 
 export interface DietFilters {
   /** The item must have all of these tags. */

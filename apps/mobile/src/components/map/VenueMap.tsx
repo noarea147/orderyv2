@@ -1,4 +1,4 @@
-import { type Locale, SPONSORED_LABEL, type VenueCard, labelOf } from '@tawla/shared';
+import { type Locale, SPONSORED_LABEL, type VenueCard, labelOf } from '@ordery/shared';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet, View } from 'react-native';
@@ -13,6 +13,7 @@ import { Text } from '../Text';
 import { SponsoredBadge } from '../ui';
 import { VenueMapList } from './VenueMapList';
 import type { MapRegion, VenueMapProps } from './types';
+import { MapLibreVenueMap } from './MapLibreVenueMap';
 
 type PointProps = { venue: VenueCard };
 
@@ -22,11 +23,12 @@ function zoomOf(region: MapRegion): number {
 
 /**
  * OpenStreetMap-based venue map (react-native-maps, default provider) with client-side clustering.
- * Boosted `map_pin` venues get a highlighted terracotta pin with a star and the "Sponsorisé" label.
+ * Boosted `map_pin` venues get a highlighted orange pin with a star and the "Sponsorisé" label.
  */
 export function VenueMap(props: VenueMapProps) {
   const { t } = useTranslation();
   if (!nativeMapsAvailable()) {
+    if (Platform.OS === 'android') return <MapLibreVenueMap {...props} />;
     return <VenueMapList venues={props.venues} testID={props.testID} message={t('mobile.mapUnavailable')} />;
   }
   return <NativeVenueMap {...props} />;

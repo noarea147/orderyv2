@@ -1,16 +1,16 @@
 # Contract — customer mobile app (`mobile`)
 
-`apps/mobile` (`@tawla/mobile`), Expo SDK 58 + expo-router. Consumes the public / customer / ordering APIs
+`apps/mobile` (`@ordery/mobile`), Expo SDK 58 + expo-router. Consumes the public / customer / ordering APIs
 (`public_api.md`, `ordering.md`, `web-core.md`); it adds **no server routes**. Money = integer millimes
-(`formatTND`), every string from `@tawla/shared/i18n` (namespace `mobile` + shared ones).
+(`formatTND`), every string from `@ordery/shared/i18n` (namespace `mobile` + shared ones).
 
 ## Routes (expo-router) and deep links
 
 | Path | Screen |
 |---|---|
-| `/` (tab) | Home: area picker header, search bar, quick categories, sponsored banner, Featured (Sponsorisé), Open now, Events this week, Top rated in <area>, New on Tawla, active-table banner |
+| `/` (tab) | Home: area picker header, search bar, quick categories, sponsored banner, Featured (Sponsorisé), Open now, Events this week, Top rated in <area>, New on Ordery, active-table banner |
 | `/map` (tab) | Map of `GET /venues?bbox=` (≤ 50), clustering, `map_pin` boosts highlighted, bottom-sheet preview, "Search this area" |
-| `/scan` (tab) | Camera QR scanner → `parseTawlaLink` → `GET /q/:token` → venue with table context |
+| `/scan` (tab) | Camera QR scanner → `parseOrderyLink` → `GET /q/:token` → venue with table context |
 | `/favorites` (tab) | Saved / Following (`GET /favorites`, `GET /follows`) |
 | `/profile` (tab) | Account, language, my orders / reviews, notifications, settings, "Own a café?" (`<APP_URL>/signup?as=business`), logout, delete account |
 | `/onboarding` | Language → location rationale → login or skip (first launch) |
@@ -26,7 +26,7 @@
 | `/notifications`, `/orders`, `/my-reviews`, `/settings` | Inbox (marks read), order history (guests: this device), my reviews, notification prefs + push opt-in |
 | `/q/<token>`, `/v/<slug>` | Deep-link entry points |
 
-Deep links: `tawla://venue/<slug>`, `tawla://q/<qrToken>`, `tawla://order/<id>?t=` (Konnect return URL);
+Deep links: `ordery://venue/<slug>`, `ordery://q/<qrToken>`, `ordery://order/<id>?t=` (Konnect return URL);
 universal / app links `https://<EXPO_PUBLIC_APP_URL host>/v/<slug>` and `/q/<token>`.
 
 ## API usage (all under `${EXPO_PUBLIC_API_URL}/api/v1`)
@@ -37,7 +37,7 @@ universal / app links `https://<EXPO_PUBLIC_APP_URL host>/v/<slug>` and `/q/<tok
   (token read from the `set-auth-token` header or `body.token`; the request carries `Origin: <API origin>` for
   Better Auth's origin check). A 401 on an authenticated call clears the token.
 - Orders: `POST /orders` with `Idempotency-Key` (one UUID per checkout attempt), dine-in sends the table `qrToken`;
-  Konnect → the order is created with `returnUrl = tawla://order/{orderId}?t={accessToken}` (filled in by the
+  Konnect → the order is created with `returnUrl = ordery://order/{orderId}?t={accessToken}` (filled in by the
   server) and its `paymentUrl` is opened with `WebBrowser.openAuthSessionAsync` (`src/lib/payment.ts`); "Pay now"
   calls `POST /payments/:id/init?token=`, which gives the same page back; on return `GET /payments/:id?token=` reconciles.
 - Cookies are never sent or stored (`credentials: 'omit'`): the bearer token is the only credential.
@@ -53,7 +53,7 @@ universal / app links `https://<EXPO_PUBLIC_APP_URL host>/v/<slug>` and `/q/<tok
 | Module | Exports |
 |---|---|
 | `src/api/client.ts` | `request`, `api.get/post/patch/del`, `authRequest`, `uploadImage(uri, kind)`, `ApiError`, `isApiError`, `configureApiClient`, `apiUrl`, `buildQuery` |
-| `src/api/endpoints.ts` | `endpoints.*` typed with `@tawla/shared` DTOs (dev-only zod shape check) |
+| `src/api/endpoints.ts` | `endpoints.*` typed with `@ordery/shared` DTOs (dev-only zod shape check) |
 | `src/lib/cart.ts` | `unitPrice`, `cartTotal`, `cartCount`, `addLine`, `setLineQty`, `lineKey`, `cartStore`, `useCart` |
 | `src/lib/payment.ts` | `payOrder(order, token)`, `orderReturnUrl`, `NEW_ORDER_RETURN_URL` |
 | `src/lib/maps.ts` | `nativeMapsAvailable()`: false in Android builds without `GOOGLE_MAPS_ANDROID_API_KEY` (lists instead) |
@@ -63,9 +63,9 @@ universal / app links `https://<EXPO_PUBLIC_APP_URL host>/v/<slug>` and `/q/<tok
 | `src/lib/filters.ts` | search filter model ↔ `GET /venues` params |
 | `src/lib/location.tsx` | `LocationProvider`, `useLocation`, `areaQuery` |
 
-Storage keys (AsyncStorage): `tawla.locale`, `tawla.onboarded`, `tawla.area`, `tawla.cart`, `tawla.table`,
-`tawla.recentSearches`, `tawla.guest`, `tawla.guestOrders`, `tawla.pushToken`, `tawla.queryCache` (persisted
-React Query cache of `home`, `venue`, `menu`, `venueEvents`, `event` queries, 7 days); SecureStore `tawla.token`.
+Storage keys (AsyncStorage): `ordery.locale`, `ordery.onboarded`, `ordery.area`, `ordery.cart`, `ordery.table`,
+`ordery.recentSearches`, `ordery.guest`, `ordery.guestOrders`, `ordery.pushToken`, `ordery.queryCache` (persisted
+React Query cache of `home`, `venue`, `menu`, `venueEvents`, `event` queries, 7 days); SecureStore `ordery.token`.
 
 ## Test ids (for future e2e, e.g. Maestro / Detox)
 
@@ -85,6 +85,6 @@ Namespace `mobile` (`later`, `areaSearch`, `leaveTable`, `followers`, `helpful`,
 
 ## Verification
 
-`pnpm --filter @tawla/mobile typecheck | lint | test` (Jest: home feed render with Sponsorisé label,
+`pnpm --filter @ordery/mobile typecheck | lint | test` (Jest: home feed render with Sponsorisé label,
 venue menu render + search + sold out, cart math, cookie-less client, push permission, Konnect page, app config, map fallback), `expo export --platform android|web` bundle, `expo-doctor`
 (19/20; the schema check needs network).

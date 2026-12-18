@@ -1,13 +1,13 @@
 # Contract — public + customer REST API (`public_api`)
 
 Base `/api/v1`, JSON, errors `{ error: { code, message, details? } }` (see web-core.md). Types are the
-zod DTOs of `@tawla/shared` unless written out here. Money = integer millimes. Dates = ISO strings (UTC).
+zod DTOs of `@ordery/shared` unless written out here. Money = integer millimes. Dates = ISO strings (UTC).
 Server logic: `apps/web/src/server/public/*` (importable from server components — see §4).
 
-**Common query params (all public GETs)**: `locale=fr|ar|en` (else cookie `tawla_locale` → user locale →
+**Common query params (all public GETs)**: `locale=fr|ar|en` (else cookie `ordery_locale` → user locale →
 `Accept-Language` → `fr`; used for matched item names, "Deleted user", area labels),
 `source=app|web|qr` (analytics source of server-side impressions; default `app` for bearer callers,
-`web` otherwise). Time is `ctx.now` (mockable with `x-tawla-now` / cookie `tawla_now` outside prod).
+`web` otherwise). Time is `ctx.now` (mockable with `x-ordery-now` / cookie `ordery_now` outside prod).
 
 Auth: **public** = guests allowed (a session/bearer adds viewer data) · **user** = signed in (401 otherwise).
 Mobile sends `Authorization: Bearer <token>`.
@@ -69,7 +69,7 @@ closesNextDay}[]`, `specialHours: {date YYYY-MM-DD, closed, opens, closes, note}
 `ramadan: {opens, closes, note, start, end} | null` (only when a Ramadan period is current or within 8 days),
 `menuUpdatedAt`, `followerCount`, `ordering: {enabled /* venue toggle && plan has ordering && published */,
 dineIn, pickup, minOrderMillimes, pickupPrepMinutes, taxServiceNote}`, `languages[]`, `themeColor`,
-`showBranding` (free plan → "Powered by Tawla"), `status`, `viewer?: {favorited, following, hasReviewed}`
+`showBranding` (free plan → "Powered by Ordery"), `status`, `viewer?: {favorited, following, hasReviewed}`
 (signed-in only). Draft/suspended venues: 404 except for their owner/staff/admin (dashboard preview).
 Not cached (viewer data). Count `venue_view` yourself via `POST /analytics`.
 

@@ -11,7 +11,7 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
           type="button"
           onClick={reset}
           style={{
-            background: '#a5411d',
+            background: '#bc4906',
             color: '#fff',
             border: 0,
             borderRadius: 10,

@@ -1,4 +1,4 @@
-import type { VenueCard } from '@tawla/shared';
+import type { VenueCard } from '@ordery/shared';
 import { Image } from 'expo-image';
 import { type Href, router } from 'expo-router';
 import { useTranslation } from 'react-i18next';

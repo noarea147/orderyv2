@@ -60,7 +60,7 @@
 .new {
   animation: tile-in 7s infinite;
   background: linear-gradient(180deg, #fff 0%, #f6e9cf 100%);
-  color: #a5411d;
+  color: #bc4906;
 }
 
 .changed {

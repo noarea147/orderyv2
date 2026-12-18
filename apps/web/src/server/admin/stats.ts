@@ -2,9 +2,9 @@
  * Admin dashboard numbers (spec §10): platform counts, the work queues an admin must clear, and
  * revenue by purpose from settled `Payment` rows (paid minus refunded), with a monthly series.
  */
-import { prisma } from '@tawla/db';
+import { prisma } from '@ordery/db';
 import { countRefundsDue } from './refunds';
-import { PAYMENT_PURPOSES, getZonedParts, zonedTimeToUtc, type PaymentPurpose } from '@tawla/shared';
+import { PAYMENT_PURPOSES, getZonedParts, zonedTimeToUtc, type PaymentPurpose } from '@ordery/shared';
 
 export interface AdminDashboard {
   venues: { total: number; published: number; draft: number; suspended: number; verified: number; unverifiedPublished: number };

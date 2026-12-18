@@ -1,6 +1,6 @@
 'use client';
 
-import { describeOpenStatus, type OpenReason } from '@tawla/shared';
+import { describeOpenStatus, type OpenReason } from '@ordery/shared';
 import { useTranslations } from 'next-intl';
 
 export interface OpenStatusWire {

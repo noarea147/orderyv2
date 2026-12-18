@@ -11,7 +11,7 @@ import {
   extendZodWithOpenApi,
   type RouteConfig,
 } from '@asteasolutions/zod-to-openapi';
-import { APP_NAME, errorEnvelopeSchema } from '@tawla/shared';
+import { APP_NAME, errorEnvelopeSchema } from '@ordery/shared';
 import type { AnyZodObject, ZodTypeAny } from 'zod';
 import { isRouteHandler, type RouteMeta } from './route';
 
@@ -76,7 +76,7 @@ function objectOf(schema: ZodTypeAny | undefined): AnyZodObject | undefined {
 /**
  * The generator calls `.openapi()` on every params / query field, a method the library normally
  * adds with `extendZodWithOpenApi(z)`. Several physical copies of zod are installed (the app's,
- * `@tawla/shared`'s…), so instead of extending one import we extend whichever copy built the
+ * `@ordery/shared`'s…), so instead of extending one import we extend whichever copy built the
  * schema, found through its prototype chain. Idempotent per copy.
  */
 function ensureOpenApiMethods(schema: AnyZodObject): void {
@@ -161,7 +161,7 @@ export function buildOpenApiDocument(routes: DiscoveredRoute[], serverUrl: strin
   registry.registerComponent('securitySchemes', 'cookieAuth', {
     type: 'apiKey',
     in: 'cookie',
-    name: 'tawla.session_token',
+    name: 'ordery.session_token',
     description: 'Cookie session (web).',
   });
 

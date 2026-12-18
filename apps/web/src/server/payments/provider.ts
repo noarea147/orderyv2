@@ -9,7 +9,7 @@
  *   production API is called with `KONNECT_API_KEY` + `KONNECT_WALLET_ID`.
  */
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-import type { PaymentMethod } from '@tawla/db';
+import type { PaymentMethod } from '@ordery/db';
 import { env } from '../env';
 import { ApiError } from '../errors';
 import { log } from '../logger';
@@ -228,19 +228,19 @@ export class KonnectProvider implements PaymentProvider {
 }
 
 const globalForProviders = globalThis as typeof globalThis & {
-  __tawlaPaymentProviders?: Partial<Record<PaymentMethod, PaymentProvider>>;
+  __orderyPaymentProviders?: Partial<Record<PaymentMethod, PaymentProvider>>;
 };
 
 /** Provider for a payment method (override one with `setPaymentProvider` in tests). */
 export function getPaymentProvider(method: PaymentMethod): PaymentProvider {
-  const overrides = globalForProviders.__tawlaPaymentProviders;
+  const overrides = globalForProviders.__orderyPaymentProviders;
   const override = overrides?.[method];
   if (override) return override;
   return method === 'cash' ? new CashProvider() : new KonnectProvider();
 }
 
 export function setPaymentProvider(method: PaymentMethod, provider: PaymentProvider | null): void {
-  const overrides = (globalForProviders.__tawlaPaymentProviders ??= {});
+  const overrides = (globalForProviders.__orderyPaymentProviders ??= {});
   if (provider) overrides[method] = provider;
   else delete overrides[method];
 }

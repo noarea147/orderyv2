@@ -5,8 +5,8 @@ import {
   REVIEW_MAX_TEXT_LENGTH,
   type ImageVariants,
   type ReviewDto,
-} from '@tawla/shared';
-import { Button, FormField, Input, StarRating, Textarea, toast } from '@tawla/ui';
+} from '@ordery/shared';
+import { Button, FormField, Input, StarRating, Textarea, toast } from '@ordery/ui';
 import { ImagePlus, Trash2, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';

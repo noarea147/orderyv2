@@ -6,7 +6,7 @@ import {
   PHYSICAL_MENU_SIZES,
   templateLayoutSchema,
   type Locale,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import {
   Badge,
   Button,
@@ -28,7 +28,7 @@ import {
   Switch,
   Textarea,
   toast,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { LayoutTemplate, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';

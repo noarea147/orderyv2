@@ -1,4 +1,4 @@
-import { type Locale, isRtl } from '@tawla/shared';
+import { type Locale, isRtl } from '@ordery/shared';
 import { reloadAppAsync } from 'expo';
 import { createContext, type ReactNode, useCallback, useContext, useMemo, useState } from 'react';
 import { Alert, Platform } from 'react-native';

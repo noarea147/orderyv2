@@ -3,8 +3,8 @@
  * cookie session (so the CSRF origin check applies), it is listed in the sitemap, and its copy
  * exists in the three languages with the same placeholders.
  */
-import { prisma } from '@tawla/db';
-import { getMessages } from '@tawla/shared/i18n';
+import { prisma } from '@ordery/db';
+import { getMessages } from '@ordery/shared/i18n';
 import { describe, expect, it } from 'vitest';
 import { DELETE as meDelete, GET as meGet } from '@/app/api/v1/me/route';
 import sitemap from '@/app/sitemap';
@@ -26,7 +26,7 @@ async function cookieSession(email: string): Promise<string> {
 
 describe('/account/delete', () => {
   it('deletes the signed-in account with the cookie session from the page, never cross-site', async () => {
-    const email = `delete-page-${Date.now()}@tawla.local`;
+    const email = `delete-page-${Date.now()}@ordery.local`;
     const cookie = await cookieSession(email);
     expect((await call(meGet, '/api/v1/me', { headers: { cookie } })).status).toBe(200);
 
@@ -55,7 +55,7 @@ describe('/account/delete', () => {
     const storage = new MemoryStorage();
     setStorage(storage);
     try {
-      const email = `delete-avatar-${Date.now()}@tawla.local`;
+      const email = `delete-avatar-${Date.now()}@ordery.local`;
       const cookie = await cookieSession(email);
       const keys = ['thumb', 'card', 'full'].map((size) => `avatar/2026/12/abc123-${size}.webp`);
       for (const key of keys) await storage.put(key, Buffer.from('x'), { contentType: 'image/webp' });

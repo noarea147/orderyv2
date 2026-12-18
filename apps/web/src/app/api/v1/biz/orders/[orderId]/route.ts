@@ -1,9 +1,9 @@
-import { idSchema, orderStatusUpdateSchema } from '@tawla/shared';
+import { idSchema, orderStatusUpdateSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { requireVenueAccessVia, route } from '@/server/api';
 import { loadOrder, orderViewSchema, paymentOf, toOrderDto } from '@/server/orders/dto';
 import { updateOrderStatus } from '@/server/orders/status';
-import { prisma } from '@tawla/db';
+import { prisma } from '@ordery/db';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

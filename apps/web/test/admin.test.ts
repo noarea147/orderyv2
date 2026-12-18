@@ -5,8 +5,8 @@
  * the payment provider, plans & pricing config validation, content lists, users export / delete,
  * audit log filters and the public catalog.
  */
-import { prisma } from '@tawla/db';
-import { SEED_PASSWORDS } from '@tawla/db/seed-constants';
+import { prisma } from '@ordery/db';
+import { SEED_PASSWORDS } from '@ordery/db/seed-constants';
 import { afterAll, describe, expect, it } from 'vitest';
 import '@/server/payments/hooks';
 import { GET as auditRoute } from '@/app/api/v1/admin/audit/route';
@@ -47,7 +47,7 @@ import { call, type ErrorBody } from './helpers';
 
 const MAIN_VENUE = 'seed_venue_01';
 const T0 = new Date('2026-11-20T09:00:00.000Z');
-const at = (d: Date) => ({ 'x-tawla-now': d.toISOString() });
+const at = (d: Date) => ({ 'x-ordery-now': d.toISOString() });
 const DAY = 86_400_000;
 
 const created = { banners: [] as string[], neighborhoods: [] as string[] };
@@ -246,7 +246,7 @@ describe('moderation', () => {
   });
 
   it('a banned user cannot sign in nor use an existing token; unbanning restores access', async () => {
-    const email = 'customer2@tawla.local';
+    const email = 'customer2@ordery.local';
     const id = await userId(email);
     const reviewsBefore = await prisma.review.findMany({ where: { userId: id }, select: { id: true, status: true, moderationNote: true, venueId: true } });
     restore.push(async () => {
@@ -286,7 +286,7 @@ describe('moderation', () => {
   });
 
   it('refuses to ban an admin or yourself', async () => {
-    const adminId = await userId('admin@tawla.local');
+    const adminId = await userId('admin@ordery.local');
     const res = await call<ErrorBody>(userPatchRoute, `/api/v1/admin/users/${adminId}`, {
       method: 'PATCH',
       as: 'admin',
@@ -635,11 +635,11 @@ describe('content lists', () => {
 describe('users', () => {
   it('searches users and changes roles (never the last / own admin)', async () => {
     const list = await call<{ items: { email: string }[] }>(usersRoute, '/api/v1/admin/users?q=customer3', { as: 'admin' });
-    expect(list.body.items.map((u) => u.email)).toEqual(['customer3@tawla.local']);
+    expect(list.body.items.map((u) => u.email)).toEqual(['customer3@ordery.local']);
     const owners = await call<{ items: { businesses: unknown[] }[] }>(usersRoute, '/api/v1/admin/users?kind=owner', { as: 'admin' });
     expect(owners.body.items.length).toBeGreaterThanOrEqual(3);
 
-    const adminId = await userId('admin@tawla.local');
+    const adminId = await userId('admin@ordery.local');
     const self = await call<ErrorBody>(userPatchRoute, `/api/v1/admin/users/${adminId}`, {
       method: 'PATCH',
       as: 'admin',
@@ -648,7 +648,7 @@ describe('users', () => {
     });
     expect(self.status).toBe(409);
 
-    const id = await userId('customer3@tawla.local');
+    const id = await userId('customer3@ordery.local');
     const promote = await call<{ role: string }>(userPatchRoute, `/api/v1/admin/users/${id}`, { method: 'PATCH', as: 'admin', params: { userId: id }, body: { role: 'admin' } });
     expect(promote.body.role).toBe('admin');
     const demote = await call<{ role: string }>(userPatchRoute, `/api/v1/admin/users/${id}`, { method: 'PATCH', as: 'admin', params: { userId: id }, body: { role: 'customer' } });
@@ -656,7 +656,7 @@ describe('users', () => {
   });
 
   it('exports a user as a JSON download and deletes a customer; owners are refused', async () => {
-    const signUp = await auth.api.signUpEmail({ body: { name: 'Temp Admin Test', email: 'temp.admin.test@tawla.local', password: 'Temp1234!x' } });
+    const signUp = await auth.api.signUpEmail({ body: { name: 'Temp Admin Test', email: 'temp.admin.test@ordery.local', password: 'Temp1234!x' } });
     const id = signUp.user.id;
     const exp = await call<{ format: string; profile: { email: string } }>(userExportRoute, `/api/v1/admin/users/${id}/export`, {
       as: 'admin',
@@ -664,15 +664,15 @@ describe('users', () => {
     });
     expect(exp.status).toBe(200);
     expect(exp.headers.get('content-disposition')).toContain('attachment');
-    expect(exp.body.format).toBe('tawla-account-export/1');
-    expect(exp.body.profile.email).toBe('temp.admin.test@tawla.local');
+    expect(exp.body.format).toBe('ordery-account-export/1');
+    expect(exp.body.profile.email).toBe('temp.admin.test@ordery.local');
 
     const del = await call<{ deleted: boolean }>(userDeleteRoute, `/api/v1/admin/users/${id}`, { method: 'DELETE', as: 'admin', params: { userId: id } });
     expect(del.status).toBe(200);
     expect(await prisma.user.findUnique({ where: { id } })).toBeNull();
     expect(await prisma.auditLog.count({ where: { action: 'user.admin_delete', entityId: id } })).toBe(1);
 
-    const ownerId = await userId('owner3@tawla.local');
+    const ownerId = await userId('owner3@ordery.local');
     const owner = await call<ErrorBody>(userDeleteRoute, `/api/v1/admin/users/${ownerId}`, { method: 'DELETE', as: 'admin', params: { userId: ownerId } });
     expect(owner.status).toBe(409);
     expect(owner.body.error.details?.reason).toBe('owns_business');

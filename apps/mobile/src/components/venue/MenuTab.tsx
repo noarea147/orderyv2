@@ -1,5 +1,5 @@
-import type { MenuDto, MenuItemDto } from '@tawla/shared';
-import { pickTranslation } from '@tawla/shared';
+import type { MenuDto, MenuItemDto } from '@ordery/shared';
+import { pickTranslation } from '@ordery/shared';
 import { Image } from 'expo-image';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';

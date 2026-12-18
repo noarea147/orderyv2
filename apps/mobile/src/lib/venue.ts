@@ -1,4 +1,4 @@
-import type { VenueDetail } from '@tawla/shared';
+import type { VenueDetail } from '@ordery/shared';
 import { useQuery } from '@tanstack/react-query';
 
 import { endpoints } from '@/api/endpoints';

@@ -7,7 +7,7 @@ import {
   translate,
   type Locale,
   type PhysicalMenuFontPair,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import { fontSet, hasArabic } from './fonts';
 import {
   PdfImageView,
@@ -43,7 +43,7 @@ export interface TableQrSheetPdfInput {
   rows?: number;
   /** Text under the QR code. Default: "Scan for photos, live prices & ordering" in `locale`. */
   caption?: string | null;
-  /** Small "Tawla" mark on each card (free-plan branding). Default true. */
+  /** Small "Ordery" mark on each card (free-plan branding). Default true. */
   showBranding?: boolean;
   fontPair?: PhysicalMenuFontPair;
   colorTheme?: string | MenuColorTheme | null;

@@ -1,4 +1,4 @@
-import { translate } from '@tawla/shared';
+import { translate } from '@ordery/shared';
 import { getBusinessPlan, requireVenueAccess, route } from '@/server/api';
 import { analyticsQuery, venueAnalytics } from '@/server/analytics/report';
 import { requestLocale } from '@/server/public/context';

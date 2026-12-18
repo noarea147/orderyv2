@@ -1,6 +1,6 @@
-# @tawla/pdf
+# @ordery/pdf
 
-Print-ready vector PDFs for Tawla's physical menu shop: the menu with empty price-tile slots, the digit tile sheet,
+Print-ready vector PDFs for Ordery's physical menu shop: the menu with empty price-tile slots, the digit tile sheet,
 the staff Swap Guide, and table QR sheets. Node only, no database access.
 
 | Function                                   | Output                                                         |
@@ -17,8 +17,8 @@ Exact input types and setup notes (Next.js config, fonts, images): [`docs/contra
 Design choices: [`docs/decisions/pdf.md`](../../docs/decisions/pdf.md).
 
 ```sh
-pnpm --filter @tawla/pdf test        # 43 tests
-pnpm --filter @tawla/pdf samples out # writes 10 sample PDFs to ./out
+pnpm --filter @ordery/pdf test        # 43 tests
+pnpm --filter @ordery/pdf samples out # writes 10 sample PDFs to ./out
 ```
 
 Fonts in `fonts/` (Cairo, Tajawal, Amiri, Inter, Playfair Display) are licensed under the SIL Open Font License 1.1

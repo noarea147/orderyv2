@@ -1,4 +1,4 @@
-import { type ImageVariants, REVIEW_MAX_PHOTOS, REVIEW_MAX_TEXT_LENGTH, containsProfanity, toLocalDate } from '@tawla/shared';
+import { type ImageVariants, REVIEW_MAX_PHOTOS, REVIEW_MAX_TEXT_LENGTH, containsProfanity, toLocalDate } from '@ordery/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';

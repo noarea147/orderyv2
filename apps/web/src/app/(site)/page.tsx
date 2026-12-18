@@ -1,4 +1,5 @@
-import { prisma } from '@tawla/db';
+import { LogoMark } from '@/components/logo';
+import { prisma } from '@ordery/db';
 import {
   APP_NAME,
   EVENT_CATEGORY_LABELS,
@@ -8,8 +9,8 @@ import {
   labelOf,
   type EventDto,
   type Locale,
-} from '@tawla/shared';
-import { Badge, Button } from '@tawla/ui';
+} from '@ordery/shared';
+import { Badge, Button } from '@ordery/ui';
 import {
   ArrowRight,
   BarChart3,
@@ -134,36 +135,33 @@ export default async function LandingPage() {
   return (
     <>
       {/* ── Hero: find your café ─────────────────────────────────────────── */}
-      <section className="relative overflow-hidden bg-secondary text-secondary-foreground">
-        <div className="absolute inset-0 bg-zellige opacity-70" aria-hidden="true" />
-        <div
-          className="absolute -end-40 -top-40 size-[34rem] rounded-full bg-primary/40 blur-3xl"
-          aria-hidden="true"
-        />
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#fffaf4] via-[#fff2e4] to-[#ffd4ad] text-[#351c13]">
+        <div aria-hidden="true" className="absolute end-[5%] top-1/2 hidden size-[38vw] -translate-y-1/2 rounded-full border border-white/80 bg-orange-300/20 ring-[4rem] ring-white/25 lg:block" />
         <div className="container relative grid items-center gap-10 py-14 md:py-20 lg:grid-cols-[1.15fr_1fr]">
           <div className="space-y-6">
-            <Badge className="bg-white/15 text-white">{t('web.landing.eyebrow')}</Badge>
-            <h1 className="font-display text-4xl font-extrabold leading-[1.08] sm:text-5xl lg:text-6xl">
+            <Badge className="bg-orange-100 text-orange-900 gap-2 before:size-2 before:rounded-full before:bg-orange-500">{t('web.landing.eyebrow')}</Badge>
+            <h1 className="font-display text-4xl font-extrabold tracking-[-0.045em] leading-[1.08] sm:text-5xl lg:text-6xl">
               {t('landing.heroTitle')}
             </h1>
-            <p className="max-w-xl text-lg text-secondary-foreground/90">{t('landing.heroSubtitle')}</p>
+            <p className="max-w-xl text-lg text-[#705044]">{t('landing.heroSubtitle')}</p>
             <form action="/explore" method="get" role="search" className="flex max-w-xl gap-2 rounded-2xl bg-card p-2 shadow-lift">
               <label htmlFor="hero-q" className="sr-only">
                 {t('home.searchPlaceholder')}
               </label>
-              <div className="relative flex-1">
-                <Search className="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+              <div className="relative min-w-0 flex-1">
+                <Search className="pointer-events-none absolute start-3 top-1/2 hidden sm:block size-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
                 <input
                   id="hero-q"
                   name="q"
                   type="search"
                   maxLength={80}
                   placeholder={t('home.searchPlaceholder')}
-                  className="h-12 w-full rounded-xl bg-transparent ps-10 pe-3 text-base text-foreground placeholder:text-muted-foreground focus:outline-none"
+                  className="h-12 w-full rounded-xl bg-transparent ps-3 sm:ps-10 pe-3 text-base text-foreground placeholder:text-muted-foreground focus:outline-none"
                 />
               </div>
-              <Button type="submit" size="lg">
-                {t('common.search')}
+              <Button type="submit" size="lg" className="max-sm:size-12 max-sm:p-0">
+                <Search className="size-5 sm:hidden" aria-hidden="true" />
+                <span className="max-sm:sr-only">{t('common.search')}</span>
               </Button>
             </form>
             <ul className="flex flex-wrap gap-2" aria-label={t('web.landing.quickCategories')}>
@@ -171,27 +169,27 @@ export default async function LandingPage() {
                 <li key={c.href}>
                   <Link
                     href={c.href}
-                    className="inline-flex rounded-full border border-white/30 bg-white/10 px-3.5 py-1.5 text-sm font-semibold text-white backdrop-blur transition-colors hover:bg-white/25"
+                    className="inline-flex rounded-full border border-orange-200 bg-white/80 px-3.5 py-1.5 text-sm font-semibold text-orange-950 transition-colors hover:bg-orange-100"
                   >
                     {c.label}
                   </Link>
                 </li>
               ))}
             </ul>
-            <dl className="grid max-w-xl grid-cols-3 gap-4 border-t border-white/20 pt-6">
+            {stats.venues > 0 && <dl className="grid max-w-xl grid-cols-3 gap-4 border-t border-orange-900/15 pt-6">
               {[
                 { value: stats.venues, label: t('web.landing.statVenues') },
                 { value: stats.items, label: t('web.landing.statItems') },
                 { value: stats.areas, label: t('web.landing.statAreas') },
               ].map((s) => (
                 <div key={s.label} className="flex flex-col">
-                  <dt className="text-sm text-secondary-foreground/80">{s.label}</dt>
+                  <dt className="text-sm text-[#705044]">{s.label}</dt>
                   <dd className="ltr-nums order-first font-display text-3xl font-extrabold">
                     {new Intl.NumberFormat('fr-FR').format(s.value)}
                   </dd>
                 </div>
               ))}
-            </dl>
+            </dl>}
           </div>
           {heroCards.length > 0 ? (
             <div className="relative hidden min-h-[26rem] lg:block" aria-hidden="true">
@@ -209,7 +207,9 @@ export default async function LandingPage() {
                 </div>
               ))}
             </div>
-          ) : null}
+          ) : (
+            <div className="hidden justify-center lg:flex"><LogoMark className="size-48 -rotate-6 shadow-lift" /></div>
+          )}
         </div>
       </section>
 

@@ -1,5 +1,5 @@
-import { prisma } from '@tawla/db';
-import { BOOST_DURATIONS_DAYS, BOOST_TYPES, idSchema, quoteBoost } from '@tawla/shared';
+import { prisma } from '@ordery/db';
+import { BOOST_DURATIONS_DAYS, BOOST_TYPES, idSchema, quoteBoost } from '@ordery/shared';
 import { z } from 'zod';
 import { requireVenueAccess, route } from '@/server/api';
 import { boostPricing, freeMonthlyBoostState } from '@/server/boosts/service';

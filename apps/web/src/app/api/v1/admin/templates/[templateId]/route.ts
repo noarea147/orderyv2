@@ -1,5 +1,5 @@
-import { prisma, type Prisma } from '@tawla/db';
-import { idSchema, physicalMenuTemplateSchema } from '@tawla/shared';
+import { prisma, type Prisma } from '@ordery/db';
+import { idSchema, physicalMenuTemplateSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { audit, authorize, diffOf, route } from '@/server/api';
 import { loadTemplate, toTemplateDto } from '@/server/physical-menu/templates';

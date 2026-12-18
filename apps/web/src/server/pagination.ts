@@ -1,8 +1,8 @@
 /**
  * Cursor pagination helpers. A cursor is an opaque base64url JSON value; the API returns
- * `{ items, nextCursor }` (`Paginated<T>` of `@tawla/shared`).
+ * `{ items, nextCursor }` (`Paginated<T>` of `@ordery/shared`).
  */
-import type { Paginated } from '@tawla/shared';
+import type { Paginated } from '@ordery/shared';
 import { ApiError } from './errors';
 
 /** Encodes any JSON-serialisable value (dates become ISO strings) as an opaque cursor. */

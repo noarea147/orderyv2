@@ -1,5 +1,5 @@
-import { prisma } from '@tawla/db';
-import { PHYSICAL_MENU_SYNC_STATUSES, idSchema, physicalMenuCreateSchema } from '@tawla/shared';
+import { prisma } from '@ordery/db';
+import { PHYSICAL_MENU_SYNC_STATUSES, idSchema, physicalMenuCreateSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { isAllowed, requireVenueAccess, route } from '@/server/api';
 import { ORDER_INCLUDE, createDraft, toOrderView } from '@/server/physical-menu/orders';

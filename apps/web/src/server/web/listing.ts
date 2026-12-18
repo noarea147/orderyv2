@@ -5,7 +5,7 @@
  * `GOVERNORATES` slug and the neighborhood either a shared suggestion slug of that governorate or the
  * slug of a free-text neighborhood that published venues actually use (passed in as `knownAreas`).
  */
-import { prisma } from '@tawla/db';
+import { prisma } from '@ordery/db';
 import {
   GOVERNORATES,
   LOCALES,
@@ -21,7 +21,7 @@ import {
   type GovernorateCode,
   type Locale,
   type VenueType,
-} from '@tawla/shared';
+} from '@ordery/shared';
 
 export interface ListingArea {
   governorate: GovernorateCode;

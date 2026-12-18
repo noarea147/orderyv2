@@ -1,13 +1,13 @@
-# @tawla/ui
+# @ordery/ui
 
-Web components of Tawla, in the shadcn/ui style: Radix primitives with Tailwind. Consumed as source by `apps/web`.
+Web components of Ordery, in the shadcn/ui style: Radix primitives with Tailwind. Consumed as source by `apps/web`.
 
 ```tsx
-import { Button, Card, MoneyInput, StarRating } from '@tawla/ui';
+import { Button, Card, MoneyInput, StarRating } from '@ordery/ui';
 ```
 
-To use it in an app: add `@tawla/ui` to `transpilePackages`, use the preset `@tawla/ui/tailwind-preset` in the Tailwind
-config, and import `@tawla/ui/styles.css` once (it holds the design tokens).
+To use it in an app: add `@ordery/ui` to `transpilePackages`, use the preset `@ordery/ui/tailwind-preset` in the Tailwind
+config, and import `@ordery/ui/styles.css` once (it holds the design tokens).
 
 | Folder                                  | Contents                                                                                                                                                                                   |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -15,7 +15,7 @@ config, and import `@tawla/ui/styles.css` once (it holds the design tokens).
 | `src/styles.css`, `tailwind-preset.cjs` | tokens: colours, radii, fonts                                                                                                                                                              |
 
 ```bash
-pnpm --filter @tawla/ui test | lint | typecheck
+pnpm --filter @ordery/ui test | lint | typecheck
 ```
 
 Rules: logical properties only (`ps-*`, `ms-*`, `text-start`) so that every component mirrors in Arabic; no text of its

@@ -23,11 +23,12 @@ const appUrl = process.env.EXPO_PUBLIC_APP_URL || process.env.NEXT_PUBLIC_APP_UR
 const { hostname: appHost, port: appPort } = new URL(appUrl);
 const linkTarget = { scheme: 'https', host: appHost, ...(appPort ? { port: appPort } : {}) };
 /**
- * `react-native-maps` always renders through the Google Maps SDK on Android and crashes without a key
- * (tiles still come from OpenStreetMap). Without one the app shows lists instead, see `src/lib/maps.ts`.
+ * `react-native-maps` uses Google Maps SDK on Android and needs a key. Android builds without one use
+ * the MapLibre/OpenFreeMap fallback in `src/components/map/MapLibreVenueMap.tsx`.
  */
 const androidMapsKey = process.env.GOOGLE_MAPS_ANDROID_API_KEY?.trim() || undefined;
-const scheme = process.env.EXPO_PUBLIC_APP_SCHEME || 'tawla';
+const googleServicesFile = path.join(__dirname, 'google-services.json');
+const scheme = process.env.EXPO_PUBLIC_APP_SCHEME || 'ordery';
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
@@ -39,7 +40,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'light',
-  backgroundColor: '#FBF7F1',
+  backgroundColor: '#FFFAF5',
   ios: {
     bundleIdentifier: 'com.ordery.app',
     supportsTablet: true,
@@ -55,8 +56,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   android: {
     package: 'com.ordery.app',
+    ...(fs.existsSync(googleServicesFile) ? { googleServicesFile: './google-services.json' } : {}),
     ...(androidMapsKey ? { config: { googleMaps: { apiKey: androidMapsKey } } } : {}),
-    adaptiveIcon: { foregroundImage: './assets/adaptive-icon.png', backgroundColor: '#A5411D' },
+    adaptiveIcon: { foregroundImage: './assets/adaptive-icon.png', backgroundColor: '#FFFFFF' },
     permissions: [
       'ACCESS_COARSE_LOCATION',
       'CAMERA',
@@ -88,6 +90,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   web: { bundler: 'metro', output: 'single', favicon: './assets/icon.png' },
   plugins: [
+    './plugins/with-workmanager-r8',
+    '@maplibre/maplibre-react-native',
     'expo-router',
     [
       'expo-splash-screen',
@@ -95,7 +99,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         image: './assets/splash.png',
         imageWidth: 200,
         resizeMode: 'contain',
-        backgroundColor: '#FBF7F1',
+        backgroundColor: '#FFFAF5',
       },
     ],
     'expo-secure-store',
@@ -127,7 +131,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       'expo-calendar',
       { calendarPermission: 'Ordery adds the events you choose to your calendar.' },
     ],
-    ['expo-notifications', { color: '#A5411D' }],
+    ['expo-notifications', { color: '#FA6310' }],
   ],
   experiments: {
     typedRoutes: false,

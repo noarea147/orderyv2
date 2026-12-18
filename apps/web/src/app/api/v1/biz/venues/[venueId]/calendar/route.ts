@@ -1,4 +1,4 @@
-import { addDaysToLocalDate, idSchema, localDateSchema, toLocalDate } from '@tawla/shared';
+import { addDaysToLocalDate, idSchema, localDateSchema, toLocalDate } from '@ordery/shared';
 import { z } from 'zod';
 import { ApiError, requireVenueAccess, route } from '@/server/api';
 import { calendarFeed } from '@/server/biz/hours';

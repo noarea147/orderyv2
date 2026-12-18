@@ -2,7 +2,7 @@
  * The browser only gets part of the i18n catalogue (see `src/i18n/messages.ts`). This scans the
  * client components of each area for message keys / namespaces and checks they are all shipped.
  */
-import { getMessages } from '@tawla/shared/i18n';
+import { getMessages } from '@ordery/shared/i18n';
 import type { AbstractIntlMessages } from 'next-intl';
 import fs from 'node:fs';
 import path from 'node:path';

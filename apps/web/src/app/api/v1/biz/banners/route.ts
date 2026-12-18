@@ -1,4 +1,4 @@
-import { bannerCreateSchema, idSchema } from '@tawla/shared';
+import { bannerCreateSchema, idSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { ApiError, assertPlanFeature, requireVenueAccess, route } from '@/server/api';
 import { listVenueBanners, submitBanner } from '@/server/boosts/banners';

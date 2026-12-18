@@ -1,6 +1,6 @@
 'use client';
 
-import { GOVERNORATES, VENUE_STATUSES, VENUE_TYPE_LABELS, labelOf, type VenueType } from '@tawla/shared';
+import { GOVERNORATES, VENUE_STATUSES, VENUE_TYPE_LABELS, labelOf, type VenueType } from '@ordery/shared';
 import {
   Badge,
   Button,
@@ -17,7 +17,7 @@ import {
   TableHeader,
   TableRow,
   toast,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { BadgeCheck, Store } from 'lucide-react';
 import Link from 'next/link';

@@ -1,5 +1,5 @@
-import { PAYMENT_PURPOSES, PHYSICAL_MENU_STATUSES, formatTND } from '@tawla/shared';
-import { Badge, Card, CardContent, CardHeader, CardTitle } from '@tawla/ui';
+import { PAYMENT_PURPOSES, PHYSICAL_MENU_STATUSES, formatTND } from '@ordery/shared';
+import { Badge, Card, CardContent, CardHeader, CardTitle } from '@ordery/ui';
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { adminDashboard } from '@/server/admin/stats';

@@ -20,7 +20,7 @@ This page is the consolidated view, by theme. The full records, with the reasoni
 | Phone OTP (§2)                       | provider interface with the `console` driver only                                              | no SMS gateway in v1: phone sign-in needs one before production                                                       |
 | Price slot `DD,MMM` (§8.2)           | default slot width gets one spare dinar digit in the wizard ("headroom", can be turned off)    | a 9,500 drink going to 10,000 no longer needs a reprint ([physical menu](./docs/decisions/physical_menu.md))          |
 | Cash on delivery → `paid` (§8.3)     | the order is `paid` (shown as "Confirmed") at once, its `Payment` stays pending until delivery | production has to start before the cash arrives                                                                       |
-| Refunds                              | recorded in Tawla, money returned by hand                                                      | Konnect has no refund API                                                                                             |
+| Refunds                              | recorded in Ordery, money returned by hand                                                      | Konnect has no refund API                                                                                             |
 | SSE across instances (§2)            | in-process event bus + safety poll while the stream is open + 5 s polling fallback             | works on one server and on serverless; plug a shared bus into `setEventBus()` to scale out ([web core](./docs/decisions/web-core.md)) |
 | Mobile maps on Android (§2)          | OSM tiles inside the Google Maps SDK view, which needs a free key                              | `react-native-maps` crashes without one; builds without a key show lists ([mobile](./docs/decisions/mobile.md))       |
 | Invoices                             | no VAT line                                                                                    | the platform has no tax configuration ([growth](./docs/decisions/growth.md))                                          |
@@ -35,7 +35,7 @@ This page is the consolidated view, by theme. The full records, with the reasoni
 - **One `.env` at the repository root**, loaded by every tool; variables already in the environment win.
 - **Docker is optional in development**: `pnpm db:local` runs real PostgreSQL 16 binaries from npm.
 - **Prisma 7** with the `pg` adapter: no query-engine binary; the client is generated on `postinstall`.
-- **Each test suite owns a database** (`tawla_test`, `tawla_web_test`, `tawla_e2e`); none touches the dev data.
+- **Each test suite owns a database** (`ordery_test`, `ordery_web_test`, `ordery_e2e`); none touches the dev data.
 
 ## 2. Data and domain rules
 
@@ -72,8 +72,8 @@ This page is the consolidated view, by theme. The full records, with the reasoni
 - **Explore keeps its state in the URL**; filtered URLs are `noindex`, the listing pages are the indexable entries.
 - **Location is opt-in and rounded to about 1 km** before it leaves the device, never stored.
 - **`/account/delete` is the public account-deletion URL** (Google Play): readable signed out, deletes through
-  `DELETE /api/v1/me` when signed in. Its fallback address is `SUPPORT_EMAIL = support@ordery.app`: no support
-  address existed under the new name (the legal pages still say `legal@tawla.tn`), so that mailbox must exist.
+  `DELETE /api/v1/me` when signed in. Account deletion and legal pages use `info@ordery.tn`.
+  Verify the mailbox before launch.
 
 ## 5. Menu and dashboard
 

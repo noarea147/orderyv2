@@ -324,7 +324,7 @@ export const venueDetailSchema = venueCardSchema.extend({
   }),
   languages: z.array(localeSchema),
   themeColor: z.string(),
-  /** Free-plan venues show "Powered by Tawla" on the QR menu. */
+  /** Free-plan venues show "Powered by Ordery" on the QR menu. */
   showBranding: z.boolean(),
   status: venueStatusSchema,
   /** Present for signed-in users. */

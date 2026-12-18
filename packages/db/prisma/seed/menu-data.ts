@@ -2,7 +2,7 @@
  * Catalog of realistic Tunisian café / restaurant menu items (FR + AR + EN) used by the seed.
  * Prices are ranges in millimes; each venue picks a point in the range according to its price tier.
  */
-import type { Allergen, ItemTag, VenueType } from '@tawla/shared';
+import type { Allergen, ItemTag, VenueType } from '@ordery/shared';
 
 export interface VariantDef {
   fr: string;

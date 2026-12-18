@@ -2,8 +2,8 @@ import { expect, type APIRequestContext, type Page } from '@playwright/test';
 import sharp from 'sharp';
 
 /** Seeded accounts used by the owner specs (see docs/contracts/db.md). */
-export const OWNER_FREE = { email: 'owner3@tawla.local', password: 'Owner1234!' } as const;
-export const OWNER_PREMIUM = { email: 'owner1@tawla.local', password: 'Owner1234!' } as const;
+export const OWNER_FREE = { email: 'owner3@ordery.local', password: 'Owner1234!' } as const;
+export const OWNER_PREMIUM = { email: 'owner1@ordery.local', password: 'Owner1234!' } as const;
 /** The free-plan venue of owner3 (its only venue) and its table T1 QR token. */
 export const FREE_VENUE = { id: 'seed_venue_26', slug: 'cafe-el-fell', tableT1Token: 'seedfree000000000000T1' } as const;
 /** The demo venue (owner1, premium) and its table T1. */
@@ -91,7 +91,7 @@ export async function createFreeOwnerWithVenue(page: Page): Promise<{
   sectionId: string;
 }> {
   const suffix = uniqueSuffix();
-  const email = `owner.free.${suffix}@e2e.tawla.local`;
+  const email = `owner.free.${suffix}@e2e.ordery.local`;
   await signUpViaApi(page, { name: `Owner ${suffix}`, email, password: 'Owner1234!' });
   await apiCall(page.request, 'POST', '/biz/businesses', {
     legalName: `SARL Limite ${suffix}`,
@@ -141,5 +141,5 @@ export async function expectNoHorizontalOverflow(page: Page): Promise<void> {
 
 /** Selects the Arabic UI (cookie read by the locale resolver of the web app). */
 export async function useArabic(page: Page): Promise<void> {
-  await page.context().addCookies([{ name: 'tawla_locale', value: 'ar', url: baseUrl() }]);
+  await page.context().addCookies([{ name: 'ordery_locale', value: 'ar', url: baseUrl() }]);
 }

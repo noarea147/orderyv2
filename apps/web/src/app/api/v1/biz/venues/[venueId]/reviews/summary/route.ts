@@ -1,4 +1,4 @@
-import { idSchema } from '@tawla/shared';
+import { idSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { requireVenueAccess, route } from '@/server/api';
 import { reviewSummary } from '@/server/biz/reviews';

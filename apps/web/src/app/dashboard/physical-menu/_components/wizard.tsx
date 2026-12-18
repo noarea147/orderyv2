@@ -8,7 +8,7 @@ import {
   priceToTiles,
   type Locale,
   type TileCounts,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import {
   Badge,
   Button,
@@ -24,7 +24,7 @@ import {
   Spinner,
   cn,
   toast,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, ArrowLeft, ArrowRight, CheckCircle2, QrCode, RefreshCw } from 'lucide-react';
 import { useRouter } from 'next/navigation';

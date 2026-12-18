@@ -1,4 +1,4 @@
-import { GOVERNORATES, type Locale, NEIGHBORHOODS, governorateName, normalizeText } from '@tawla/shared';
+import { GOVERNORATES, type Locale, NEIGHBORHOODS, governorateName, normalizeText } from '@ordery/shared';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';

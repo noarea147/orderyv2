@@ -1,5 +1,5 @@
-import { pickTranslation, type Locale, type VenueDetail } from '@tawla/shared';
-import { Badge, cn } from '@tawla/ui';
+import { pickTranslation, type Locale, type VenueDetail } from '@ordery/shared';
+import { Badge, cn } from '@ordery/ui';
 import { Facebook, Instagram, MapPin, Moon, Phone } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { amenityLabel, formatDay, socialUrl } from '../format';

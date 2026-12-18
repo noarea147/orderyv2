@@ -1,5 +1,5 @@
-import { prisma } from '@tawla/db';
-import { idSchema, qrUrl, queryBoolean } from '@tawla/shared';
+import { prisma } from '@ordery/db';
+import { idSchema, qrUrl, queryBoolean } from '@ordery/shared';
 import { z } from 'zod';
 import { env, route } from '@/server/api';
 import { requireAccessTo } from '@/server/biz/common';

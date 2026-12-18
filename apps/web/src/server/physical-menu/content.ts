@@ -1,8 +1,8 @@
 /**
  * What goes on a physical menu: the digital-menu selection (menu → sections → items → variants)
- * turned into price slots, and the `@tawla/pdf` input built from it.
+ * turned into price slots, and the `@ordery/pdf` input built from it.
  */
-import { prisma, readImage, readTranslations, type PhysicalMenuTemplate } from '@tawla/db';
+import { prisma, readImage, readTranslations, type PhysicalMenuTemplate } from '@ordery/db';
 import {
   fitsTemplate,
   measureMenuLayout,
@@ -11,7 +11,7 @@ import {
   type MenuQrInput,
   type PdfImage,
   type PhysicalMenuPdfInput,
-} from '@tawla/pdf';
+} from '@ordery/pdf';
 import {
   canUseShortFormat,
   computeSlotWidth,
@@ -21,7 +21,7 @@ import {
   type PhysicalMenuLanguage,
   type PhysicalMenuLogoPlacement,
   type PriceSlotFormat,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import { env } from '../env';
 import { ApiError } from '../errors';
 import { log } from '../logger';

@@ -1,5 +1,5 @@
-import { prisma, readImage } from '@tawla/db';
-import { describeOpenStatus, formatTimeHM, isLocale, toLocale, type Locale } from '@tawla/shared';
+import { prisma, readImage } from '@ordery/db';
+import { describeOpenStatus, formatTimeHM, isLocale, toLocale, type Locale } from '@ordery/shared';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { headers } from 'next/headers';

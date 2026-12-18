@@ -1,7 +1,7 @@
 'use client';
 
-import type { ImageVariants } from '@tawla/shared';
-import { Button, Dialog, DialogContent, DialogTitle, EmptyState, cn } from '@tawla/ui';
+import type { ImageVariants } from '@ordery/shared';
+import { Button, Dialog, DialogContent, DialogTitle, EmptyState, cn } from '@ordery/ui';
 import { ChevronLeft, ChevronRight, Images, ImageOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';

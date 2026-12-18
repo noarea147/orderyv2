@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Sheet, SheetContent, SheetTitle, SheetTrigger, cn } from '@tawla/ui';
+import { Button, Sheet, SheetContent, SheetTitle, SheetTrigger, cn } from '@ordery/ui';
 import {
   BarChart3,
   CalendarClock,

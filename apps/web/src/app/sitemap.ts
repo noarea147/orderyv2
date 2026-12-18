@@ -1,5 +1,5 @@
-import { prisma } from '@tawla/db';
-import { LOCALES } from '@tawla/shared';
+import { prisma } from '@ordery/db';
+import { LOCALES } from '@ordery/shared';
 import type { MetadataRoute } from 'next';
 import { listingCombos, listingPath } from '@/server/web/listing';
 import { absoluteUrl } from '@/server/web/site';

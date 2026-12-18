@@ -1,4 +1,4 @@
-import { buttonVariants, EmptyState } from '@tawla/ui';
+import { buttonVariants, EmptyState } from '@ordery/ui';
 import { QrCode } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';

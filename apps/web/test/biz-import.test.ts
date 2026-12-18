@@ -1,4 +1,4 @@
-import { prisma } from '@tawla/db';
+import { prisma } from '@ordery/db';
 import { describe, expect, it } from 'vitest';
 import { GET as aiStatus } from '@/app/api/v1/biz/ai/status/route';
 import { POST as commitRoute } from '@/app/api/v1/biz/venues/[venueId]/import/commit/route';

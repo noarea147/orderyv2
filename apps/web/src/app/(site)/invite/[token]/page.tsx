@@ -1,4 +1,4 @@
-import { Badge, Button, ErrorState } from '@tawla/ui';
+import { Badge, Button, ErrorState } from '@ordery/ui';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';

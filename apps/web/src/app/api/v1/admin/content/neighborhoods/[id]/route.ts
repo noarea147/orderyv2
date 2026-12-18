@@ -1,4 +1,4 @@
-import { idSchema, neighborhoodSuggestionSchema } from '@tawla/shared';
+import { idSchema, neighborhoodSuggestionSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { authorize, route } from '@/server/api';
 import { deleteNeighborhood, updateNeighborhood } from '@/server/admin/content';

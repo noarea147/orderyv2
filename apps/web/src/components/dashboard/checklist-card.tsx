@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge, Card, CardContent, CardHeader, CardTitle, cn } from '@tawla/ui';
+import { Badge, Card, CardContent, CardHeader, CardTitle, cn } from '@ordery/ui';
 import { CheckCircle2, Circle, ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';

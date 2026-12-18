@@ -4,8 +4,8 @@
  * in (Better Auth admin plugin refuses the session), their sessions are revoked at once, and
  * `route()` treats any leftover token as a guest, so they cannot post anything.
  */
-import { prisma, readImageList, type Prisma } from '@tawla/db';
-import type { ReviewStatus } from '@tawla/shared';
+import { prisma, readImageList, type Prisma } from '@ordery/db';
+import type { ReviewStatus } from '@ordery/shared';
 import type { AuditActor } from '../audit';
 import { audit } from '../audit';
 import { ApiError } from '../errors';

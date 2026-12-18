@@ -1,5 +1,5 @@
 /**
- * Runs in every test worker before the test file is imported: points `@tawla/db` at the test
+ * Runs in every test worker before the test file is imported: points `@ordery/db` at the test
  * database and pins the environment the server code reads.
  */
 import { inject } from 'vitest';

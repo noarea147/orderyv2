@@ -1,6 +1,6 @@
 /**
- * Renders sample PDFs for a visual check: `pnpm --filter @tawla/pdf samples [outDir]`
- * (default: <os tmp>/tawla-pdf-samples).
+ * Renders sample PDFs for a visual check: `pnpm --filter @ordery/pdf samples [outDir]`
+ * (default: <os tmp>/ordery-pdf-samples).
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -22,7 +22,7 @@ import {
   swapGuideInput,
 } from '../test/fixtures';
 
-const out = resolve(process.argv[2] ?? join(tmpdir(), 'tawla-pdf-samples'));
+const out = resolve(process.argv[2] ?? join(tmpdir(), 'ordery-pdf-samples'));
 mkdirSync(out, { recursive: true });
 
 const jobs: [string, () => Promise<Buffer>][] = [
@@ -104,7 +104,7 @@ const jobs: [string, () => Promise<Buffer>][] = [
       renderTableQrSheetPdf({
         venue: { name: 'Café El Marsa' },
         tables: TABLES,
-        venueQr: { url: 'https://tawla.tn/v/cafe-el-marsa' },
+        venueQr: { url: 'https://ordery.app/v/cafe-el-marsa' },
         colorTheme: '#0f766e',
       }),
   ],

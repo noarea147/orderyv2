@@ -1,4 +1,4 @@
-import { prisma } from '@tawla/db';
+import { prisma } from '@ordery/db';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import type { BizVenueDto } from '@/components/dashboard/types';

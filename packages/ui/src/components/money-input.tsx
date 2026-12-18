@@ -1,6 +1,6 @@
 'use client';
 
-import { currencySymbol, parseTND, toTNDInput } from '@tawla/shared/money';
+import { currencySymbol, parseTND, toTNDInput } from '@ordery/shared/money';
 import * as React from 'react';
 import { cn } from '../cn';
 import { inputClasses } from './input';
@@ -38,7 +38,7 @@ function display(value: number | null): string {
 /**
  * Price field with the TND mask: the user types `4,5`, `4.5` or `4500` millimes as `4,500`, and on
  * blur the text is normalised to `4,500`. The value is always an **integer in millimes** — floats
- * never leave this component (parsing is `parseTND` from `@tawla/shared`).
+ * never leave this component (parsing is `parseTND` from `@ordery/shared`).
  */
 export const MoneyInput = React.forwardRef<HTMLInputElement, MoneyInputProps>(
   (

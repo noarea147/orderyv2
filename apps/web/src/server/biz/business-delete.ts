@@ -7,7 +7,7 @@
  * Refused while something the owner paid for is still running: a physical menu order that is paid
  * but not delivered yet, or a paid boost / banner that is still active.
  */
-import { prisma, readImageList } from '@tawla/db';
+import { prisma, readImageList } from '@ordery/db';
 import { audit, type AuditActor } from '../audit';
 import { ApiError } from '../errors';
 import { revalidateVenueMenu } from '../orders/cache';

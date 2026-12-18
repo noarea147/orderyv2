@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, toast } from '@tawla/ui';
+import { Button, toast } from '@ordery/ui';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';

@@ -1,4 +1,4 @@
-import { idSchema, userRoleSchema } from '@tawla/shared';
+import { idSchema, userRoleSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { authorize, route } from '@/server/api';
 import { setUserBan } from '@/server/admin/moderation';

@@ -10,8 +10,8 @@ import {
   pickTranslation,
   type Locale,
   type MenuDto,
-} from '@tawla/shared';
-import { Badge, EmptyState, Input, cn } from '@tawla/ui';
+} from '@ordery/shared';
+import { Badge, EmptyState, Input, cn } from '@ordery/ui';
 import { Search, UtensilsCrossed } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Image from 'next/image';

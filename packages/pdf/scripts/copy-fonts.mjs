@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Copies the static TTF files this package bundles from the @expo-google-fonts/* dev dependencies
- * into ./fonts (committed). Run it only to refresh the fonts: `pnpm --filter @tawla/pdf fonts:copy`.
+ * into ./fonts (committed). Run it only to refresh the fonts: `pnpm --filter @ordery/pdf fonts:copy`.
  * All five families are licensed under the SIL Open Font License 1.1 (one licence file per family: fonts/OFL-<Family>.txt).
  */
 import { copyFileSync, existsSync, mkdirSync } from 'node:fs';

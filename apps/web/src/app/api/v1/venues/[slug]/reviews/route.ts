@@ -1,4 +1,4 @@
-import { reviewListQuerySchema, slugSchema } from '@tawla/shared';
+import { reviewListQuerySchema, slugSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { route } from '@/server/api';
 import { requestLocale } from '@/server/public/context';

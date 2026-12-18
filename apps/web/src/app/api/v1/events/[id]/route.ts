@@ -1,4 +1,4 @@
-import { eventDtoSchema, idSchema } from '@tawla/shared';
+import { eventDtoSchema, idSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { route } from '@/server/api';
 import { getEvent } from '@/server/public/events';

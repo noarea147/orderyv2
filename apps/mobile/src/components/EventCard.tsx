@@ -1,4 +1,4 @@
-import type { EventDto } from '@tawla/shared';
+import type { EventDto } from '@ordery/shared';
 import { Image } from 'expo-image';
 import { type Href, router } from 'expo-router';
 import { useTranslation } from 'react-i18next';

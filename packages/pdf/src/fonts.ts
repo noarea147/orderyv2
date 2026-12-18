@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Font } from '@react-pdf/renderer';
-import type { PhysicalMenuFontPair } from '@tawla/shared';
+import type { PhysicalMenuFontPair } from '@ordery/shared';
 
 /** Latin + Arabic family used by each font pair (all bundled, SIL OFL 1.1). */
 export const FONT_PAIRS: Record<PhysicalMenuFontPair, { latin: string; arabic: string }> = {
@@ -37,21 +37,21 @@ function moduleDir(): string | null {
 }
 
 /**
- * Finds the `fonts/` directory. Order: `configureFonts()`, `TAWLA_PDF_FONTS_DIR`, next to this module,
- * then `node_modules/@tawla/pdf/fonts` and `packages/pdf/fonts` in the working directory and its parents
+ * Finds the `fonts/` directory. Order: `configureFonts()`, `ORDERY_PDF_FONTS_DIR`, next to this module,
+ * then `node_modules/@ordery/pdf/fonts` and `packages/pdf/fonts` in the working directory and its parents
  * (covers Next.js, where the bundled module no longer sits next to the fonts).
  */
 export function resolveFontsDir(): string {
   const candidates: string[] = [];
   if (configuredDir) candidates.push(configuredDir);
-  const fromEnv = process.env.TAWLA_PDF_FONTS_DIR;
+  const fromEnv = process.env.ORDERY_PDF_FONTS_DIR;
   if (fromEnv) candidates.push(resolve(fromEnv));
   const here = moduleDir();
   if (here) candidates.push(join(here, '..', 'fonts'), join(here, 'fonts'));
   let dir = process.cwd();
   for (let i = 0; i < 6; i += 1) {
     candidates.push(
-      join(dir, 'node_modules', '@tawla', 'pdf', 'fonts'),
+      join(dir, 'node_modules', '@ordery', 'pdf', 'fonts'),
       join(dir, 'packages', 'pdf', 'fonts'),
     );
     const parent = dirname(dir);
@@ -62,7 +62,7 @@ export function resolveFontsDir(): string {
     if (existsSync(join(candidate, PROBE_FILE))) return candidate;
   }
   throw new Error(
-    `@tawla/pdf: bundled fonts not found. Set TAWLA_PDF_FONTS_DIR or call configureFonts({ dir }). Looked in: ${candidates.join(', ')}`,
+    `@ordery/pdf: bundled fonts not found. Set ORDERY_PDF_FONTS_DIR or call configureFonts({ dir }). Looked in: ${candidates.join(', ')}`,
   );
 }
 

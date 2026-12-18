@@ -1,7 +1,7 @@
-import { qrUrl, idSchema, queryBoolean } from '@tawla/shared';
+import { qrUrl, idSchema, queryBoolean } from '@ordery/shared';
 import { z } from 'zod';
 import { env, requireVenueAccess, route } from '@/server/api';
-import { prisma } from '@tawla/db';
+import { prisma } from '@ordery/db';
 import { qrSvgResponse, safeFilename } from '@/server/biz/tables';
 
 export const runtime = 'nodejs';

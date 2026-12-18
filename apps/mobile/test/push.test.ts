@@ -2,7 +2,7 @@ import * as Notifications from 'expo-notifications';
 
 import { configureApiClient } from '@/api/client';
 import { endpoints } from '@/api/endpoints';
-import { registerForPush } from '@/lib/push';
+import { canRegisterPush, registerForPush } from '@/lib/push';
 
 jest.mock('expo-device', () => ({ isDevice: true }));
 jest.mock('expo-notifications', () => ({
@@ -22,6 +22,13 @@ describe('push registration', () => {
     jest.clearAllMocks();
     jest.mocked(Notifications.getExpoPushTokenAsync).mockResolvedValue({ data: 'ExponentPushToken[x]' } as never);
     configureApiClient({ getToken: () => 'bearer' });
+  });
+
+  it('allows Android emulators and Android devices, but blocks other simulators', () => {
+    expect(canRegisterPush('android', false)).toBe(true);
+    expect(canRegisterPush('android', true)).toBe(true);
+    expect(canRegisterPush('ios', false)).toBe(false);
+    expect(canRegisterPush('ios', true)).toBe(true);
   });
 
   it('does not show the system question on its own (start of the app)', async () => {

@@ -1,6 +1,6 @@
-import { prisma } from '@tawla/db';
-import { SEED_FREE_VENUE, SEED_MAIN_VENUE } from '@tawla/db/seed-constants';
-import { isQrToken } from '@tawla/shared';
+import { prisma } from '@ordery/db';
+import { SEED_FREE_VENUE, SEED_MAIN_VENUE } from '@ordery/db/seed-constants';
+import { isQrToken } from '@ordery/shared';
 import { describe, expect, it } from 'vitest';
 import { GET as cronDaily } from '@/app/api/cron/daily/route';
 import { PATCH as patchEvent } from '@/app/api/v1/biz/events/[eventId]/route';
@@ -440,12 +440,12 @@ describe('staff', () => {
       owner.as({
         method: 'POST',
         params,
-        body: { email: 'new.waiter@test.tawla.local', role: 'waiter' },
+        body: { email: 'new.waiter@test.ordery.local', role: 'waiter' },
       }),
     );
     expect(invite.status).toBe(201);
     expect(invite.body).toMatchObject({ role: 'waiter', state: 'pending', emailed: true });
-    const mail = latestEmailTo('new.waiter@test.tawla.local');
+    const mail = latestEmailTo('new.waiter@test.ordery.local');
     expect(mail?.html).toContain(invite.body.url);
 
     const byPhone = await call<{ url: string; emailed: boolean }>(
@@ -485,7 +485,7 @@ describe('staff', () => {
       as: 'owner3',
       method: 'POST',
       params: { venueId: SEED_FREE_VENUE.id },
-      body: { email: 'x@test.tawla.local', role: 'waiter' },
+      body: { email: 'x@test.ordery.local', role: 'waiter' },
     });
     expect(free.status).toBe(402);
     const params = { venueId: SEED_MAIN_VENUE.id };
@@ -496,7 +496,7 @@ describe('staff', () => {
           as: 'editor',
           method: 'POST',
           params,
-          body: { email: 'y@test.tawla.local', role: 'waiter' },
+          body: { email: 'y@test.ordery.local', role: 'waiter' },
         })
       ).status,
     ).toBe(403);
@@ -515,7 +515,7 @@ describe('cron', () => {
         new Request(`${ORIGIN}/api/cron/daily`, {
           headers: {
             authorization: 'Bearer cron-test-secret',
-            'x-tawla-now': SEED_NOW.toISOString(),
+            'x-ordery-now': SEED_NOW.toISOString(),
           },
         }),
         {

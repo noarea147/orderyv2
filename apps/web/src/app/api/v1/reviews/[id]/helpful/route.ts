@@ -1,4 +1,4 @@
-import { idSchema, reviewHelpfulSchema } from '@tawla/shared';
+import { idSchema, reviewHelpfulSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { route } from '@/server/api';
 import { setHelpful } from '@/server/public/reviews';

@@ -1,4 +1,4 @@
-import { boostTypeSchema } from '@tawla/shared';
+import { boostTypeSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { authorize, route } from '@/server/api';
 import { boostCapUsage, listAdminBoosts } from '@/server/admin/boosts';

@@ -1,9 +1,9 @@
 /**
- * Tawla design tokens as a Tailwind preset. Colours are CSS variables defined in `@tawla/ui/styles.css`
+ * Ordery design tokens as a Tailwind preset. Colours are CSS variables defined in `@ordery/ui/styles.css`
  * (HSL channels), so themes (and a venue's own theme colour on the QR menu) can override them.
  *
  *   // tailwind.config.ts
- *   presets: [require('@tawla/ui/tailwind-preset')],
+ *   presets: [require('@ordery/ui/tailwind-preset')],
  *   content: ['./src/**\/*.{ts,tsx}', '../../packages/ui/src/**\/*.{ts,tsx}'],
  */
 const color = (name) => `hsl(var(--${name}) / <alpha-value>)`;

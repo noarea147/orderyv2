@@ -1,6 +1,6 @@
 'use client';
 
-import { formatTND, type Locale } from '@tawla/shared';
+import { formatTND, type Locale } from '@ordery/shared';
 import {
   Badge,
   Button,
@@ -23,7 +23,7 @@ import {
   TableHeader,
   TableRow,
   toast,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { AlertTriangle, ArrowRight } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';

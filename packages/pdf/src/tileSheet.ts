@@ -9,7 +9,7 @@ import {
   type PhysicalMenuFontPair,
   type TileChar,
   type TileCounts,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import { fontSet } from './fonts';
 import { REGISTRATION_COLOR, Text, View, h, renderPdf } from './primitives';
 import { mix, readableOn, resolveTheme, type MenuColorTheme, type ThemeMode } from './theme';

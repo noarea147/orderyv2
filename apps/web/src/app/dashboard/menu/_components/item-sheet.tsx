@@ -9,7 +9,7 @@ import {
   formatTND,
   labelOf,
   type Locale,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import {
   Button,
   FormError,
@@ -26,7 +26,7 @@ import {
   Switch,
   Textarea,
   toast,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { History, Plus, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';

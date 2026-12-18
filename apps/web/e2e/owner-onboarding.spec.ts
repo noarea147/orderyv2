@@ -11,7 +11,7 @@ test('an owner signs up, onboards, publishes and the venue is public', async ({ 
   test.setTimeout(180_000);
   const suffix = uniqueSuffix();
   const venueName = `Café Onboarding ${suffix}`;
-  const email = `owner.${suffix}@e2e.tawla.local`;
+  const email = `owner.${suffix}@e2e.ordery.local`;
 
   // 1. Business sign-up.
   await page.goto('/signup?as=business');

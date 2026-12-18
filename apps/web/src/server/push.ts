@@ -2,14 +2,14 @@
  * Push notifications behind an interface. `PUSH_DRIVER=console` (default: logged, kept for tests)
  * or `expo` (Expo Push API). Tokens are the `PushToken` rows registered by the mobile app.
  */
-import { prisma } from '@tawla/db';
+import { prisma } from '@ordery/db';
 import { env } from './env';
 import { log } from './logger';
 
 export interface PushMessage {
   title: string;
   body: string;
-  /** Delivered to the app; used for deep linking (`{ url: 'tawla://venue/…' }`, `{ orderId }`). */
+  /** Delivered to the app; used for deep linking (`{ url: 'ordery://venue/…' }`, `{ orderId }`). */
   data?: Record<string, string | number | boolean | null>;
   /** Android channel (default `default`). */
   channelId?: string;
@@ -33,10 +33,10 @@ export interface SentPush extends PushMessage {
 }
 
 const globalForPush = globalThis as typeof globalThis & {
-  __tawlaPushLog?: SentPush[];
-  __tawlaPushDriver?: PushDriver;
+  __orderyPushLog?: SentPush[];
+  __orderyPushDriver?: PushDriver;
 };
-const pushLog: SentPush[] = (globalForPush.__tawlaPushLog ??= []);
+const pushLog: SentPush[] = (globalForPush.__orderyPushLog ??= []);
 
 /** Pushes "sent" by the console driver, newest first (dev mailbox page, tests). */
 export function listSentPushes(): SentPush[] {
@@ -103,16 +103,16 @@ export class ExpoPushDriver implements PushDriver {
 
 export function getPushDriver(): PushDriver {
   const wanted = env.pushDriver;
-  const cached = globalForPush.__tawlaPushDriver;
+  const cached = globalForPush.__orderyPushDriver;
   if (cached && cached.name === wanted) return cached;
   const driver = wanted === 'expo' ? new ExpoPushDriver() : new ConsolePushDriver();
-  globalForPush.__tawlaPushDriver = driver;
+  globalForPush.__orderyPushDriver = driver;
   return driver;
 }
 
 /** Replaces the driver (tests). Pass `null` to go back to the configured one. */
 export function setPushDriver(driver: PushDriver | null): void {
-  globalForPush.__tawlaPushDriver = driver ?? undefined;
+  globalForPush.__orderyPushDriver = driver ?? undefined;
 }
 
 /**

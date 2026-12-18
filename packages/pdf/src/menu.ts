@@ -8,7 +8,7 @@ import {
   type PhysicalMenuLanguage,
   type PhysicalMenuLogoPlacement,
   type PriceSlotFormat,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import { fontSet, hasArabic, type FontSet } from './fonts';
 import {
   SECTION_UNITS,
@@ -84,7 +84,7 @@ export interface PhysicalMenuPdfInput {
   sections: MenuPdfSection[];
   language: PhysicalMenuLanguage;
   priceFormat: PriceSlotFormat;
-  /** Dinar digits of every slot (`computeSlotWidth` from `@tawla/shared`). */
+  /** Dinar digits of every slot (`computeSlotWidth` from `@ordery/shared`). */
   slotWidth: number;
   fontPair?: PhysicalMenuFontPair;
   /** Venue theme colour (`#rrggbb`) or a full theme. */

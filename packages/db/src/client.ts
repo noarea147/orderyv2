@@ -1,7 +1,7 @@
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from './generated/prisma/client';
 
-export const DEFAULT_DATABASE_URL = 'postgresql://tawla:tawla@localhost:5432/tawla?schema=public';
+export const DEFAULT_DATABASE_URL = 'postgresql://ordery:ordery@localhost:5432/ordery?schema=public';
 
 export interface CreatePrismaOptions {
   /** Connection string; defaults to `DATABASE_URL`. */
@@ -36,14 +36,14 @@ export function createPrismaClient(options: CreatePrismaOptions = {}): PrismaCli
   });
 }
 
-const globalForPrisma = globalThis as typeof globalThis & { __tawlaPrisma?: PrismaClient };
+const globalForPrisma = globalThis as typeof globalThis & { __orderyPrisma?: PrismaClient };
 
 /**
  * Process-wide client. Cached on `globalThis` so Next.js hot reloads do not open a new pool on
  * every change. No connection is opened until the first query.
  */
-export const prisma: PrismaClient = globalForPrisma.__tawlaPrisma ?? createPrismaClient();
+export const prisma: PrismaClient = globalForPrisma.__orderyPrisma ?? createPrismaClient();
 
-if (process.env.NODE_ENV !== 'production') globalForPrisma.__tawlaPrisma = prisma;
+if (process.env.NODE_ENV !== 'production') globalForPrisma.__orderyPrisma = prisma;
 
 export { PrismaClient };

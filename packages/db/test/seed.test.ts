@@ -39,7 +39,7 @@ import {
   templateLayoutSchema,
   tilesToMillimes,
   type GovernorateCode,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import { verifyPassword } from 'better-auth/crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
@@ -82,7 +82,7 @@ afterAll(async () => {
 });
 
 describe('schema', () => {
-  it('keeps Prisma enums in sync with @tawla/shared', () => {
+  it('keeps Prisma enums in sync with @ordery/shared', () => {
     const pairs: [Record<string, string>, readonly string[]][] = [
       [$Enums.StaffRole, STAFF_ROLES],
       [$Enums.VenueStatus, VENUE_STATUSES],

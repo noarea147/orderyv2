@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { STAFF_ROLES, isTunisianPhone, normalizeTunisianPhone, type StaffRole } from '@tawla/shared';
+import { STAFF_ROLES, isTunisianPhone, normalizeTunisianPhone, type StaffRole } from '@ordery/shared';
 import {
   Badge,
   Button,
@@ -17,7 +17,7 @@ import {
   NativeSelect,
   Skeleton,
   toast,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { Copy, MessageCircle, RefreshCw, Trash2, UserPlus, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';

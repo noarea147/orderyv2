@@ -1,5 +1,5 @@
-import type { MenuItemDto, OptionDto, ReorderChange, ReorderResponse, VariantDto } from '@tawla/shared';
-import { ORDER_MAX_QTY_PER_ITEM, lineTotal, sumMillimes } from '@tawla/shared';
+import type { MenuItemDto, OptionDto, ReorderChange, ReorderResponse, VariantDto } from '@ordery/shared';
+import { ORDER_MAX_QTY_PER_ITEM, lineTotal, sumMillimes } from '@ordery/shared';
 
 import { itemName, optionName, variantName } from './menu';
 import { STORAGE_KEYS } from './storage';

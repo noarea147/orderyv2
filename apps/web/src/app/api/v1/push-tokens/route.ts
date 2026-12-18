@@ -1,4 +1,4 @@
-import { pushTokenSchema } from '@tawla/shared';
+import { pushTokenSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { route } from '@/server/api';
 import { registerPushToken, unregisterPushToken } from '@/server/public/inbox';

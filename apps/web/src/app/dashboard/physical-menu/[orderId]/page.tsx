@@ -1,5 +1,5 @@
-import { prisma } from '@tawla/db';
-import { EmptyState } from '@tawla/ui';
+import { prisma } from '@ordery/db';
+import { EmptyState } from '@ordery/ui';
 import { Lock } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';

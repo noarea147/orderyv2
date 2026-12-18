@@ -7,8 +7,8 @@ import {
   isGovernorateCode,
   priceLevelSymbols,
   type Locale,
-} from '@tawla/shared';
-import { Button, Label, NativeSelect, Switch, cn } from '@tawla/ui';
+} from '@ordery/shared';
+import { Button, Label, NativeSelect, Switch, cn } from '@ordery/ui';
 import { LocateFixed, Star } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCatalog } from '@/lib/use-catalog';

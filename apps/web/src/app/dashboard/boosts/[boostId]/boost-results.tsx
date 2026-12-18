@@ -1,8 +1,8 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import type { PaymentDto } from '@tawla/shared';
-import { Badge, Button, buttonVariants, Card, CardContent, CardHeader, CardTitle, ErrorState, Skeleton, toast } from '@tawla/ui';
+import type { PaymentDto } from '@ordery/shared';
+import { Badge, Button, buttonVariants, Card, CardContent, CardHeader, CardTitle, ErrorState, Skeleton, toast } from '@ordery/ui';
 import { ArrowLeft } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';

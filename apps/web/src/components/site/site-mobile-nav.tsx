@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@tawla/ui';
+import { Button, Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@ordery/ui';
 import { Menu } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';

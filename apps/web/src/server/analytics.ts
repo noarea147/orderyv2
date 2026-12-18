@@ -3,8 +3,8 @@
  * `trackEvents()` backs `POST /api/v1/analytics`; `trackEvent()` is for server-side events
  * (`order_placed`, `boost_impression` counted while rendering a feed…).
  */
-import { prisma, type AnalyticsEventType, type AnalyticsSource, type Prisma } from '@tawla/db';
-import { ANALYTICS_MAX_BATCH } from '@tawla/shared';
+import { prisma, type AnalyticsEventType, type AnalyticsSource, type Prisma } from '@ordery/db';
+import { ANALYTICS_MAX_BATCH } from '@ordery/shared';
 import { now as clockNow } from './clock';
 import { log } from './logger';
 

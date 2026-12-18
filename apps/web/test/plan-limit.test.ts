@@ -1,5 +1,5 @@
-import { prisma } from '@tawla/db';
-import { SEED_FREE_VENUE, SEED_MAIN_VENUE, SEED_PRO_VENUE } from '@tawla/db/seed-constants';
+import { prisma } from '@ordery/db';
+import { SEED_FREE_VENUE, SEED_MAIN_VENUE, SEED_PRO_VENUE } from '@ordery/db/seed-constants';
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '@/server/errors';
 import { assertPlanFeature, assertPlanLimit, countPlanResource, getBusinessPlan, getVenuePlan } from '@/server/plan';

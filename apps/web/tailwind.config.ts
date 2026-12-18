@@ -1,4 +1,4 @@
-import preset from '@tawla/ui/tailwind-preset';
+import preset from '@ordery/ui/tailwind-preset';
 import type { Config } from 'tailwindcss';
 
 const config: Config = {

@@ -1,12 +1,12 @@
 /**
- * Vitest global setup: an isolated, freshly seeded `tawla_web_test` database on the PostgreSQL of
+ * Vitest global setup: an isolated, freshly seeded `ordery_web_test` database on the PostgreSQL of
  * `DATABASE_URL` (the embedded server is started — and stopped afterwards — when none answers).
- * The dev database and the `tawla_test` database of `@tawla/db` are never touched.
+ * The dev database and the `ordery_test` database of `@ordery/db` are never touched.
  */
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import type { GlobalSetupContext } from 'vitest/node';
-import { runSeed } from '@tawla/db/seed';
+import { runSeed } from '@ordery/db/seed';
 import {
   DB_PACKAGE_DIR,
   databaseUrl,
@@ -20,7 +20,7 @@ import {
 import { createPrismaClient } from '../../../packages/db/src/client';
 
 /** Override with `WEB_TEST_DATABASE` so concurrent runs (several agents / CI jobs) do not share a database. */
-export const TEST_DATABASE = process.env.WEB_TEST_DATABASE || 'tawla_web_test';
+export const TEST_DATABASE = process.env.WEB_TEST_DATABASE || 'ordery_web_test';
 /** Fixed reference time so the seeded data is identical on every run. */
 export const SEED_NOW = new Date('2026-11-18T09:30:00.000Z');
 

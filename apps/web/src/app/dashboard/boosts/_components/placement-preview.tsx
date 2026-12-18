@@ -1,4 +1,4 @@
-import { cn } from '@tawla/ui';
+import { cn } from '@ordery/ui';
 import type { BoostType } from './types';
 
 /**

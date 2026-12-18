@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge, Tabs, TabsContent, TabsList, TabsTrigger } from '@tawla/ui';
+import { Badge, Tabs, TabsContent, TabsList, TabsTrigger } from '@ordery/ui';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter } from 'next/navigation';
 import { Suspense, useState } from 'react';

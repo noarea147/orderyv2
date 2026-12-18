@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, ErrorState } from '@tawla/ui';
+import { Button, ErrorState } from '@ordery/ui';
 import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 

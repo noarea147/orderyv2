@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import type { PaymentDto } from '@tawla/shared';
+import type { PaymentDto } from '@ordery/shared';
 import {
   Badge,
   Button,
@@ -15,7 +15,7 @@ import {
   Skeleton,
   toast,
   type BadgeProps,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { BarChart3, Megaphone } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';

@@ -1,7 +1,7 @@
 'use client';
 
-import type { PhysicalMenuStatus } from '@tawla/shared';
-import { Badge } from '@tawla/ui';
+import type { PhysicalMenuStatus } from '@ordery/shared';
+import { Badge } from '@ordery/ui';
 import { AlertTriangle, CheckCircle2, LayoutTemplate } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 

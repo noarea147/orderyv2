@@ -2,8 +2,8 @@
  * Shared helpers of the business API: venue resolution for nested resources, menu bookkeeping
  * (price level, `menuUpdatedAt`) and the price-change log.
  */
-import { prisma, type Prisma } from '@tawla/db';
-import { derivePriceLevel, type Action } from '@tawla/shared';
+import { prisma, type Prisma } from '@ordery/db';
+import { derivePriceLevel, type Action } from '@ordery/shared';
 import type { AuthContext } from '../auth/context';
 import { markPhysicalMenusOutOfSync, type MarkOutOfSyncResult } from '../physical-menu-sync';
 import { requireVenueAccessVia, type VenueRef } from '../rbac';

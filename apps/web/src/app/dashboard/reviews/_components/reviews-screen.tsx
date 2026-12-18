@@ -22,7 +22,7 @@ import {
   StarRating,
   Textarea,
   toast,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { Flag, MessageSquare, Pencil, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';

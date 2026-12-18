@@ -254,18 +254,18 @@ export class MemoryStorage implements Storage {
   }
 }
 
-const globalForStorage = globalThis as typeof globalThis & { __tawlaStorage?: Storage };
+const globalForStorage = globalThis as typeof globalThis & { __orderyStorage?: Storage };
 
 /** The configured storage (one instance per process). */
 export function getStorage(): Storage {
-  globalForStorage.__tawlaStorage ??=
+  globalForStorage.__orderyStorage ??=
     env.storageDriver === 's3' ? new S3Storage() : env.storageDriver === 'blob' ? new BlobStorage() : new LocalStorage();
-  return globalForStorage.__tawlaStorage;
+  return globalForStorage.__orderyStorage;
 }
 
 /** Replaces the storage (tests). Pass `null` to go back to the configured driver. */
 export function setStorage(storage: Storage | null): void {
-  globalForStorage.__tawlaStorage = storage ?? undefined;
+  globalForStorage.__orderyStorage = storage ?? undefined;
 }
 
 /**

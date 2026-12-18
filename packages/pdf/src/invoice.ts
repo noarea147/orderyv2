@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import { Document, Page } from '@react-pdf/renderer';
-import { APP_NAME, formatTND, toLocalDate, translate, type Locale } from '@tawla/shared';
+import { APP_NAME, formatTND, toLocalDate, translate, type Locale } from '@ordery/shared';
 import { fontSet, hasArabic, type FontSet } from './fonts';
 import { Text, View, h, renderPdf, type Sty } from './primitives';
 import { DEFAULT_THEME_COLOR } from './theme';

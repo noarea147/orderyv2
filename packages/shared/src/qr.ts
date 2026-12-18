@@ -75,11 +75,11 @@ export const deepLinks = {
 export type ParsedLink = { kind: 'qr'; qrToken: string } | { kind: 'venue'; slug: string };
 
 /**
- * Recognizes Tawla links scanned by the in-app QR scanner or received as deep/universal links:
- * `tawla://q/<token>`, `tawla://venue/<slug>`, `https://<any-host>/q/<token>`, `https://<any-host>/v/<slug>`.
- * Returns null for anything else (the scanner then shows "not a Tawla QR code").
+ * Recognizes Ordery links scanned by the in-app QR scanner or received as deep/universal links:
+ * `ordery://q/<token>`, `ordery://venue/<slug>`, `https://<any-host>/q/<token>`, `https://<any-host>/v/<slug>`.
+ * Returns null for anything else (the scanner then shows "not a Ordery QR code").
  */
-export function parseTawlaLink(input: string): ParsedLink | null {
+export function parseOrderyLink(input: string): ParsedLink | null {
   const text = input.trim();
   const m = /^(?:([a-z][a-z0-9+.-]*):\/\/)?([^/?#]*)\/?([^?#]*)/i.exec(text);
   if (!m) return null;

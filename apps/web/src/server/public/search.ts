@@ -10,7 +10,7 @@
  *    searched area are pinned on top and flagged `sponsored`.
  * 4. Matched menu items ("ojja · 6,500 DT") for text queries.
  */
-import { Prisma, prisma } from '@tawla/db';
+import { Prisma, prisma } from '@ordery/db';
 import {
   VENUE_TYPES,
   VENUE_TYPE_LABELS,
@@ -27,7 +27,7 @@ import {
   type VenueCard,
   type VenueSearchQuery,
   type VenueType,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import { ApiError } from '../errors';
 import { decodeOffset, paginateOffset } from '../pagination';
 import { liveBanner } from './banners';

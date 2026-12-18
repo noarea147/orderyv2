@@ -1,4 +1,4 @@
-import { physicalMenuCreateSchema } from '@tawla/shared';
+import { physicalMenuCreateSchema } from '@ordery/shared';
 import { route } from '@/server/api';
 import { previewPdf } from '@/server/physical-menu/preview';
 

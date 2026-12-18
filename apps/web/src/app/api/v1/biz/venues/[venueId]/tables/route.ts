@@ -1,5 +1,5 @@
-import { prisma } from '@tawla/db';
-import { idSchema, tableCreateSchema } from '@tawla/shared';
+import { prisma } from '@ordery/db';
+import { idSchema, tableCreateSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { ApiError, audit, requireVenueAccess, route } from '@/server/api';
 import { MAX_TABLES_PER_VENUE, compareLabels, toTableDto } from '@/server/biz/tables';

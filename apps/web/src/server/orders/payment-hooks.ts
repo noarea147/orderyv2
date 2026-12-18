@@ -6,7 +6,7 @@
  *   venue never saw is cancelled.
  * Both are idempotent (webhook retries, return-page reconciliation).
  */
-import { prisma } from '@tawla/db';
+import { prisma } from '@ordery/db';
 import { now as clockNow } from '../clock';
 import { onPaymentFailed, onPaymentSucceeded } from '../payments/registry';
 import { loadOrder, publishOrder, type OrderRow } from './dto';

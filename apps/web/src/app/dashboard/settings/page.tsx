@@ -1,4 +1,5 @@
-import { prisma } from '@tawla/db';
+import Link from 'next/link';
+import { prisma } from '@ordery/db';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { Forbidden } from '@/components/dashboard/forbidden';
@@ -24,6 +25,7 @@ export default async function SettingsPage() {
   return (
     <div className="space-y-6">
       <PageHeader title={t('settings.title')} description={page.venue.name} />
+      <Link className="inline-block font-semibold text-primary underline" href="/dashboard/loyalty">Configurer la fidélité</Link>
       <SettingsScreen
         initial={page.venue}
         orderingFeature={page.feature('ordering')}

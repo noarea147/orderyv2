@@ -11,7 +11,7 @@ test('QR menu only speaks the languages the venue shows', async ({ browser, page
   await show(['ar', 'fr']);
   try {
     // An English visitor falls back to the venue's first language, direction included.
-    await page.context().addCookies([{ name: 'tawla_locale', value: 'en', url: baseUrl() }]);
+    await page.context().addCookies([{ name: 'ordery_locale', value: 'en', url: baseUrl() }]);
     await page.goto(url);
     await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
@@ -53,7 +53,7 @@ test('cart lines follow the language, filters narrow the menu, the page stays li
   await expect(sheet).toBeHidden();
 
   // Same cart, opened again in Arabic: no French left in the line.
-  await page.context().addCookies([{ name: 'tawla_locale', value: 'ar', url: page.url() }]);
+  await page.context().addCookies([{ name: 'ordery_locale', value: 'ar', url: page.url() }]);
   await page.reload();
   await page.getByTestId('view-cart').click();
   const line = page.getByRole('dialog').getByRole('listitem').first();

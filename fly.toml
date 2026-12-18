@@ -1,13 +1,13 @@
 # Fly.io — run from the repository root (see README, "Deploy"):
 #   fly apps create <app> ; fly secrets set … ; fly deploy
 # Replace the app name and the two public URLs. Managed Postgres (Fly, Neon, Supabase) and R2/S3 are external.
-app = 'tawla-web'
+app = 'ordery-web'
 primary_region = 'cdg' # Paris, the closest region to Tunis with every service
 
 [build]
   dockerfile = 'apps/web/Dockerfile'
   [build.args]
-    NEXT_PUBLIC_APP_URL = 'https://tawla-web.fly.dev'
+    NEXT_PUBLIC_APP_URL = 'https://ordery-web.fly.dev'
     S3_PUBLIC_URL = 'https://media.example.com'
 
 [deploy]
@@ -17,8 +17,8 @@ primary_region = 'cdg' # Paris, the closest region to Tunis with every service
 
 [env]
   PORT = '3000'
-  NEXT_PUBLIC_APP_URL = 'https://tawla-web.fly.dev'
-  BETTER_AUTH_URL = 'https://tawla-web.fly.dev'
+  NEXT_PUBLIC_APP_URL = 'https://ordery-web.fly.dev'
+  BETTER_AUTH_URL = 'https://ordery-web.fly.dev'
   PAYMENT_MOCK = 'false'
   STORAGE_DRIVER = 's3'
   S3_PUBLIC_URL = 'https://media.example.com'

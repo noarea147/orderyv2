@@ -1,4 +1,4 @@
-import type { MenuItemDto, VenueDetail } from '@tawla/shared';
+import type { MenuItemDto, VenueDetail } from '@ordery/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { type Href, router, useLocalSearchParams } from 'expo-router';

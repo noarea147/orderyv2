@@ -2,7 +2,7 @@
  * Plan cards built from the `Plan` table (prices and limits are never hardcoded — admins edit them).
  * Used by the landing page (teaser) and `/business/pricing` (full comparison).
  */
-import { prisma } from '@tawla/db';
+import { prisma } from '@ordery/db';
 import {
   formatTND,
   pickTranslation,
@@ -10,8 +10,8 @@ import {
   type Locale,
   type PlanCode,
   type PlanLimits,
-} from '@tawla/shared';
-import { Badge, Button, cn } from '@tawla/ui';
+} from '@ordery/shared';
+import { Badge, Button, cn } from '@ordery/ui';
 import { Check, Minus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';

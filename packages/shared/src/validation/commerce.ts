@@ -318,7 +318,7 @@ export const physicalMenuAdminUpdateSchema = z.object({
 });
 export type PhysicalMenuAdminUpdateInput = z.infer<typeof physicalMenuAdminUpdateSchema>;
 
-/** Layout config JSON of a template (consumed by `@tawla/pdf`). */
+/** Layout config JSON of a template (consumed by `@ordery/pdf`). */
 export const templateLayoutSchema = z.object({
   columns: z.number().int().min(1).max(4),
   /** Max items the template can hold at its reference size. */

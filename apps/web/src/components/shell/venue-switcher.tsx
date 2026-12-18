@@ -10,7 +10,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { ChevronsUpDown, Plus, Store } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';

@@ -96,7 +96,7 @@ may call `revalidateVenueMenu(venueId)` to drop entries early (no-op outside Nex
   search / section chips, items (`data-testid="menu-item"`, sold out greyed), item sheet (variants radio, option
   groups with max, qty, note; `data-testid="add-to-cart"`), cart bar (`view-cart`), checkout sheet (dine-in / pickup +
   15-min slots, guest name + phone, cash / Konnect, note; `place-order`), "Call the waiter" / "Request the bill"
-  (`call-waiter`, `request-bill`; table QR only), dismissible "Get the app" banner, "Powered by Tawla"
+  (`call-waiter`, `request-bill`; table QR only), dismissible "Get the app" banner, "Powered by Ordery"
   (`powered-by`, free plan), links to orders placed from this device (`track-order-link`). Venue QR (no table):
   pickup only when enabled, otherwise browse only. Records `qr_scan` (source `qr`, once per 30-minute visit) and `item_view`.
 - `/q/[token]/order/[orderId]?t=<accessToken>`: live status (`data-testid="order-status"`, `[data-status]`,
@@ -108,8 +108,8 @@ may call `revalidateVenueMenu(venueId)` to drop entries early (no-op outside Nex
   `order-action-<next status>`, reject dialog with reason presets `confirm-reject`, per-line unavailable, mark paid),
   ticking elapsed time, "(n) Orders" tab title. History: filters, cursor "Load more", CSV export (`export-csv`).
 
-Client storage keys (QR menu): `tawla.cart.<venueId>`, `tawla.orders.<venueId>`, `tawla.idem.<venueId>`,
-`tawla.flag.app-banner`; board: `tawla.board.sound`.
+Client storage keys (QR menu): `ordery.cart.<venueId>`, `ordery.orders.<venueId>`, `ordery.idem.<venueId>`,
+`ordery.flag.app-banner`; board: `ordery.board.sound`.
 
 ## 5. Data
 

@@ -12,7 +12,7 @@
  *
  * Handlers must be idempotent: they can run again through `retryFulfilment()`.
  */
-import type { Payment, PaymentPurpose } from '@tawla/db';
+import type { Payment, PaymentPurpose } from '@ordery/db';
 
 export type PaymentHook = (payment: Payment) => Promise<void> | void;
 
@@ -21,8 +21,8 @@ interface Registry {
   failed: Map<PaymentPurpose, Map<string, PaymentHook>>;
 }
 
-const globalForHooks = globalThis as typeof globalThis & { __tawlaPaymentHooks?: Registry };
-const registry: Registry = (globalForHooks.__tawlaPaymentHooks ??= {
+const globalForHooks = globalThis as typeof globalThis & { __orderyPaymentHooks?: Registry };
+const registry: Registry = (globalForHooks.__orderyPaymentHooks ??= {
   succeeded: new Map(),
   failed: new Map(),
 });

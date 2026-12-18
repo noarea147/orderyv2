@@ -14,7 +14,7 @@ export const GET = route({
     return new Response(JSON.stringify(data, null, 2), {
       headers: {
         'content-type': 'application/json; charset=utf-8',
-        'content-disposition': `attachment; filename="tawla-export-${now.toISOString().slice(0, 10)}.json"`,
+        'content-disposition': `attachment; filename="ordery-export-${now.toISOString().slice(0, 10)}.json"`,
         'cache-control': 'no-store',
       },
     });

@@ -8,8 +8,8 @@
  *   // client: POST /api/v1/payments/<payment.id>/init { returnUrl } → { paymentUrl } → redirect
  *   // webhook → settlePayment(…, 'paid') → onPaymentSucceeded('boost') handlers run
  */
-import { prisma, type Payment, type PaymentMethod, type PaymentPurpose, type Prisma } from '@tawla/db';
-import { APP_NAME, assertMillimes, formatTND, toLocale, translate, type PaymentDto } from '@tawla/shared';
+import { prisma, type Payment, type PaymentMethod, type PaymentPurpose, type Prisma } from '@ordery/db';
+import { APP_NAME, assertMillimes, formatTND, toLocale, translate, type PaymentDto } from '@ordery/shared';
 import { sameOriginPath } from '@/lib/safe-path';
 import { audit } from '../audit';
 import type { AuthContext } from '../auth/context';
@@ -134,14 +134,14 @@ function metaOf(payment: Payment): Record<string, unknown> {
 
 /**
  * Where the payer may be sent back: a same-origin path (`/dashboard/boosts/…`) or an app deep
- * link (`tawla://…`, `exp://…` in dev). Anything else (open redirect) falls back to `/`.
+ * link (`ordery://…`, `exp://…` in dev). Anything else (open redirect) falls back to `/`.
  */
 export function safeReturnUrl(returnUrl: string | undefined | null): string {
   if (!returnUrl) return '/';
   const value = returnUrl.trim();
   const path = sameOriginPath(value);
   if (path) return path;
-  if (/^tawla:\/\//i.test(value)) return value;
+  if (/^ordery:\/\//i.test(value)) return value;
   if (!env.isProduction && /^exp(\+[\w-]+)?:\/\//i.test(value)) return value;
   return '/';
 }
@@ -174,7 +174,7 @@ export async function assertPaymentAccess(
 }
 
 export interface InitPaymentOptions {
-  /** Origin the request came in on (`https://tawla.tn`); hosted mock pages and webhooks use it. */
+  /** Origin the request came in on (`https://ordery.app`); hosted mock pages and webhooks use it. */
   origin: string;
   returnUrl?: string | null;
   payer?: { name?: string | null; email?: string | null; phone?: string | null };

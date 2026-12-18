@@ -6,8 +6,8 @@ import {
   priceLevelSymbols,
   type Locale,
   type VenueCard as VenueCardDto,
-} from '@tawla/shared';
-import { Badge, cn } from '@tawla/ui';
+} from '@ordery/shared';
+import { Badge, cn } from '@ordery/ui';
 import { BadgeCheck, MapPin, Star, UtensilsCrossed } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Image from 'next/image';

@@ -37,7 +37,7 @@ import {
   normalizeText,
   ORDER_STATUSES,
   ORDER_STATUS_TRANSITIONS,
-  parseTawlaLink,
+  parseOrderyLink,
   PHYSICAL_MENU_STATUSES,
   pickTranslation,
   qrUrl,
@@ -275,24 +275,24 @@ describe('qr', () => {
 
   it('builds and parses links', () => {
     const token = 'AbCdEfGhIjKlMnOpQrStUv';
-    expect(qrUrl('https://tawla.tn/', token)).toBe(`https://tawla.tn/q/${token}`);
-    expect(deepLinks.qr(token)).toBe(`tawla://q/${token}`);
-    expect(deepLinks.venue('cafe-x')).toBe('tawla://venue/cafe-x');
-    expect(parseTawlaLink(`https://tawla.tn/q/${token}`)).toEqual({ kind: 'qr', qrToken: token });
-    expect(parseTawlaLink(`http://localhost:3000/q/${token}?src=print`)).toEqual({
+    expect(qrUrl('https://ordery.app/', token)).toBe(`https://ordery.app/q/${token}`);
+    expect(deepLinks.qr(token)).toBe(`ordery://q/${token}`);
+    expect(deepLinks.venue('cafe-x')).toBe('ordery://venue/cafe-x');
+    expect(parseOrderyLink(`https://ordery.app/q/${token}`)).toEqual({ kind: 'qr', qrToken: token });
+    expect(parseOrderyLink(`http://localhost:3000/q/${token}?src=print`)).toEqual({
       kind: 'qr',
       qrToken: token,
     });
-    expect(parseTawlaLink(`https://tawla.tn/ar/q/${token}`)).toEqual({
+    expect(parseOrderyLink(`https://ordery.app/ar/q/${token}`)).toEqual({
       kind: 'qr',
       qrToken: token,
     });
-    expect(parseTawlaLink(`tawla://q/${token}`)).toEqual({ kind: 'qr', qrToken: token });
-    expect(parseTawlaLink('tawla://venue/cafe-x')).toEqual({ kind: 'venue', slug: 'cafe-x' });
-    expect(parseTawlaLink('https://tawla.tn/v/cafe-x')).toEqual({ kind: 'venue', slug: 'cafe-x' });
-    expect(parseTawlaLink('https://tawla.tn/q/tooshort')).toBeNull();
-    expect(parseTawlaLink('https://example.com/menu.pdf')).toBeNull();
-    expect(parseTawlaLink('WIFI:S:cafe;T:WPA;P:secret;;')).toBeNull();
+    expect(parseOrderyLink(`ordery://q/${token}`)).toEqual({ kind: 'qr', qrToken: token });
+    expect(parseOrderyLink('ordery://venue/cafe-x')).toEqual({ kind: 'venue', slug: 'cafe-x' });
+    expect(parseOrderyLink('https://ordery.app/v/cafe-x')).toEqual({ kind: 'venue', slug: 'cafe-x' });
+    expect(parseOrderyLink('https://ordery.app/q/tooshort')).toBeNull();
+    expect(parseOrderyLink('https://example.com/menu.pdf')).toBeNull();
+    expect(parseOrderyLink('WIFI:S:cafe;T:WPA;P:secret;;')).toBeNull();
   });
 });
 

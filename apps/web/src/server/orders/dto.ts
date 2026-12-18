@@ -2,8 +2,8 @@
  * Order rows → `OrderDto` (shared) plus the few ordering-specific extras, and the SSE publishers
  * (customer channel `order:<id>` and board channel `venue:<id>:orders`).
  */
-import { prisma, readOrderOptions, readTranslations, type Prisma } from '@tawla/db';
-import { orderDtoSchema, type OrderDto } from '@tawla/shared';
+import { prisma, readOrderOptions, readTranslations, type Prisma } from '@ordery/db';
+import { orderDtoSchema, type OrderDto } from '@ordery/shared';
 import { z } from 'zod';
 import { now as clockNow } from '../clock';
 import { channels, publish } from '../sse';

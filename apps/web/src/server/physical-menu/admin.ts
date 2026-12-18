@@ -1,12 +1,12 @@
 /** Admin fulfilment of physical menu orders (spec §8.6) and template management. */
-import { prisma, type PhysicalMenuStatus, type Prisma } from '@tawla/db';
-import { buildPartnerSpec } from '@tawla/pdf';
+import { prisma, type PhysicalMenuStatus, type Prisma } from '@ordery/db';
+import { buildPartnerSpec } from '@ordery/pdf';
 import {
   PHYSICAL_MENU_ADMIN_STATUSES,
   canTransitionPhysicalMenu,
   partnerSpecSchema,
   type ShippingAddress,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import type { AuthContext } from '../auth/context';
 import { audit } from '../audit';
 import { ApiError } from '../errors';
@@ -104,7 +104,7 @@ export async function partnerExport(order: OrderRow): Promise<{ zip: Buffer; fil
   const kit = readKit(order.digitKit);
   if (!kit) throw new ApiError('CONFLICT', 'This order has no digit kit yet');
   const ref = order.id.replace(/[^a-z0-9]/gi, '').slice(-6).toUpperCase();
-  const base = `tawla-${safeName(order.venue.name)}-${ref}`;
+  const base = `ordery-${safeName(order.venue.name)}-${ref}`;
   const address = (order.shippingAddress as ShippingAddress | null) ?? null;
   const tiles = await orderFile(order, 'tiles');
   const entries: { name: string; data: Buffer | string }[] = [];

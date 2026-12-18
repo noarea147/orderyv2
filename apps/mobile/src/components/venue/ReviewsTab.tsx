@@ -1,4 +1,4 @@
-import type { ReviewDto, ReviewSummary } from '@tawla/shared';
+import type { ReviewDto, ReviewSummary } from '@ordery/shared';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { type Href, router } from 'expo-router';

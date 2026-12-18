@@ -1,9 +1,9 @@
-import { prisma } from '@tawla/db';
+import { prisma } from '@ordery/db';
 import {
   SEED_MAIN_VENUE,
   SEED_PHYSICAL_ORDER_IN_PRODUCTION,
   SEED_PHYSICAL_ORDER_OUT_OF_SYNC,
-} from '@tawla/db/seed-constants';
+} from '@ordery/db/seed-constants';
 import {
   DEFAULT_PLAN_LIMITS,
   computeDigitKit,
@@ -12,7 +12,7 @@ import {
   suggestRefillKit,
   totalTiles,
   type TileCounts,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { PATCH as adminPatch } from '@/app/api/v1/admin/physical-orders/[orderId]/route';
 import { GET as exportZip } from '@/app/api/v1/admin/physical-orders/[orderId]/export.zip/route';
@@ -387,7 +387,7 @@ describe('order → proof → pay → fulfilment → Swap Guide → mark synced'
     expect(paid.body.order.paymentStatus).toBe('pending');
     expect(paid.body.payment).toMatchObject({ status: 'pending', provider: 'cash' });
     expect(latestEmailTo(owner.email)?.subject).toBeTruthy();
-    // Cancelling a paid order is reserved to Tawla.
+    // Cancelling a paid order is reserved to Ordery.
     expect((await call(cancel, '/x', owner.as({ method: 'POST', params }))).status).toBe(409);
   });
 

@@ -10,6 +10,7 @@ test('guest orders from a table QR and follows the order live while staff move i
   page,
   request,
 }) => {
+  await page.context().route('**/_next/image?**', (route) => route.abort());
   const table = DEMO_VENUE.tableT1;
   // The venue must be open to take orders: pin the server clock to 11:00 Tunis on an open day.
   const at = await openInstant(request, DEMO_VENUE.slug);
@@ -41,7 +42,7 @@ test('guest orders from a table QR and follows the order live while staff move i
   await sheet.getByTestId('add-to-cart').click();
   await expect(sheet).toBeHidden();
 
-  // ── Guest: checkout (dine-in at T1, name + Tunisian phone, cash) ───────────────────────────
+  // ── Guest: checkout (dine-in at T1, cash) ───────────────────────────
   await page.getByTestId('view-cart').click();
   const cart = page.getByRole('dialog');
   await expect(cart.getByRole('heading', { name: 'Votre commande' })).toBeVisible();
@@ -50,14 +51,25 @@ test('guest orders from a table QR and follows the order live while staff move i
   await expect(lines.filter({ hasText: 'Cappuccino' })).toContainText("Lait d'avoine");
   await expect(lines.filter({ hasText: 'Crêpe chocolat-noisette' })).toContainText('Banane');
   const dineIn = cart.getByRole('button', { name: `Table ${table.label}` });
-  if (await dineIn.isVisible()) await dineIn.click();
-  await cart.getByLabel('Votre nom').fill('Yasmine');
-  await cart.getByLabel('Votre téléphone').fill('+216 22 123 456');
+  const name = cart.getByLabel('Votre nom');
+  const phone = cart.getByLabel('Votre téléphone');
+  await expect(name).toHaveCount(0);
+  await expect(phone).toHaveCount(0);
+  await cart.getByRole('button', { name: 'À emporter' }).click();
+  await name.fill('Yasmine');
+  await phone.fill('123');
+  await dineIn.click();
+  await expect(name).toHaveCount(0);
+  await expect(phone).toHaveCount(0);
   await cart.getByRole('radio', { name: 'Espèces au comptoir' }).check();
   await expect(cart.getByTestId('place-order')).toContainText('16,400');
   // The tracking page follows the order over Server-Sent Events.
   const guestStream = page.waitForRequest((r) => /\/api\/v1\/orders\/[^/]+\/stream/.test(r.url()));
+  const submitted = page.waitForRequest(r => r.method() === 'POST' && r.url().endsWith('/api/v1/orders'));
   await cart.getByTestId('place-order').click();
+  const payload = (await submitted).postDataJSON();
+  expect(payload).not.toHaveProperty('guestName');
+  expect(payload).not.toHaveProperty('guestPhone');
 
   await expect(page).toHaveURL(new RegExp(`/q/${table.token}/order/[^/?]+\\?t=`));
   const orderId = new URL(page.url()).pathname.split('/').pop() ?? '';
@@ -69,6 +81,7 @@ test('guest orders from a table QR and follows the order live while staff move i
   // ── Staff (venue manager) in a second browser: the live order board ────────────────────────
   const staff = await browser.newContext({ locale: 'fr-FR', timezoneId: 'Africa/Tunis' });
   try {
+    await staff.route('**/_next/image?**', (route) => route.abort());
     await signIn(staff, ACCOUNTS.manager);
     await selectVenue(staff, DEMO_VENUE.id);
     await mockNow(staff, at);

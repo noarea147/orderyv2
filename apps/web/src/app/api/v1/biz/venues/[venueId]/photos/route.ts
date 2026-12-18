@@ -1,5 +1,5 @@
-import { prisma } from '@tawla/db';
-import { idSchema, photoCreateSchema } from '@tawla/shared';
+import { prisma } from '@ordery/db';
+import { idSchema, photoCreateSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { ApiError, audit, requireVenueAccess, route } from '@/server/api';
 import { MAX_PHOTOS, toPhotoDto } from '@/server/biz/photos';

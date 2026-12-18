@@ -1,4 +1,4 @@
-import { idSchema, planCodeSchema } from '@tawla/shared';
+import { idSchema, planCodeSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { RATE_LIMITS, route } from '@/server/api';
 import { billingOverview, changePlan, resolveBusiness } from '@/server/billing/service';

@@ -1,4 +1,4 @@
-import { idSchema, menuImportCommitSchema } from '@tawla/shared';
+import { idSchema, menuImportCommitSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { audit, requireVenueAccess, route } from '@/server/api';
 import { commitImport } from '@/server/biz/import';

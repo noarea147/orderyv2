@@ -3,19 +3,19 @@ import { defineConfig, devices } from '@playwright/test';
 /**
  * Overridable by env (several suites can run side by side, each on its own database and port):
  * - `E2E_PORT` (or `PORT`): port of the web server started for the suite (default 3000);
- * - `E2E_DATABASE_URL`: database the suite migrates, seeds and serves (default `tawla_e2e` on the
+ * - `E2E_DATABASE_URL`: database the suite migrates, seeds and serves (default `ordery_e2e` on the
  *   local server). Not `DATABASE_URL`: `scripts/run.mjs` always loads the dev one from the root `.env`;
  * - `NEXT_DIST_DIR`: Next.js build folder (default `.next-e2e`, so the dev server's `.next` is untouched);
  * - `E2E_SERVER`: `build` (default — `next build` then `next start`: stable, no on-demand compiling)
  *   or `dev` (`next dev`: no build step, slower first page loads). `E2E_SKIP_BUILD=1` reuses the
  *   last build of `NEXT_DIST_DIR` (iterating on specs only);
  * - `TEST_NOW`: freezes the server clock (ISO); specs can also mock it per request with the
- *   `x-test-now` / `x-tawla-now` header or the `tawla_now` cookie (honoured because `E2E=1`).
+ *   `x-test-now` / `x-ordery-now` header or the `ordery_now` cookie (honoured because `E2E=1`).
  */
 const PORT = Number(process.env.E2E_PORT ?? process.env.PORT ?? 3000);
 const BASE_URL = process.env.E2E_BASE_URL ?? `http://localhost:${PORT}`;
 const DATABASE_URL =
-  process.env.E2E_DATABASE_URL ?? 'postgresql://tawla:tawla@localhost:5432/tawla_e2e?schema=public';
+  process.env.E2E_DATABASE_URL ?? 'postgresql://ordery:ordery@localhost:5432/ordery_e2e?schema=public';
 const DIST_DIR = process.env.NEXT_DIST_DIR ?? '.next-e2e';
 const SERVER_MODE = process.env.E2E_SERVER === 'dev' ? 'dev' : 'build';
 
@@ -34,10 +34,10 @@ const serverCommand =
         .join(' && ');
 
 /**
- * Web e2e suite. `pnpm --filter @tawla/web e2e` (first time: `e2e:install` to download Chromium).
+ * Web e2e suite. `pnpm --filter @ordery/web e2e` (first time: `e2e:install` to download Chromium).
  * The global setup migrates and re-seeds the e2e database, so every run starts from the documented
  * seed data; PostgreSQL must be running (`pnpm db:local` or docker compose).
- * `E2E=1` turns on the dev tools (`/dev/*`) and the mockable clock (`x-tawla-now`).
+ * `E2E=1` turns on the dev tools (`/dev/*`) and the mockable clock (`x-ordery-now`).
  */
 export default defineConfig({
   testDir: './e2e',

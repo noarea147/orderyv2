@@ -1,5 +1,5 @@
-import { prisma } from '@tawla/db';
-import { bannerStatusSchema } from '@tawla/shared';
+import { prisma } from '@ordery/db';
+import { bannerStatusSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { authorize, route } from '@/server/api';
 import { listBannersForReview } from '@/server/boosts/banners';

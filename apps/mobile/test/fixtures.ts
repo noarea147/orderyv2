@@ -1,4 +1,4 @@
-import type { HomeFeed, MenuDto, VenueCard } from '@tawla/shared';
+import type { HomeFeed, MenuDto, VenueCard } from '@ordery/shared';
 
 export function card(over: Partial<VenueCard> = {}): VenueCard {
   return {

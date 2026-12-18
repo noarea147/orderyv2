@@ -17,11 +17,11 @@ import {
   type LatLng,
   type Locale,
   type NeighborhoodSuggestion,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import { LOCALE_COOKIE } from '@/i18n/config';
 import type { AuthContext } from '../auth/context';
 
-/** `?locale=` → `tawla_locale` cookie → signed-in user's locale → `Accept-Language` → `fr`. */
+/** `?locale=` → `ordery_locale` cookie → signed-in user's locale → `Accept-Language` → `fr`. */
 export function requestLocale(request: Request, auth?: AuthContext | null): Locale {
   const url = new URL(request.url);
   const fromQuery = url.searchParams.get('locale');

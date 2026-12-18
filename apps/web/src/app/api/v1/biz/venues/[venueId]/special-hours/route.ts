@@ -1,5 +1,5 @@
-import { prisma } from '@tawla/db';
-import { idSchema, localDateSchema, specialHoursSchema, toLocalDate } from '@tawla/shared';
+import { prisma } from '@ordery/db';
+import { idSchema, localDateSchema, specialHoursSchema, toLocalDate } from '@ordery/shared';
 import { z } from 'zod';
 import { audit, requireVenueAccess, route } from '@/server/api';
 import { closesNextDay, dateColumn, toSpecialDto } from '@/server/biz/hours';

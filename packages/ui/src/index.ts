@@ -1,7 +1,7 @@
 /**
- * @tawla/ui — shared web components (shadcn/ui style: Radix primitives + Tailwind).
- * Consumed as source: add `@tawla/ui` to `transpilePackages`, use the Tailwind preset and import
- * `@tawla/ui/styles.css` once. Every component uses logical properties (`ps-*`, `ms-*`, `start-*`,
+ * @ordery/ui — shared web components (shadcn/ui style: Radix primitives + Tailwind).
+ * Consumed as source: add `@ordery/ui` to `transpilePackages`, use the Tailwind preset and import
+ * `@ordery/ui/styles.css` once. Every component uses logical properties (`ps-*`, `ms-*`, `start-*`,
  * `text-start`) so it mirrors correctly under `dir="rtl"`.
  */
 export { cn } from './cn';

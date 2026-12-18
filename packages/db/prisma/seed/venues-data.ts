@@ -1,5 +1,5 @@
 /** The 30 fictional seed venues. Coordinates are derived from the neighborhood center + a small offset. */
-import type { Amenity, GovernorateCode, VenueType } from '@tawla/shared';
+import type { Amenity, GovernorateCode, VenueType } from '@ordery/shared';
 
 export type HoursProfile =
   'cafe' | 'coffee_shop' | 'restaurant' | 'night' | 'patisserie' | 'street' | 'brunch';
@@ -10,7 +10,7 @@ export interface VenueDef {
   owner: 1 | 2 | 3;
   types: VenueType[];
   governorate: GovernorateCode;
-  /** Must match a `NEIGHBORHOODS` entry of @tawla/shared for the governorate. */
+  /** Must match a `NEIGHBORHOODS` entry of @ordery/shared for the governorate. */
   neighborhood: string;
   address: string;
   /** Offset from the neighborhood center, in 1/10000 degree (≈ 11 m). */

@@ -1,5 +1,5 @@
-import type { ImageVariants, Locale, MenuDto, MenuItemDto, OptionDto, ReorderLine, VariantDto } from '@tawla/shared';
-import { formatTND, pickTranslation } from '@tawla/shared';
+import type { ImageVariants, Locale, MenuDto, MenuItemDto, OptionDto, ReorderLine, VariantDto } from '@ordery/shared';
+import { formatTND, pickTranslation } from '@ordery/shared';
 import { lineKey, type CartLine } from './store';
 
 export interface QrMenuVenue {

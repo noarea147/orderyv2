@@ -1,7 +1,7 @@
 'use client';
 
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { Button, buttonVariants, Card, CardContent, CardHeader, CardTitle, cn, EmptyState, ErrorState, Skeleton, Spinner } from '@tawla/ui';
+import { Button, buttonVariants, Card, CardContent, CardHeader, CardTitle, cn, EmptyState, ErrorState, Skeleton, Spinner } from '@ordery/ui';
 import { ArrowDownRight, ArrowUpRight, BarChart3, Download, Lock } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';

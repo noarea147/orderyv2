@@ -1,10 +1,10 @@
-import { prisma, type Prisma } from '@tawla/db';
+import { prisma, type Prisma } from '@ordery/db';
 import {
   eventCreateSchema,
   eventStatusSchema,
   idSchema,
   paginationQuerySchema,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import { z } from 'zod';
 import {
   assertPlanFeature,

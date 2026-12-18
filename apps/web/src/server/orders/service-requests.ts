@@ -3,7 +3,7 @@
  * service lane of the order board until a staff member acknowledges it. Repeated taps while a
  * request of the same kind is still open for the table return the open one (no spam).
  */
-import { prisma, type ServiceRequest, type ServiceRequestType } from '@tawla/db';
+import { prisma, type ServiceRequest, type ServiceRequestType } from '@ordery/db';
 import { z } from 'zod';
 import type { AuthContext } from '../auth/context';
 import { ApiError } from '../errors';

@@ -1,4 +1,4 @@
-import { idSchema, physicalMenuAdminUpdateSchema } from '@tawla/shared';
+import { idSchema, physicalMenuAdminUpdateSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { authorize, route } from '@/server/api';
 import { adminUpdateOrder } from '@/server/physical-menu/admin';

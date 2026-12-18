@@ -4,7 +4,7 @@
  * (admins too). Everyone else gets the same 404 as for a missing order.
  */
 import { timingSafeEqual } from 'node:crypto';
-import { prisma } from '@tawla/db';
+import { prisma } from '@ordery/db';
 import type { AuthContext } from '../auth/context';
 import { ApiError } from '../errors';
 import { isAllowed } from '../rbac';

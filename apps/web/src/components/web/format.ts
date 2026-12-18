@@ -11,7 +11,7 @@ import {
   type Locale,
   type VenueCard,
   type VenueType,
-} from '@tawla/shared';
+} from '@ordery/shared';
 
 export type Translate = (key: string, params?: Record<string, string | number>) => string;
 

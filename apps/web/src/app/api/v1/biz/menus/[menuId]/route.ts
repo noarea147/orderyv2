@@ -1,5 +1,5 @@
-import { prisma } from '@tawla/db';
-import { idSchema, menuUpdateSchema } from '@tawla/shared';
+import { prisma } from '@ordery/db';
+import { idSchema, menuUpdateSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { ApiError, audit, route } from '@/server/api';
 import { requireAccessTo, touchVenueMenu } from '@/server/biz/common';

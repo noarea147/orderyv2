@@ -17,7 +17,7 @@ import {
   reorderResponseSchema,
   venueDetailSchema,
   venueMenuResponseSchema,
-} from '@tawla/shared';
+} from '@ordery/shared';
 
 import { api, authRequest, request, type Query } from './client';
 import type {

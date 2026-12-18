@@ -1,4 +1,4 @@
-import { boostCreateSchema, idSchema } from '@tawla/shared';
+import { boostCreateSchema, idSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { RATE_LIMITS, assertPlanFeature, requireVenueAccess, route } from '@/server/api';
 import { createBoost, listBoosts } from '@/server/boosts/service';

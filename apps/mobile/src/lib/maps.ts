@@ -2,9 +2,8 @@ import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { Platform } from 'react-native';
 
 /**
- * Can a native map be rendered? On Android the Google Maps SDK throws (and closes the app) when the
- * build has no API key, so builds made without `GOOGLE_MAPS_ANDROID_API_KEY` fall back to lists.
- * Expo Go ships its own key; iOS uses Apple Maps.
+ * Can the existing react-native-maps renderer be used? Android builds without a Google key use the
+ * separate MapLibre fallback in VenueMap. Expo Go ships its own key; iOS uses Apple Maps.
  */
 export function nativeMapsAvailable(): boolean {
   if (Platform.OS !== 'android') return true;

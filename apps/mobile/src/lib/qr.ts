@@ -1,4 +1,4 @@
-import { parseTawlaLink } from '@tawla/shared';
+import { parseOrderyLink } from '@ordery/shared';
 
 import { endpoints } from '@/api/endpoints';
 
@@ -20,9 +20,9 @@ export async function resolveQrToken(token: string): Promise<ScanResult> {
   }
 }
 
-/** Any scanned string → where to go. Accepts tawla:// links and https://…/q/<token> or /v/<slug>. */
+/** Any scanned string → where to go. Accepts ordery:// links and https://…/q/<token> or /v/<slug>. */
 export async function resolveScan(data: string): Promise<ScanResult> {
-  const link = parseTawlaLink(data.trim());
+  const link = parseOrderyLink(data.trim());
   if (!link) return { kind: 'invalid' };
   if (link.kind === 'venue') return { kind: 'venue', slug: link.slug, table: null };
   return resolveQrToken(link.qrToken);

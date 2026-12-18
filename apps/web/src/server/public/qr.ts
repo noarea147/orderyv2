@@ -2,8 +2,8 @@
  * QR tokens: a table token (`Table.qrToken`) gives the venue + table context; a venue token
  * (`Venue.qrToken`, the general QR with no table) gives the venue only.
  */
-import { prisma } from '@tawla/db';
-import type { QrContext } from '@tawla/shared';
+import { prisma } from '@ordery/db';
+import type { QrContext } from '@ordery/shared';
 import { ApiError } from '../errors';
 import { orderingAvailability } from './venue';
 

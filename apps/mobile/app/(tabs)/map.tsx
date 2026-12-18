@@ -1,4 +1,4 @@
-import { DEFAULT_MAP_CENTER, type VenueCard } from '@tawla/shared';
+import { DEFAULT_MAP_CENTER, type VenueCard } from '@ordery/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';

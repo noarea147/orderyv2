@@ -2,15 +2,16 @@
  * `notify()` — one call to tell a user something: writes the in-app `Notification` row, pushes it
  * live to their open tabs (SSE channel `user:<id>`), and optionally sends a push and/or an email.
  */
-import { prisma, type NotificationType, type Prisma } from '@tawla/db';
-import { toLocale, type Locale } from '@tawla/shared';
+import { isPhoneEmail } from '@/server/auth/phone-email';
+import { prisma, type NotificationType, type Prisma } from '@ordery/db';
+import { toLocale, type Locale } from '@ordery/shared';
 import { sendEmail } from './email';
 import { renderEmail, type EmailContent } from './email/template';
 import { log } from './logger';
 import { sendPush, type PushMessage } from './push';
 import { channels, publish } from './sse';
 
-/** Stored in `Notification.payload` (see `notificationDtoSchema` of `@tawla/shared`). */
+/** Stored in `Notification.payload` (see `notificationDtoSchema` of `@ordery/shared`). */
 export interface NotificationPayload {
   /** i18n key of the title, e.g. `notifications.orderReady`; clients render it in their locale. */
   titleKey?: string;
@@ -23,7 +24,7 @@ export interface NotificationPayload {
   eventId?: string;
   reviewId?: string;
   physicalMenuOrderId?: string;
-  /** In-app link (web path or `tawla://` deep link). */
+  /** In-app link (web path or `ordery://` deep link). */
   url?: string;
 }
 
@@ -114,7 +115,7 @@ export async function notify(
       if (message.title || message.body) result.pushed = (await sendPush(userId, message)).sent;
     }
 
-    const isPlaceholderEmail = user.email.endsWith('@phone.tawla.local');
+    const isPlaceholderEmail = isPhoneEmail(user.email);
     if (options.email && wanted && !isPlaceholderEmail) {
       const locale: Locale = toLocale(user.locale);
       const { subject, ...content } = options.email;

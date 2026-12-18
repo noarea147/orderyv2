@@ -1,4 +1,4 @@
-import { SPONSORED_LABEL, type Locale, labelOf } from '@tawla/shared';
+import { SPONSORED_LABEL, type Locale, labelOf } from '@ordery/shared';
 import { type ReactNode, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {

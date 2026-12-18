@@ -1,6 +1,6 @@
 'use client';
 
-import { REVIEW_SORTS, type Locale, type ReviewDto, type ReviewSummary } from '@tawla/shared';
+import { REVIEW_SORTS, type Locale, type ReviewDto, type ReviewSummary } from '@ordery/shared';
 import {
   Button,
   Dialog,
@@ -17,7 +17,7 @@ import {
   Textarea,
   cn,
   toast,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { Flag, MessageSquareQuote, PenLine, Store, ThumbsUp } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Image from 'next/image';

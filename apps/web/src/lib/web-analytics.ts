@@ -5,7 +5,7 @@
  * `POST /api/v1/analytics` batch (≤ 50) shortly after, or immediately when the page is hidden.
  * Fire-and-forget: failures are ignored, nothing personal is sent.
  */
-import type { AnalyticsEventType } from '@tawla/shared';
+import type { AnalyticsEventType } from '@ordery/shared';
 
 export interface WebAnalyticsEvent {
   venueId: string;

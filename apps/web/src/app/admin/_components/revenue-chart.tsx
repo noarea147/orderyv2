@@ -1,6 +1,6 @@
 'use client';
 
-import { PAYMENT_PURPOSES, type PaymentPurpose } from '@tawla/shared';
+import { PAYMENT_PURPOSES, type PaymentPurpose } from '@ordery/shared';
 import { useTranslations } from 'next-intl';
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { intlLocale, useGrowthFormat } from '@/components/growth/format';

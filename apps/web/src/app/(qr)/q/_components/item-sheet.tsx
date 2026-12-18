@@ -1,6 +1,6 @@
 'use client';
 
-import { ALLERGEN_LABELS, ITEM_TAG_LABELS, optionGroupName, optionGroups, type Locale, type MenuItemDto } from '@tawla/shared';
+import { ALLERGEN_LABELS, ITEM_TAG_LABELS, optionGroupName, optionGroups, type Locale, type MenuItemDto } from '@ordery/shared';
 import {
   Badge,
   Button,
@@ -13,7 +13,7 @@ import {
   SheetTitle,
   Textarea,
   cn,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { Minus, Plus } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Image from 'next/image';

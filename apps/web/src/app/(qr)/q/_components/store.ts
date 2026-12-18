@@ -6,7 +6,7 @@
  * - the orders placed from this device (so a guest can find the tracking page again),
  * - small UI flags ("Get the app" banner dismissed).
  */
-import { idempotencySlotFor, readableTextOn, type IdempotencySlot } from '@tawla/shared';
+import { idempotencySlotFor, readableTextOn, type IdempotencySlot } from '@ordery/shared';
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 
 export interface CartLine {
@@ -97,7 +97,7 @@ export function lineKey(itemId: string, variantId: string | null, optionIds: str
 const EMPTY: CartLine[] = [];
 
 export function useCart(venueId: string) {
-  const key = `tawla.cart.${venueId}`;
+  const key = `ordery.cart.${venueId}`;
   const [lines, setLines] = useStored<CartLine[]>(key, EMPTY);
 
   const add = useCallback(
@@ -128,7 +128,7 @@ export function useCart(venueId: string) {
 }
 
 export function useDeviceOrders(venueId: string) {
-  const key = `tawla.orders.${venueId}`;
+  const key = `ordery.orders.${venueId}`;
   const [orders, setOrders] = useStored<DeviceOrder[]>(key, []);
   const remember = useCallback(
     (order: DeviceOrder) => {
@@ -141,13 +141,13 @@ export function useDeviceOrders(venueId: string) {
 }
 
 export function useFlag(name: string): [boolean, () => void] {
-  const [value, setValue] = useStored<boolean>(`tawla.flag.${name}`, false);
+  const [value, setValue] = useStored<boolean>(`ordery.flag.${name}`, false);
   return [value, useCallback(() => setValue(true), [setValue])];
 }
 
 /** Stable per-checkout idempotency key: kept until the order succeeds, so retries never duplicate. */
 export function useIdempotencyKey(venueId: string) {
-  const storageKey = `tawla.idem.${venueId}`;
+  const storageKey = `ordery.idem.${venueId}`;
   /** Key for this request body: the same for an identical retry, a new one once the body changed. */
   const get = useCallback(
     (body: unknown) => {

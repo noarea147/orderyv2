@@ -24,7 +24,7 @@ export function useOrderAlerts() {
   const [permission, setPermission] = useState<NotificationPermission | 'unsupported'>('default');
 
   useEffect(() => {
-    setSoundOn(window.localStorage.getItem('tawla.board.sound') !== 'off');
+    setSoundOn(window.localStorage.getItem('ordery.board.sound') !== 'off');
     setPermission(typeof Notification === 'undefined' ? 'unsupported' : Notification.permission);
     const unlock = () => {
       if (!audio.current && typeof AudioContext !== 'undefined') audio.current = new AudioContext();
@@ -45,7 +45,7 @@ export function useOrderAlerts() {
   const toggleSound = useCallback(() => {
     setSoundOn((on) => {
       const next = !on;
-      window.localStorage.setItem('tawla.board.sound', next ? 'on' : 'off');
+      window.localStorage.setItem('ordery.board.sound', next ? 'on' : 'off');
       if (next) {
         if (!audio.current && typeof AudioContext !== 'undefined') audio.current = new AudioContext();
         void audio.current?.resume();
@@ -64,7 +64,7 @@ export function useOrderAlerts() {
       if (soundOn) chime();
       if (permission === 'granted' && document.visibilityState !== 'visible') {
         try {
-          new Notification(title, { body, tag: 'tawla-order', renotify: true } as NotificationOptions);
+          new Notification(title, { body, tag: 'ordery-order', renotify: true } as NotificationOptions);
         } catch {
           // some mobile browsers only allow notifications from a service worker
         }

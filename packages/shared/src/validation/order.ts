@@ -50,7 +50,7 @@ export type OrderItemInput = z.infer<typeof orderItemInputSchema>;
 
 /**
  * `POST /orders`. Prices are NEVER sent by the client: the server recomputes every line from the DB.
- * Dine-in requires the table's `qrToken`; guests (no session) must give a name and a phone.
+ * Dine-in requires the table's `qrToken`. Guest pickup requires a name and phone number.
  */
 export const orderCreateSchema = z
   .object({

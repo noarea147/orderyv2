@@ -1,5 +1,5 @@
-import { prisma } from '@tawla/db';
-import { idSchema, reorderSchema } from '@tawla/shared';
+import { prisma } from '@ordery/db';
+import { idSchema, reorderSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { ApiError, audit, requireVenueAccess, route } from '@/server/api';
 import { applyOrder } from '@/server/biz/common';

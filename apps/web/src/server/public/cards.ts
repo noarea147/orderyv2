@@ -1,8 +1,8 @@
 /**
- * Venue cards (`VenueCard` of @tawla/shared): one Prisma select, open status, distance and the
+ * Venue cards (`VenueCard` of @ordery/shared): one Prisma select, open status, distance and the
  * sponsored flags, shared by search, home, favorites and the map.
  */
-import { prisma, readImage, type Prisma } from '@tawla/db';
+import { prisma, readImage, type Prisma } from '@ordery/db';
 import {
   describeOpenStatus,
   effectivePriceLevel,
@@ -13,7 +13,7 @@ import {
   type OpenStatus,
   type PlanCode,
   type VenueCard,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import { loadHours, openStatusOf, type HoursBundle } from './hours';
 
 export const CARD_SELECT = {

@@ -1,6 +1,6 @@
 'use client';
 
-import { cn } from '@tawla/ui';
+import { cn } from '@ordery/ui';
 import { Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 

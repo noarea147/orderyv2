@@ -19,7 +19,7 @@ test('a customer reviews a venue, the owner replies, both are public', async ({ 
   const customerPage = await customer.newPage();
   await signUpViaApi(customerPage, {
     name: `Leila ${suffix}`,
-    email: `customer.${suffix}@e2e.tawla.local`,
+    email: `customer.${suffix}@e2e.ordery.local`,
     password: 'Customer1234!',
   });
   await customerPage.goto(venueUrl);

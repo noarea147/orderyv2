@@ -2,14 +2,14 @@
  * Platform content lists (spec §10 "Content"): governorates, neighborhoods, amenities, venue types
  * and Ramadan dates — stored in the DB (`ContentItem`, `Neighborhood`, `RamadanPeriod`) and
  * editable by the admin. `getCatalog()` is the read side for every consumer: DB rows win, the
- * constants of @tawla/shared fill whatever is missing (an empty / broken table never breaks a page).
+ * constants of @ordery/shared fill whatever is missing (an empty / broken table never breaks a page).
  *
  * Governorate, amenity and venue-type CODES are fixed (they are enums validated by the shared zod
  * schemas and used in URLs / filters): the admin edits their labels, order and visibility.
  * Neighborhoods are free: create, edit, deactivate, delete.
  */
-import { prisma, type Prisma } from '@tawla/db';
-import { NEIGHBORHOODS, normalizeText, slugify, toLocalDate, type Labels } from '@tawla/shared';
+import { prisma, type Prisma } from '@ordery/db';
+import { NEIGHBORHOODS, normalizeText, slugify, toLocalDate, type Labels } from '@ordery/shared';
 import {
   DEFAULT_CATALOG,
   type Catalog,

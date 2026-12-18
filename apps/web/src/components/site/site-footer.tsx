@@ -1,4 +1,4 @@
-import { APP_NAME } from '@tawla/shared/constants';
+import { APP_NAME } from '@ordery/shared/constants';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { Logo } from '@/components/logo';

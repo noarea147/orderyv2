@@ -43,7 +43,7 @@ test('the QR web menu renders right-to-left in Arabic on a phone', async ({ page
 
 test('the dashboard menu editor renders right-to-left in Arabic on a phone', async ({ page }) => {
   await useArabic(page);
-  await page.context().addCookies([{ name: 'tawla_venue', value: MAIN_VENUE.id, url: baseUrl() }]);
+  await page.context().addCookies([{ name: 'ordery_venue', value: MAIN_VENUE.id, url: baseUrl() }]);
   await signInViaApi(page, OWNER_PREMIUM.email, OWNER_PREMIUM.password);
   await page.goto('/dashboard/menu');
   await expectArabicDocument(page);

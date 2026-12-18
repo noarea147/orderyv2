@@ -14,8 +14,8 @@
  * - Renewal: at period end a paid plan becomes `past_due`; the owner pays the renewal from the
  *   billing page. After a 7-day grace period the business falls back to `free`.
  */
-import { prisma, Prisma, readTranslations, type Plan, type PlanCode } from '@tawla/db';
-import { resolvePlanLimits, type PlanLimits, type Translations } from '@tawla/shared';
+import { prisma, Prisma, readTranslations, type Plan, type PlanCode } from '@ordery/db';
+import { resolvePlanLimits, type PlanLimits, type Translations } from '@ordery/shared';
 import { audit } from '../audit';
 import type { AuthContext } from '../auth/context';
 import { ApiError } from '../errors';

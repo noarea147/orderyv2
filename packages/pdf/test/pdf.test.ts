@@ -5,7 +5,7 @@ import {
   partnerSpecSchema,
   priceToTiles,
   totalTiles,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import {
   PdfLayoutError,
   buildPartnerSpec,
@@ -310,7 +310,7 @@ describe('renderTableQrSheetPdf', () => {
     const input = {
       venue: { name: 'مقهى المرسى' },
       tables: TABLES.slice(0, 4),
-      venueQr: { url: 'https://tawla.tn/v/cafe-el-marsa' },
+      venueQr: { url: 'https://ordery.app/v/cafe-el-marsa' },
       locale: 'ar' as const,
       columns: 2,
       rows: 2,

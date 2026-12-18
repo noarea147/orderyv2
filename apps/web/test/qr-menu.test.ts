@@ -1,5 +1,5 @@
-import { prisma } from '@tawla/db';
-import type { MenuDto, MenuItemDto } from '@tawla/shared';
+import { prisma } from '@ordery/db';
+import type { MenuDto, MenuItemDto } from '@ordery/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { availableDietFilters, matchesDiet } from '@/app/(qr)/q/_components/diet-filters';
 import { contrastOn } from '@/app/(qr)/q/_components/store';

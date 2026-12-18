@@ -1,10 +1,10 @@
-# Decisions — `@tawla/pdf`
+# Decisions — `@ordery/pdf`
 
 - **Fonts come from the `@expo-google-fonts/*` npm packages**, not Google's GitHub repo: Google ships Cairo, Inter
   and Playfair Display only as variable fonts, which react-pdf (fontkit) embeds at the default weight only. The Expo
   packages carry static, full-glyph TTFs per weight. Regular + Bold of Cairo, Tajawal, Amiri, Inter and Playfair
   Display are copied into `packages/pdf/fonts` (≈ 2.2 MB, all SIL OFL 1.1, licence in `fonts/OFL-<Family>.txt`) and committed,
-  so rendering never needs the network. `pnpm --filter @tawla/pdf fonts:copy` refreshes them.
+  so rendering never needs the network. `pnpm --filter @ordery/pdf fonts:copy` refreshes them.
 - **Font pairs follow the shared constant** `PHYSICAL_MENU_FONT_PAIRS`: `cairo_inter`, `tajawal_inter`,
   `amiri_playfair` (Arabic face + Latin face). A string is drawn with the Arabic face as soon as it contains an
   Arabic letter (those faces also contain Latin glyphs and digits), otherwise with the Latin face.
@@ -48,13 +48,13 @@
   upside down. Default sheet is A4 so any print shop — or the owner's own printer for a paper test — can output it.
 - **Swap Guide highlighting works without colour** (dashed grey = take off, inverted = put on) because staff copies
   are usually printed on a black-and-white office printer. Its labels reuse the shared `swapGuide.*` i18n keys;
-  the diff itself is `planSwapGuide` from `@tawla/shared`.
+  the diff itself is `planSwapGuide` from `@ordery/shared`.
 - **QR codes**: `qrcode` is used only for the module matrix; the path is built here (horizontal runs merged) and
   drawn as one vector path in PDFs and in `qrSvg`. Error correction `Q` by default (print wear, lamination glare).
 - **A full-page SVG is made 1 pt shorter than the page**: react-pdf moves an element that is exactly as tall as the
   page (after float rounding) to a new page, which silently doubled the page count.
 - **Images are PNG/JPEG only** (react-pdf limitation); callers convert WebP logos with sharp. Documented in the contract.
-- **Font lookup has an env override** (`TAWLA_PDF_FONTS_DIR`) because a bundler can move the module away from the
-  `fonts/` folder; the default lookup also checks `node_modules/@tawla/pdf/fonts` from the working directory upward.
+- **Font lookup has an env override** (`ORDERY_PDF_FONTS_DIR`) because a bundler can move the module away from the
+  `fonts/` folder; the default lookup also checks `node_modules/@ordery/pdf/fonts` from the working directory upward.
 - **`react` is a direct dependency** (`^19`) since `@react-pdf/renderer` 4.x needs it as a peer and the package
   must work in plain Node (tests, scripts) without the web app.

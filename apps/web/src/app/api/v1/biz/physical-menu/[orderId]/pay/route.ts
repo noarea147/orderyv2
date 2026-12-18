@@ -1,4 +1,4 @@
-import { idSchema, physicalMenuPaySchema } from '@tawla/shared';
+import { idSchema, physicalMenuPaySchema } from '@ordery/shared';
 import { z } from 'zod';
 import { RATE_LIMITS, route } from '@/server/api';
 import { payOrder } from '@/server/physical-menu/orders';

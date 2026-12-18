@@ -1,4 +1,4 @@
-import { idSchema, staffAcceptSchema, staffRoleSchema } from '@tawla/shared';
+import { idSchema, staffAcceptSchema, staffRoleSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { RATE_LIMITS, route } from '@/server/api';
 import { acceptInvite } from '@/server/staff-invites';

@@ -1,7 +1,7 @@
 # Decisions — mobile
 
 - **Typed client by hand on the shared zod types** instead of a generated OpenAPI client: the DTO types
-  already live in `@tawla/shared`; responses are cast to them and, in `__DEV__`, checked with `safeParse`
+  already live in `@ordery/shared`; responses are cast to them and, in `__DEV__`, checked with `safeParse`
   (warning only) so a contract drift shows up in the console without breaking the app.
 - **Bearer token in SecureStore**, read once into memory; any 401 on an authenticated call drops it. Auth calls
   send `Origin: <API origin>` because Better Auth checks the origin of requests.
@@ -16,7 +16,7 @@
   React Query polls every 5 s whenever the stream is not live, and stops at a final status.
 - **"Ready" alert**: signed-in customers get the server push; guests (no push token tied to them) get a local
   notification + haptic when the tracked order turns ready while the screen is open.
-- **Konnect** is opened with `WebBrowser.openAuthSessionAsync` and returns to `tawla://order/<id>`; the order
+- **Konnect** is opened with `WebBrowser.openAuthSessionAsync` and returns to `ordery://order/<id>`; the order
   screen reconciles the payment on return (`GET /payments/:id`).
 - **Push permission** is asked when it explains itself (order placed, venue followed), not at launch or sign-in: iOS
   shows the question only once. After a refusal, Settings opens the system settings.

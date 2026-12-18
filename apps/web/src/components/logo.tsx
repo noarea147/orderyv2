@@ -1,15 +1,11 @@
-import { APP_NAME } from '@tawla/shared/constants';
-import { cn } from '@tawla/ui';
+import { APP_NAME } from '@ordery/shared/constants';
+import { cn } from '@ordery/ui';
+import Image from 'next/image';
 import Link from 'next/link';
 
-/** Brand mark: a café table seen from above inside a zellige diamond. */
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 32 32" className={cn('size-8', className)} aria-hidden="true" focusable="false">
-      <rect x="4.5" y="4.5" width="23" height="23" rx="6" transform="rotate(45 16 16)" fill="hsl(var(--primary))" />
-      <circle cx="16" cy="16" r="6.2" fill="none" stroke="hsl(var(--primary-foreground))" strokeWidth="2" />
-      <circle cx="16" cy="16" r="1.9" fill="hsl(var(--primary-foreground))" />
-    </svg>
+    <Image src="/ordery.png" unoptimized alt="" width={40} height={40} className={cn('size-10 shrink-0 rounded-[26%] shadow-sm', className)} />
   );
 }
 
@@ -28,7 +24,7 @@ export function Logo({
       <LogoMark />
       <span
         className={cn(
-          'font-display text-xl font-extrabold tracking-tight',
+          'font-display text-2xl font-extrabold tracking-[-0.05em]',
           tone === 'inverse' ? 'text-sidebar-foreground' : 'text-foreground',
         )}
       >
@@ -36,7 +32,7 @@ export function Logo({
       </span>
     </>
   );
-  const classes = cn('inline-flex items-center gap-2 rounded-md', className);
+  const classes = cn('inline-flex shrink-0 items-center gap-2 rounded-md', className);
   if (!href) return <span className={classes}>{content}</span>;
   return (
     <Link href={href} className={classes} aria-label={APP_NAME}>

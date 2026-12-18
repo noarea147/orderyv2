@@ -4,8 +4,8 @@
  */
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { prisma, readImage } from '@tawla/db';
-import { APP_NAME, VENUE_TYPE_LABELS, isLocale, labelOf, type VenueType } from '@tawla/shared';
+import { prisma, readImage } from '@ordery/db';
+import { APP_NAME, VENUE_TYPE_LABELS, isLocale, labelOf, type VenueType } from '@ordery/shared';
 import { ImageResponse } from 'next/og';
 import { cookies } from 'next/headers';
 import { sniffImage } from '@/server/images';
@@ -45,13 +45,14 @@ async function coverDataUrl(src: string | null): Promise<string | null> {
 
 export default async function OpenGraphImage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const cookieLocale = (await cookies()).get('tawla_locale')?.value;
+  const cookieLocale = (await cookies()).get('ordery_locale')?.value;
   const locale = isLocale(cookieLocale) ? cookieLocale : 'fr';
   const venue = await prisma.venue.findFirst({
     where: { slug: decodeURIComponent(slug), status: 'published' },
     select: { name: true, neighborhood: true, city: true, types: true, avgRating: true, reviewCount: true, coverImage: true },
   });
   const [regular, bold] = await Promise.all([font('Cairo-Regular.ttf'), font('Cairo-Bold.ttf')]);
+  const mark = await readFile(join(process.cwd(), 'public', 'ordery.png'));
   const fonts = [
     ...(regular ? [{ name: 'Cairo', data: regular, weight: 400 as const, style: 'normal' as const }] : []),
     ...(bold ? [{ name: 'Cairo', data: bold, weight: 700 as const, style: 'normal' as const }] : []),
@@ -68,7 +69,7 @@ export default async function OpenGraphImage({ params }: { params: Promise<{ slu
           display: 'flex',
           position: 'relative',
           fontFamily: 'Cairo',
-          background: 'linear-gradient(135deg, #1d507c 0%, #a5411d 100%)',
+          background: 'linear-gradient(135deg, #321e15 0%, #bf4809 100%)',
           color: '#fff',
         }}
       >
@@ -85,7 +86,8 @@ export default async function OpenGraphImage({ params }: { params: Promise<{ slu
           }}
         />
         <div style={{ position: 'absolute', top: 44, left: 56, display: 'flex', alignItems: 'center', gap: 14 }}>
-          <div style={{ width: 44, height: 44, borderRadius: 12, background: '#a5411d', transform: 'rotate(45deg)', display: 'flex' }} />
+          {/* eslint-disable-next-line @next/next/no-img-element -- rendered by Satori */}
+          <img src={`data:image/png;base64,${mark.toString('base64')}`} width={58} height={58} alt="" />
           <span style={{ fontSize: 36, fontWeight: 700 }}>{APP_NAME}</span>
         </div>
         <div style={{ position: 'absolute', left: 56, right: 56, bottom: 52, display: 'flex', flexDirection: 'column', gap: 6 }}>

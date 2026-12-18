@@ -11,8 +11,8 @@ import {
 /** The QR menu itself (`/q/<token>`), not the order pages under it. */
 const QR_MENU_PATH = /^\/q\/[\w-]+\/?$/;
 
-/** Better Auth session cookie (`tawla.session_token`, `__Secure-` prefixed over HTTPS). */
-const SESSION_COOKIES = ['tawla.session_token', '__Secure-tawla.session_token'];
+/** Better Auth session cookie (`ordery.session_token`, `__Secure-` prefixed over HTTPS). */
+const SESSION_COOKIES = ['ordery.session_token', '__Secure-ordery.session_token'];
 
 /**
  * Edge middleware, deliberately tiny:

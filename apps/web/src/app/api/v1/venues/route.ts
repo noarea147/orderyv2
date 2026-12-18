@@ -1,4 +1,4 @@
-import { venueSearchQuerySchema } from '@tawla/shared';
+import { venueSearchQuerySchema } from '@ordery/shared';
 import { RATE_LIMITS, route } from '@/server/api';
 import { requestLocale, requestSource } from '@/server/public/context';
 import { searchVenues } from '@/server/public/search';

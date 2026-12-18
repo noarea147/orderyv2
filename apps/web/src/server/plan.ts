@@ -2,9 +2,9 @@
  * Plan limits and features, enforced server-side through ONE helper (spec §6.10):
  * `assertPlanLimit()` for countable resources, `assertPlanFeature()` for on/off features.
  * Limits come from the `Plan` row of the business (admin-editable), read defensively with
- * `resolvePlanLimits` of `@tawla/shared`.
+ * `resolvePlanLimits` of `@ordery/shared`.
  */
-import { prisma, type Prisma } from '@tawla/db';
+import { prisma, type Prisma } from '@ordery/db';
 import {
   checkPlanFeature,
   checkPlanLimit,
@@ -13,7 +13,7 @@ import {
   type PlanFeature,
   type PlanLimits,
   type PlanResource,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import { ApiError } from './errors';
 
 type Db = Prisma.TransactionClient | typeof prisma;

@@ -1,7 +1,7 @@
 'use client';
 
-import type { BannerDto } from '@tawla/shared';
-import { Badge } from '@tawla/ui';
+import type { BannerDto } from '@ordery/shared';
+import { Badge } from '@ordery/ui';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { trackWeb } from '@/lib/web-analytics';

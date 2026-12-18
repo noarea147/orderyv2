@@ -7,14 +7,14 @@
  * time), item / variant / option validation and price recomputation, minimum order, idempotency.
  */
 import { createHash } from 'node:crypto';
-import { prisma, type Prisma } from '@tawla/db';
+import { prisma, type Prisma } from '@ordery/db';
 import {
   getZonedParts,
   localDayBounds,
   randomToken,
   toLocalDate,
   type OrderCreateInput,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import { trackEvent } from '../analytics';
 import type { AuthContext } from '../auth/context';
 import { ApiError } from '../errors';
@@ -32,6 +32,8 @@ export const MAX_PICKUP_AHEAD_MS = 24 * 3600_000;
 const PICKUP_TOLERANCE_MS = 2 * 60_000;
 
 export interface CreateOrderContext {
+  /** Set only by the authorized business endpoint. Staff are never the customer. */
+  staffEntry?: boolean;
   auth: AuthContext;
   now: Date;
   /** `https://host` the request came in on (Konnect return / webhook URLs). */
@@ -220,12 +222,13 @@ async function replay(
 
 export async function createOrder(input: OrderCreateInput, ctx: CreateOrderContext): Promise<CreateOrderResult> {
   const { auth, now } = ctx;
-  const user = auth.user;
-  if (user?.banned) throw new ApiError('FORBIDDEN', 'This account cannot place orders');
+  const user = ctx.staffEntry ? null : auth.user;
+  if (auth.user?.banned) throw new ApiError('FORBIDDEN', 'This account cannot place orders');
 
   const rawKey = (ctx.idempotencyKey ?? input.idempotencyKey ?? '').trim();
   if (rawKey && (rawKey.length < 8 || rawKey.length > 80)) throw fieldError('idempotencyKey', 'invalid');
-  const key = rawKey ? `${input.venueId}:${rawKey}:${requestFingerprint(input)}` : null;
+  const scope = ctx.staffEntry ? `staff:${auth.user?.id}:` : '';
+  const key = rawKey ? `${scope}${input.venueId}:${rawKey}:${requestFingerprint(input)}` : null;
   if (key) {
     const previous = await replay(key, ctx, input.qrToken);
     if (previous) return previous;
@@ -282,8 +285,8 @@ export async function createOrder(input: OrderCreateInput, ctx: CreateOrderConte
     tableId = table.id;
   }
 
-  // Customer identity: guests give a name + phone; signed-in customers may add a phone for pickup.
-  if (!user) {
+  // The validated table QR identifies where to serve a dine-in guest.
+  if (input.type === 'pickup' && !user && !ctx.staffEntry) {
     if (!input.guestName) throw fieldError('guestName', 'required');
     if (!input.guestPhone) throw fieldError('guestPhone', 'required');
   }
@@ -403,7 +406,7 @@ export async function createOrder(input: OrderCreateInput, ctx: CreateOrderConte
   trackEvent({
     venueId: venue.id,
     type: 'order_placed',
-    source: auth.via === 'bearer' ? 'app' : input.qrToken ? 'qr' : 'web',
+    source: ctx.staffEntry ? 'web' : auth.via === 'bearer' ? 'app' : input.qrToken ? 'qr' : 'web',
     tableId,
     meta: { orderId: order.id, totalMillimes: order.totalMillimes },
     at: now,

@@ -31,7 +31,7 @@ function createAuth(db: PrismaClient) {
   });
 }
 
-const TEST_EMAIL = 'better-auth-check@tawla.local';
+const TEST_EMAIL = 'better-auth-check@ordery.local';
 
 beforeAll(async () => {
   prisma = createPrismaClient({ url: testDatabaseUrl() });
@@ -45,7 +45,7 @@ afterAll(async () => {
   await prisma.$disconnect();
 });
 
-describe('Better Auth on the Tawla schema', () => {
+describe('Better Auth on the Ordery schema', () => {
   it('signs in the seeded admin and customer with email + password', async () => {
     const auth = createAuth(prisma);
     const adminLogin = await auth.api.signInEmail({

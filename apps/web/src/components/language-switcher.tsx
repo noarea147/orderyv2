@@ -1,6 +1,6 @@
 'use client';
 
-import { LOCALES, type Locale } from '@tawla/shared/i18n';
+import { LOCALES, type Locale } from '@ordery/shared/i18n';
 import {
   Button,
   DropdownMenu,
@@ -9,7 +9,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
   cn,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { Languages } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { usePathname, useRouter } from 'next/navigation';
@@ -20,7 +20,7 @@ import { localeFromPath, switchPathLocale } from '@/i18n/config';
 const SHORT: Record<Locale, string> = { fr: 'FR', ar: 'ع', en: 'EN' };
 
 /**
- * FR / AR / EN switcher. Stores the choice in the `tawla_locale` cookie (and on the user's
+ * FR / AR / EN switcher. Stores the choice in the `ordery_locale` cookie (and on the user's
  * profile), then re-renders the page in the new language and direction. On `/<locale>/…` SEO
  * pages it navigates to the same page under the other locale prefix.
  */

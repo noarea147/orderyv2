@@ -1,4 +1,4 @@
-import type { VenueCard } from '@tawla/shared';
+import type { VenueCard } from '@ordery/shared';
 
 export interface MapRegion {
   latitude: number;

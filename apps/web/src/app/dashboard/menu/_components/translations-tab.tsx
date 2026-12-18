@@ -1,7 +1,7 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { Badge, Button, Input, Textarea, cn, toast } from '@tawla/ui';
+import { Badge, Button, Input, Textarea, cn, toast } from '@ordery/ui';
 import { Languages } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';

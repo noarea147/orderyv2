@@ -1,4 +1,4 @@
-import { homeFeedSchema, homeQuerySchema } from '@tawla/shared';
+import { homeFeedSchema, homeQuerySchema } from '@ordery/shared';
 import { RATE_LIMITS, route } from '@/server/api';
 import { requestLocale, requestSource } from '@/server/public/context';
 import { homeFeed } from '@/server/public/home';

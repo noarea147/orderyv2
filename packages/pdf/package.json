@@ -1,5 +1,5 @@
 {
-  "name": "@tawla/pdf",
+  "name": "@ordery/pdf",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -24,7 +24,7 @@
   },
   "dependencies": {
     "@react-pdf/renderer": "^4.3.0",
-    "@tawla/shared": "workspace:*",
+    "@ordery/shared": "workspace:*",
     "qrcode": "^1.5.4",
     "react": "^19.0.0"
   },

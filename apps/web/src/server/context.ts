@@ -11,12 +11,12 @@ export interface RequestContext {
 
 // On globalThis so every bundle chunk (and Next hot reloads) share one store.
 const globalForContext = globalThis as typeof globalThis & {
-  __tawlaRequestContext?: AsyncLocalStorage<RequestContext>;
+  __orderyRequestContext?: AsyncLocalStorage<RequestContext>;
 };
 
 export const requestContext: AsyncLocalStorage<RequestContext> =
-  globalForContext.__tawlaRequestContext ?? new AsyncLocalStorage<RequestContext>();
-globalForContext.__tawlaRequestContext = requestContext;
+  globalForContext.__orderyRequestContext ?? new AsyncLocalStorage<RequestContext>();
+globalForContext.__orderyRequestContext = requestContext;
 
 export function currentRequest(): RequestContext | undefined {
   return requestContext.getStore();

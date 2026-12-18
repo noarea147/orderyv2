@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { LOCALES, priceLevelSymbols, readableTextOn, type Locale } from '@tawla/shared';
+import { LOCALES, priceLevelSymbols, readableTextOn, type Locale } from '@ordery/shared';
 import {
   Badge,
   Button,
@@ -24,7 +24,7 @@ import {
   Switch,
   Textarea,
   toast,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { ExternalLink, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';

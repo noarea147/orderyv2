@@ -3,7 +3,7 @@
  * `src/server/payments/hooks.ts`). Konnect paid → order `paid`; cash confirmed at delivery →
  * payment status `paid`. Failed / cancelled → the order stays `approved` so the owner can retry.
  */
-import { prisma } from '@tawla/db';
+import { prisma } from '@ordery/db';
 import { now as clockNow } from '../clock';
 import { onPaymentFailed, onPaymentSucceeded } from '../payments/registry';
 import { markOrderPaid } from './orders';

@@ -1,4 +1,4 @@
-import { getPricingConfig, prisma } from '@tawla/db';
+import { getPricingConfig, prisma } from '@ordery/db';
 import {
   BOOST_DURATIONS_DAYS,
   BOOST_TYPES,
@@ -6,8 +6,8 @@ import {
   formatTND,
   quoteBoost,
   type Locale,
-} from '@tawla/shared';
-import { Badge, Button, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@tawla/ui';
+} from '@ordery/shared';
+import { Badge, Button, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@ordery/ui';
 import { Check } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';

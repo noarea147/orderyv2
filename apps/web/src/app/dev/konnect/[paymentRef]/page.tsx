@@ -1,6 +1,6 @@
-import { prisma } from '@tawla/db';
-import { formatTND } from '@tawla/shared';
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from '@tawla/ui';
+import { prisma } from '@ordery/db';
+import { formatTND } from '@ordery/shared';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from '@ordery/ui';
 import { headers } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import { env } from '@/server/env';

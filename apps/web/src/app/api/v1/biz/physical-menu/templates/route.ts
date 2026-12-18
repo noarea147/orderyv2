@@ -1,4 +1,4 @@
-import { prisma } from '@tawla/db';
+import { prisma } from '@ordery/db';
 import { route } from '@/server/api';
 import { toTemplateDto } from '@/server/physical-menu/templates';
 

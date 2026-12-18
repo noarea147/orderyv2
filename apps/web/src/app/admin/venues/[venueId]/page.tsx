@@ -1,5 +1,5 @@
-import { AMENITY_LABELS, VENUE_TYPE_LABELS, formatTND, labelOf, type Amenity, type VenueType } from '@tawla/shared';
-import { Badge, Card, CardContent, CardHeader, CardTitle, EmptyState } from '@tawla/ui';
+import { AMENITY_LABELS, VENUE_TYPE_LABELS, formatTND, labelOf, type Amenity, type VenueType } from '@ordery/shared';
+import { Badge, Card, CardContent, CardHeader, CardTitle, EmptyState } from '@ordery/ui';
 import { BadgeCheck, Eye } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';

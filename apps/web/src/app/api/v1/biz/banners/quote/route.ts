@@ -1,4 +1,4 @@
-import { areaScopeKindSchema, bannerPlacementSchema, dateTimeSchema } from '@tawla/shared';
+import { areaScopeKindSchema, bannerPlacementSchema, dateTimeSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { route } from '@/server/api';
 import { quoteBanner } from '@/server/boosts/banners';

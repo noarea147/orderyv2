@@ -1,5 +1,5 @@
-import type { VenueDetail } from '@tawla/shared';
-import { localWeekday, pickTranslation } from '@tawla/shared';
+import type { VenueDetail } from '@ordery/shared';
+import { localWeekday, pickTranslation } from '@ordery/shared';
 import { useTranslation } from 'react-i18next';
 import { Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
 

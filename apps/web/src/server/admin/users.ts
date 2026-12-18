@@ -2,8 +2,9 @@
  * Admin users: search, detail, role changes and the GDPR-style export / delete (the same logic as
  * the self-service `GET /me/export` and `DELETE /me`: reviews are anonymized, orders keep totals).
  */
-import { prisma, type Prisma } from '@tawla/db';
-import type { UserRole } from '@tawla/shared';
+import { isPhoneEmail } from '@/server/auth/phone-email';
+import { prisma, type Prisma } from '@ordery/db';
+import type { UserRole } from '@ordery/shared';
 import type { AuditActor } from '../audit';
 import { audit } from '../audit';
 import { ApiError } from '../errors';
@@ -47,7 +48,7 @@ const SELECT = {
 type Row = Prisma.UserGetPayload<{ select: typeof SELECT }>;
 
 /** Phone-only accounts get a synthetic address; never show it as an email. */
-const realEmail = (email: string) => (email.endsWith('@phone.tawla.local') ? null : email);
+const realEmail = (email: string) => (isPhoneEmail(email) ? null : email);
 
 function toRow(u: Row): AdminUserRow {
   return {

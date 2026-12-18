@@ -1,20 +1,20 @@
 import { randomBytes } from 'node:crypto';
-import { prisma } from '@tawla/db';
-import { SEED_PASSWORDS } from '@tawla/db/seed-constants';
+import { prisma } from '@ordery/db';
+import { SEED_PASSWORDS } from '@ordery/db/seed-constants';
 import { auth } from '@/server/auth/auth';
 import type { RouteHandler } from '@/server/route';
 
 export const ORIGIN = 'http://localhost:3000';
 
 export const USERS = {
-  admin: { email: 'admin@tawla.local', password: SEED_PASSWORDS.admin },
-  owner1: { email: 'owner1@tawla.local', password: SEED_PASSWORDS.owner },
-  owner2: { email: 'owner2@tawla.local', password: SEED_PASSWORDS.owner },
-  owner3: { email: 'owner3@tawla.local', password: SEED_PASSWORDS.owner },
-  manager: { email: 'manager@tawla.local', password: SEED_PASSWORDS.staff },
-  waiter: { email: 'waiter@tawla.local', password: SEED_PASSWORDS.staff },
-  editor: { email: 'editor@tawla.local', password: SEED_PASSWORDS.staff },
-  customer: { email: 'customer1@tawla.local', password: SEED_PASSWORDS.customer },
+  admin: { email: 'admin@ordery.local', password: SEED_PASSWORDS.admin },
+  owner1: { email: 'owner1@ordery.local', password: SEED_PASSWORDS.owner },
+  owner2: { email: 'owner2@ordery.local', password: SEED_PASSWORDS.owner },
+  owner3: { email: 'owner3@ordery.local', password: SEED_PASSWORDS.owner },
+  manager: { email: 'manager@ordery.local', password: SEED_PASSWORDS.staff },
+  waiter: { email: 'waiter@ordery.local', password: SEED_PASSWORDS.staff },
+  editor: { email: 'editor@ordery.local', password: SEED_PASSWORDS.staff },
+  customer: { email: 'customer1@ordery.local', password: SEED_PASSWORDS.customer },
 } as const;
 
 export type UserKey = keyof typeof USERS;

@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, FormError, Input } from '@tawla/ui';
+import { Button, FormError, Input } from '@ordery/ui';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { api, errorMessageKey, isApiClientError } from '@/lib/api-client';

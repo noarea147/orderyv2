@@ -1,5 +1,5 @@
 /** Venue photo gallery helpers. */
-import { prisma, readImage, type Photo } from '@tawla/db';
+import { prisma, readImage, type Photo } from '@ordery/db';
 import { deleteOwnedImageFiles, venueMemberIds } from '../uploads';
 
 export const MAX_PHOTOS = 30;

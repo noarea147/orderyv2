@@ -4,8 +4,8 @@
 export const APP_NAME = 'Ordery';
 export const APP_NAME_AR = 'أوردري';
 /** Public support address (account deletion requests, help). */
-export const SUPPORT_EMAIL = 'support@ordery.app';
-export const APP_SCHEME = 'tawla';
+export const SUPPORT_EMAIL = 'info@ordery.tn';
+export const APP_SCHEME = 'ordery';
 export const CURRENCY = 'TND';
 export const TIME_ZONE = 'Africa/Tunis';
 

@@ -1,7 +1,7 @@
 'use client';
 
-import type { Locale, MenuDto, OrderType, PaymentMethod, QrContext } from '@tawla/shared';
-import { isTunisianPhone, orderErrorNeedsNewKey, TIME_ZONE } from '@tawla/shared';
+import type { Locale, MenuDto, OrderType, PaymentMethod, QrContext } from '@ordery/shared';
+import { isTunisianPhone, orderErrorNeedsNewKey, TIME_ZONE } from '@ordery/shared';
 import {
   Button,
   FormField,
@@ -14,7 +14,7 @@ import {
   Textarea,
   cn,
   toast,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { Banknote, CreditCard, Minus, Plus, ShoppingBag, Trash2, UtensilsCrossed } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
@@ -84,8 +84,10 @@ export function CartSheet({ open, onOpenChange, qrToken, venue, context, menus, 
 
   const validate = (): boolean => {
     const next: Record<string, string> = {};
-    if (guest && name.trim().length < 2) next.guestName = t('errors.required');
-    if ((guest || phone.trim()) && !isTunisianPhone(phone)) next.guestPhone = t('errors.invalidPhone');
+    if (type === 'pickup') {
+      if (guest && name.trim().length < 2) next.guestName = t('errors.required');
+      if ((guest || phone.trim()) && !isTunisianPhone(phone)) next.guestPhone = t('errors.invalidPhone');
+    }
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -102,8 +104,8 @@ export function CartSheet({ open, onOpenChange, qrToken, venue, context, menus, 
         note: note.trim() || null,
         paymentMethod: payment,
         pickupAt: type === 'pickup' && pickupAt ? pickupAt : null,
-        guestName: name.trim() || null,
-        guestPhone: phone.trim() || null,
+        guestName: type === 'pickup' ? name.trim() || null : undefined,
+        guestPhone: type === 'pickup' ? phone.trim() || null : undefined,
       };
       const order = await api.post<OrderView>('/orders', body, { headers: { 'idempotency-key': idem.get(body) } });
       deviceOrders.remember({
@@ -258,7 +260,7 @@ export function CartSheet({ open, onOpenChange, qrToken, venue, context, menus, 
               </FormField>
             ) : null}
 
-            {guest ? (
+            {type === 'pickup' && guest ? (
               <div className="grid gap-3 sm:grid-cols-2">
                 <FormField label={t('cart.yourName')} error={errors.guestName} required>
                   <Input value={name} autoComplete="given-name" maxLength={80} onChange={(e) => setName(e.target.value)} />
@@ -275,9 +277,9 @@ export function CartSheet({ open, onOpenChange, qrToken, venue, context, menus, 
                   />
                 </FormField>
               </div>
-            ) : (
+            ) : user ? (
               <p className="text-sm text-muted-foreground">{t('ordering.checkout.signedInAs', { name: user.name })}</p>
-            )}
+            ) : null}
 
             <fieldset>
               <legend className="mb-2 text-sm font-semibold">{t('cart.payment')}</legend>

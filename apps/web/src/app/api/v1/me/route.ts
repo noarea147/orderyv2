@@ -1,5 +1,6 @@
-import { prisma, type Prisma } from '@tawla/db';
-import { meSchema, meUpdateSchema, type Me } from '@tawla/shared';
+import { isPhoneEmail } from '@/server/auth/phone-email';
+import { prisma, type Prisma } from '@ordery/db';
+import { meSchema, meUpdateSchema, type Me } from '@ordery/shared';
 import { z } from 'zod';
 import { ApiError, loadMemberships, route, type AuthContext } from '@/server/api';
 import { deleteAccount } from '@/server/public/account';
@@ -28,7 +29,7 @@ async function buildMe(auth: AuthContext): Promise<Me> {
     id: user.id,
     name: user.name,
     // Phone-only accounts carry a placeholder address: do not show it.
-    email: user.email.endsWith('@phone.tawla.local') ? null : user.email,
+    email: isPhoneEmail(user.email) ? null : user.email,
     phone: user.phone,
     avatar: user.avatar,
     locale: user.locale,

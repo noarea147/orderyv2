@@ -1,9 +1,9 @@
-import { prisma, type Prisma } from '@tawla/db';
+import { prisma, type Prisma } from '@ordery/db';
 import {
   paginationQuerySchema,
   paymentStatusSchema,
   physicalMenuStatusSchema,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import { z } from 'zod';
 import { authorize, paginate, prismaCursor, route } from '@/server/api';
 import { ORDER_INCLUDE, toOrderView } from '@/server/physical-menu/orders';

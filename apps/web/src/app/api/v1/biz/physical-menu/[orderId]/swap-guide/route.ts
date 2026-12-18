@@ -1,4 +1,4 @@
-import { idSchema, localeSchema, toLocale } from '@tawla/shared';
+import { idSchema, localeSchema, toLocale } from '@ordery/shared';
 import { z } from 'zod';
 import { route } from '@/server/api';
 import { swapGuideFor } from '@/server/physical-menu/swap';

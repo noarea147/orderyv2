@@ -1,4 +1,4 @@
-import { konnectWebhookSchema, okSchema } from '@tawla/shared';
+import { konnectWebhookSchema, okSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { route } from '@/server/api';
 import { handleKonnectWebhook } from '@/server/payments';
@@ -27,7 +27,7 @@ const handler = async ({ query, request }: { query: z.infer<typeof querySchema>;
   const payment = await handleKonnectWebhook({
     paymentRef: query.payment_ref,
     mockStatus: query.status,
-    signature: query.sig ?? request.headers.get('x-tawla-signature'),
+    signature: query.sig ?? request.headers.get('x-ordery-signature'),
   });
   return { ok: true as const, status: payment.status };
 };

@@ -15,7 +15,7 @@ export type PlanFeature =
   | 'events'
   | 'staff'
   | 'csvExport'
-  /** "Powered by Tawla" removed from the QR menu. */
+  /** "Powered by Ordery" removed from the QR menu. */
   | 'noBranding'
   /** Wins ranking ties. */
   | 'priorityListing'

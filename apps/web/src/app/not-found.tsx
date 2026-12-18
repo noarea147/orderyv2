@@ -1,4 +1,4 @@
-import { Button } from '@tawla/ui';
+import { Button } from '@ordery/ui';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { Logo } from '@/components/logo';

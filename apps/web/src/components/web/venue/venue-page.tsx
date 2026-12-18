@@ -13,8 +13,8 @@ import {
   toLocalDate,
   truncate,
   type Locale,
-} from '@tawla/shared';
-import { Badge, StarRating } from '@tawla/ui';
+} from '@ordery/shared';
+import { Badge, StarRating } from '@ordery/ui';
 import { BadgeCheck, ChevronRight, Clock, Eye, QrCode, RefreshCw, ShoppingBag } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';

@@ -8,8 +8,8 @@
  * Admin UI (admin area) uses: `listBannersForReview`, `approveBanner`, `rejectBanner`,
  * `reviewBanner`, `cancelBanner`.
  */
-import { prisma, getBannerPricing, readImage, type Banner, type BannerPlacement, type Prisma } from '@tawla/db';
-import { areaScopeKey, formatTND, type AreaScope } from '@tawla/shared';
+import { prisma, getBannerPricing, readImage, type Banner, type BannerPlacement, type Prisma } from '@ordery/db';
+import { areaScopeKey, formatTND, type AreaScope } from '@ordery/shared';
 import { audit } from '../audit';
 import type { AuthContext } from '../auth/context';
 import { ApiError } from '../errors';

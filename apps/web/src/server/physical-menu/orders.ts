@@ -12,8 +12,8 @@ import {
   type PhysicalMenuStatus,
   type PhysicalMenuTemplate,
   type Prisma,
-} from '@tawla/db';
-import { renderPhysicalMenuPdf, renderTileSheetPdf, resolveTileMm, type MenuPdfSection } from '@tawla/pdf';
+} from '@ordery/db';
+import { renderPhysicalMenuPdf, renderTileSheetPdf, resolveTileMm, type MenuPdfSection } from '@ordery/pdf';
 import {
   PHYSICAL_MENU_SYNC_STATUSES,
   canUseShortFormat,
@@ -28,7 +28,7 @@ import {
   type PriceSlotFormat,
   type ShippingAddress,
   type TileCounts,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import type { AuthContext } from '../auth/context';
 import { audit } from '../audit';
 import { ApiError } from '../errors';
@@ -38,7 +38,7 @@ import { closeOpenPayments, createPayment, toPaymentDto } from '../payments';
 import { recomputePhysicalMenuSync } from '../physical-menu-sync';
 import { requireVenueAccess, requireVenueAccessVia } from '../rbac';
 import { getStorage, keyFromUrl } from '../storage';
-import type { Action } from '@tawla/shared';
+import type { Action } from '@ordery/shared';
 import {
   logoForPdf,
   measureFit,

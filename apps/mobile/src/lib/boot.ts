@@ -1,4 +1,4 @@
-import { type Locale, isRtl, toLocale } from '@tawla/shared';
+import { type Locale, isRtl, toLocale } from '@ordery/shared';
 
 import { cartStore } from './cart';
 import { applyDirection, deviceLocale, initI18n } from './i18n';

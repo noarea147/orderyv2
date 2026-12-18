@@ -1,5 +1,5 @@
-import { prisma } from '@tawla/db';
-import { SEED_MAIN_VENUE } from '@tawla/db/seed-constants';
+import { prisma } from '@ordery/db';
+import { SEED_MAIN_VENUE } from '@ordery/db/seed-constants';
 import {
   PROFANITY_WORDS,
   getOpenStatus,
@@ -8,7 +8,7 @@ import {
   type ReviewDto,
   type VenueCard,
   type VenueDetail,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { POST as analyticsPost } from '@/app/api/v1/analytics/route';
 import { POST as followPost } from '@/app/api/v1/follows/route';
@@ -27,7 +27,7 @@ import { call, type ErrorBody } from './helpers';
 
 /** Same reference time as the seed of the test database (test/global-setup.ts). */
 const SEED_NOW = new Date('2026-11-18T09:30:00.000Z');
-const at = (date: Date) => ({ 'x-tawla-now': date.toISOString() });
+const at = (date: Date) => ({ 'x-ordery-now': date.toISOString() });
 const LAC2 = { lat: 36.8456, lng: 10.2738 };
 
 type SearchBody = { items: VenueCard[]; nextCursor: string | null; total: number };
@@ -270,7 +270,7 @@ async function unreviewedVenues(
 }
 
 describe('reviews', () => {
-  const reviewerEmail = `reviewer-${Date.now()}@tawla.local`;
+  const reviewerEmail = `reviewer-${Date.now()}@ordery.local`;
   let reviewer: Record<string, string> = {};
   beforeAll(async () => {
     const res = await auth.api.signUpEmail({
@@ -390,7 +390,7 @@ describe('reviews', () => {
 
 describe('DELETE /me — account deletion', () => {
   it('anonymizes reviews, removes personal data and keeps follower counts right', async () => {
-    const email = `delete-me-${Date.now()}@tawla.local`;
+    const email = `delete-me-${Date.now()}@ordery.local`;
     const signUp = await auth.api.signUpEmail({
       body: { name: 'Sami Trabelsi', email, password: 'Delete1234!' },
     });
@@ -556,7 +556,7 @@ describe('events, notifications, push tokens, helpful votes', () => {
   it('helpful votes keep helpfulCount exact and cannot target your own review', async () => {
     const { POST } = await import('@/app/api/v1/reviews/[id]/helpful/route');
     const customer = await prisma.user.findUniqueOrThrow({
-      where: { email: 'customer1@tawla.local' },
+      where: { email: 'customer1@ordery.local' },
     });
     const target = await prisma.review.findFirstOrThrow({
       where: {

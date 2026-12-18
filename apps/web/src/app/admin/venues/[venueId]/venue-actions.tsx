@@ -1,6 +1,6 @@
 'use client';
 
-import { AMENITIES, AMENITY_LABELS, GOVERNORATES, VENUE_TYPES, VENUE_TYPE_LABELS, labelOf } from '@tawla/shared';
+import { AMENITIES, AMENITY_LABELS, GOVERNORATES, VENUE_TYPES, VENUE_TYPE_LABELS, labelOf } from '@ordery/shared';
 import {
   Button,
   Checkbox,
@@ -13,7 +13,7 @@ import {
   Input,
   NativeSelect,
   toast,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';

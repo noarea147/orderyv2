@@ -1,4 +1,4 @@
-import { APP_NAME } from '@tawla/shared';
+import { APP_NAME } from '@ordery/shared';
 import OpenGraphImage from '../../../v/[slug]/opengraph-image';
 
 /** Same Open Graph card as `/v/<slug>` for the locale-prefixed venue page. */

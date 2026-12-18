@@ -1,5 +1,5 @@
-import { prisma } from '@tawla/db';
-import { venueCreateSchema } from '@tawla/shared';
+import { prisma } from '@ordery/db';
+import { venueCreateSchema } from '@ordery/shared';
 import { ApiError, assertPlanLimit, audit, requireBusinessAccess, route } from '@/server/api';
 import {
   toBizVenueDto,

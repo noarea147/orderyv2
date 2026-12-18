@@ -1,6 +1,6 @@
 /** In-app + email notification to the owner and managers at each step of a physical menu order. */
-import { prisma, type PhysicalMenuStatus } from '@tawla/db';
-import { createTranslator } from '@tawla/shared';
+import { prisma, type PhysicalMenuStatus } from '@ordery/db';
+import { createTranslator } from '@ordery/shared';
 import { env } from '../env';
 import { log } from '../logger';
 import { notify, venueRecipients } from '../notifications';

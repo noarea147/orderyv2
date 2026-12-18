@@ -1,4 +1,4 @@
-import { normalizeTunisianPhone } from '@tawla/shared';
+import { normalizeTunisianPhone } from '@ordery/shared';
 import { type Href, router, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { isApiError } from '@/api/client';
+import { BrandLogo } from '@/components/BrandLogo';
 import { Button } from '@/components/Button';
 import { Text } from '@/components/Text';
 import { useAuth } from '@/lib/auth';
@@ -14,7 +15,7 @@ import { TAP, colors, radius, spacing } from '@/theme';
 
 type Mode = 'login' | 'signup' | 'phone';
 /** Screens that need the session: open them after signing in. */
-const FORWARD = ['/review', '/my-reviews', '/notifications', '/settings'];
+const FORWARD = ['/review', '/my-reviews', '/notifications', '/settings', '/loyalty'];
 
 export default function LoginScreen() {
   const { t } = useTranslation();
@@ -58,6 +59,7 @@ export default function LoginScreen() {
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.background }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ padding: spacing.xl, gap: spacing.md }} keyboardShouldPersistTaps="handled">
+        <BrandLogo size={64} />
         <Text variant="title" accessibilityRole="header">
           {mode === 'signup' ? t('auth.signupTitle') : t('auth.loginTitle')}
         </Text>

@@ -8,7 +8,8 @@
  * done, without the person's email or phone. A business owner deletes the business first
  * (`biz/business-delete.ts`).
  */
-import { prisma, readImageList, readOrderOptions, type Prisma } from '@tawla/db';
+import { isPhoneEmail } from '@/server/auth/phone-email';
+import { prisma, readImageList, readOrderOptions, type Prisma } from '@ordery/db';
 import { audit } from '../audit';
 import { ApiError } from '../errors';
 import { log } from '../logger';
@@ -158,11 +159,11 @@ export async function exportAccount(userId: string, now: Date) {
   if (!user) throw new ApiError('NOT_FOUND', 'User not found');
   return {
     exportedAt: now.toISOString(),
-    format: 'tawla-account-export/1',
+    format: 'ordery-account-export/1',
     profile: {
       id: user.id,
       name: user.name,
-      email: user.email.endsWith('@phone.tawla.local') ? null : user.email,
+      email: isPhoneEmail(user.email) ? null : user.email,
       emailVerified: user.emailVerified,
       phone: user.phoneNumber,
       phoneVerified: user.phoneNumberVerified,

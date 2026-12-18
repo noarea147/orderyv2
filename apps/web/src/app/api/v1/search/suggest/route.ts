@@ -1,4 +1,4 @@
-import { latSchema, lngSchema, queryNumber } from '@tawla/shared';
+import { latSchema, lngSchema, queryNumber } from '@ordery/shared';
 import { z } from 'zod';
 import { RATE_LIMITS, route } from '@/server/api';
 import { requestLocale } from '@/server/public/context';

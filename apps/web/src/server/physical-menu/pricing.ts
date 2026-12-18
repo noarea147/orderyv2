@@ -3,14 +3,14 @@
  * config (`PlatformConfig.pricing.physicalMenu`), the template base price and the business plan
  * discount — the client never sends a price.
  */
-import { getPricingConfig, prisma, type PhysicalMenuTemplate } from '@tawla/db';
+import { getPricingConfig, prisma, type PhysicalMenuTemplate } from '@ordery/db';
 import {
   PAPER_SIZES_MM,
   computePhysicalMenuPrice,
   type PhysicalMenuPrice,
   type PhysicalMenuSize,
   type PricingConfig,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import { getBusinessPlan } from '../plan';
 
 export type PhysicalMenuPricing = PricingConfig['physicalMenu'];

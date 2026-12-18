@@ -1,6 +1,6 @@
-# @tawla/web
+# @ordery/web
 
-Next.js 15 (App Router) app that serves everything web-side of Tawla:
+Next.js 15 (App Router) app that serves everything web-side of Ordery:
 
 | Path | What |
 | --- | --- |
@@ -16,16 +16,16 @@ Next.js 15 (App Router) app that serves everything web-side of Tawla:
 ## Scripts
 
 ```bash
-pnpm --filter @tawla/web dev          # next dev on :3000 (loads the root .env)
-pnpm --filter @tawla/web build        # production build (NODE_ENV forced to production)
-pnpm --filter @tawla/web start        # production server on :3000
-pnpm --filter @tawla/web lint
-pnpm --filter @tawla/web typecheck
-pnpm --filter @tawla/web test         # Vitest integration tests on their own seeded database
-pnpm --filter @tawla/web e2e          # Playwright (see playwright.config.ts for E2E_* overrides)
+pnpm --filter @ordery/web dev          # next dev on :3000 (loads the root .env)
+pnpm --filter @ordery/web build        # production build (NODE_ENV forced to production)
+pnpm --filter @ordery/web start        # production server on :3000
+pnpm --filter @ordery/web lint
+pnpm --filter @ordery/web typecheck
+pnpm --filter @ordery/web test         # Vitest integration tests on their own seeded database
+pnpm --filter @ordery/web e2e          # Playwright (see playwright.config.ts for E2E_* overrides)
 ```
 
-Several dev servers can run side by side: `NEXT_DIST_DIR=.next-<name> pnpm --filter @tawla/web
+Several dev servers can run side by side: `NEXT_DIST_DIR=.next-<name> pnpm --filter @ordery/web
 exec node scripts/run.mjs next dev --port <port>`.
 
 ## Layout
@@ -33,7 +33,7 @@ exec node scripts/run.mjs next dev --port <port>`.
 ```
 src/app            routes (pages, layouts, route handlers)
 src/components     web, dashboard and admin components
-src/i18n           next-intl setup (messages from @tawla/shared, locale cookie, RTL)
+src/i18n           next-intl setup (messages from @ordery/shared, locale cookie, RTL)
 src/server         server-only code: route() wrapper, auth + RBAC, payments, orders, biz, public,
                    analytics, boosts/billing, physical menu, admin, storage, email, push, cron
 src/instrumentation.ts   start-up checks (production config) + in-process daily jobs timer

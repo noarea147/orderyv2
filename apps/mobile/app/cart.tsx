@@ -4,7 +4,7 @@ import {
   normalizeTunisianPhone,
   orderErrorNeedsNewKey,
   reorderChangeText,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import * as Crypto from 'expo-crypto';
 import { type Href, router } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
@@ -98,8 +98,8 @@ export default function CartScreen() {
 
   const place = async () => {
     if (!venue || !activeMode) return;
-    const normalized = normalizeTunisianPhone(phone);
-    if (!isSignedIn) {
+    const normalized = activeMode === 'pickup' ? normalizeTunisianPhone(phone) : null;
+    if (activeMode === 'pickup' && !isSignedIn) {
       if (name.trim().length < 2) return Alert.alert(t('cart.yourName'), t('errors.required'));
       if (!normalized) return Alert.alert(t('cart.yourPhone'), t('errors.invalidPhone'));
       guestStore.set({ name: name.trim(), phone });
@@ -115,7 +115,7 @@ export default function CartScreen() {
         paymentMethod: payment,
         returnUrl: payment === 'konnect' ? NEW_ORDER_RETURN_URL : undefined,
         pickupAt: activeMode === 'pickup' && pickupAt ? new Date(pickupAt) : undefined,
-        guestName: isSignedIn ? undefined : name.trim(),
+        guestName: activeMode === 'pickup' && !isSignedIn ? name.trim() : undefined,
         guestPhone: normalized ?? undefined,
       };
       // Same key for an identical retry only: another cart, mode or payment method is a new order.
@@ -226,7 +226,7 @@ export default function CartScreen() {
           </View>
         ) : null}
 
-        {!isSignedIn && modes.length ? (
+        {!isSignedIn && activeMode === 'pickup' ? (
           <View style={{ gap: spacing.sm }}>
             <TextInput testID="guest-name" value={name} onChangeText={setName} placeholder={t('cart.yourName')} placeholderTextColor={colors.mutedForeground} style={styles.input} accessibilityLabel={t('cart.yourName')} autoComplete="name" />
             <TextInput testID="guest-phone" value={phone} onChangeText={setPhone} placeholder={t('auth.phoneHint')} placeholderTextColor={colors.mutedForeground} style={styles.input} keyboardType="phone-pad" accessibilityLabel={t('cart.yourPhone')} autoComplete="tel" />

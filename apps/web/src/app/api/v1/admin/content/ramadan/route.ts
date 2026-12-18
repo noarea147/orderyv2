@@ -1,4 +1,4 @@
-import { ramadanDatesSchema } from '@tawla/shared';
+import { ramadanDatesSchema } from '@ordery/shared';
 import { authorize, route } from '@/server/api';
 import { upsertRamadan } from '@/server/admin/content';
 

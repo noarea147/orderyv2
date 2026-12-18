@@ -1,6 +1,6 @@
-import { prisma, readTranslations } from '@tawla/db';
-import { canUseShortFormat } from '@tawla/shared';
-import { EmptyState } from '@tawla/ui';
+import { prisma, readTranslations } from '@ordery/db';
+import { canUseShortFormat } from '@ordery/shared';
+import { EmptyState } from '@ordery/ui';
 import { Lock } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';

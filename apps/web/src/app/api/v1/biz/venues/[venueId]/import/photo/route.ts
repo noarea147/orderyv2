@@ -1,4 +1,4 @@
-import { IMAGE_MAX_BYTES, idSchema } from '@tawla/shared';
+import { IMAGE_MAX_BYTES, idSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { ApiError, RATE_LIMITS, requireVenueAccess, route } from '@/server/api';
 import { aiEnabled, importMenuFromPhoto } from '@/server/biz/ai';

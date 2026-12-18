@@ -1,4 +1,4 @@
-import type { Me } from '@tawla/shared';
+import type { Me } from '@ordery/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { type Href, router } from 'expo-router';
 import {

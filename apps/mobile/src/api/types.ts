@@ -6,7 +6,7 @@ import type {
   ReviewDto,
   ReviewSummary,
   VenueCard,
-} from '@tawla/shared';
+} from '@ordery/shared';
 
 export type { VenueCard };
 

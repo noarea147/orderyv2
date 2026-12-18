@@ -1,6 +1,6 @@
 'use client';
 
-import { deepLinks, directionsUrl } from '@tawla/shared';
+import { deepLinks, directionsUrl } from '@ordery/shared';
 import {
   Button,
   DropdownMenu,
@@ -8,7 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
   toast,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { Bell, BellRing, Heart, MessageCircle, Navigation, Phone, Share2, Smartphone } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';

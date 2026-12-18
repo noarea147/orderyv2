@@ -4,7 +4,7 @@
  * banners shown, one payment per physical menu, sold-out reset, layout cutoff, one scan per visit.
  */
 import { randomBytes } from 'node:crypto';
-import { prisma, type Prisma } from '@tawla/db';
+import { prisma, type Prisma } from '@ordery/db';
 import { NextRequest } from 'next/server';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { overdueOrders } from '@/app/dashboard/orders/_components/alerts';
@@ -37,7 +37,7 @@ import { call, ORIGIN, tokenFor } from './helpers';
 const DAY = 86_400_000;
 const MINUTE = 60_000;
 const T0 = new Date('2026-11-18T09:00:00.000Z');
-const at = (d: Date) => ({ 'x-tawla-now': d.toISOString() });
+const at = (d: Date) => ({ 'x-ordery-now': d.toISOString() });
 const after = (d: Date, ms: number) => new Date(d.getTime() + ms);
 
 describe('admin plugin endpoints and impersonated sessions', () => {
@@ -53,7 +53,7 @@ describe('admin plugin endpoints and impersonated sessions', () => {
       ]),
     );
     const authorization = `Bearer ${await tokenFor('admin')}`;
-    const owner = await prisma.user.findFirstOrThrow({ where: { email: 'owner3@tawla.local' } });
+    const owner = await prisma.user.findFirstOrThrow({ where: { email: 'owner3@ordery.local' } });
     for (const path of ADMIN_PLUGIN_PATHS) {
       for (const suffix of ['', '/']) {
         const url = `${ORIGIN}/api/v1/auth${path}${suffix}`;
@@ -75,8 +75,8 @@ describe('admin plugin endpoints and impersonated sessions', () => {
 
   it('route() keeps an impersonated session read-only', async () => {
     const [admin, owner] = await Promise.all([
-      prisma.user.findFirstOrThrow({ where: { email: 'admin@tawla.local' } }),
-      prisma.user.findFirstOrThrow({ where: { email: 'owner3@tawla.local' } }),
+      prisma.user.findFirstOrThrow({ where: { email: 'admin@ordery.local' } }),
+      prisma.user.findFirstOrThrow({ where: { email: 'owner3@ordery.local' } }),
     ]);
     const token = randomBytes(24).toString('hex');
     const session = await prisma.session.create({

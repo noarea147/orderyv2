@@ -2,14 +2,14 @@
  * Search-as-you-type: venue names, menu items (distinct names, with how many venues serve them)
  * and neighborhoods. Accent-insensitive prefix/contains match on the normalized search text.
  */
-import { prisma } from '@tawla/db';
+import { prisma } from '@ordery/db';
 import {
   haversineKm,
   normalizeText,
   pickTranslation,
   tokenize,
   type Locale,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import { getCatalog } from '../admin/content';
 
 export interface Suggestions {

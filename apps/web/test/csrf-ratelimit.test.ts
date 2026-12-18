@@ -1,4 +1,4 @@
-import { prisma } from '@tawla/db';
+import { prisma } from '@ordery/db';
 import { describe, expect, it } from 'vitest';
 import { checkCsrf } from '@/server/csrf';
 import { route } from '@/server/api';
@@ -40,7 +40,7 @@ describe('checkCsrf', () => {
     });
     const blocked = await call<ErrorBody>(handler, '/api/v1/x', {
       method: 'POST',
-      headers: { cookie: 'tawla.session_token=abc', origin: 'https://evil.example' },
+      headers: { cookie: 'ordery.session_token=abc', origin: 'https://evil.example' },
     });
     expect(blocked.status).toBe(403);
     expect(blocked.body.error.code).toBe('FORBIDDEN');
@@ -49,7 +49,7 @@ describe('checkCsrf', () => {
 
     const allowed = await call(handler, '/api/v1/x', {
       method: 'POST',
-      headers: { cookie: 'tawla.session_token=abc', origin: ORIGIN },
+      headers: { cookie: 'ordery.session_token=abc', origin: ORIGIN },
     });
     expect(allowed.status).toBe(200);
   });

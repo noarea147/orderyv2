@@ -2,7 +2,7 @@
  * Opening-hours data for many venues in three queries, and the open status computed with the
  * shared engine (Africa/Tunis, past-midnight ranges, special days, Ramadan).
  */
-import { prisma } from '@tawla/db';
+import { prisma } from '@ordery/db';
 import {
   addDaysToLocalDate,
   getOpenStatus,
@@ -12,7 +12,7 @@ import {
   type RamadanHours,
   type SpecialDay,
   type WeeklyRange,
-} from '@tawla/shared';
+} from '@ordery/shared';
 
 export interface RamadanPeriodLite {
   year: number;

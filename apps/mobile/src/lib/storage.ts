@@ -4,17 +4,17 @@ import { Platform } from 'react-native';
 
 /** Keys used by the app (AsyncStorage unless noted). */
 export const STORAGE_KEYS = {
-  token: 'tawla.token', // SecureStore on native
-  locale: 'tawla.locale',
-  onboarded: 'tawla.onboarded',
-  area: 'tawla.area',
-  cart: 'tawla.cart',
-  table: 'tawla.table',
-  recentSearches: 'tawla.recentSearches',
-  guest: 'tawla.guest',
-  guestOrders: 'tawla.guestOrders',
-  pushToken: 'tawla.pushToken',
-  queryCache: 'tawla.queryCache',
+  token: 'ordery.token', // SecureStore on native
+  locale: 'ordery.locale',
+  onboarded: 'ordery.onboarded',
+  area: 'ordery.area',
+  cart: 'ordery.cart',
+  table: 'ordery.table',
+  recentSearches: 'ordery.recentSearches',
+  guest: 'ordery.guest',
+  guestOrders: 'ordery.guestOrders',
+  pushToken: 'ordery.pushToken',
+  queryCache: 'ordery.queryCache',
 } as const;
 
 export async function getJson<T>(key: string, fallback: T): Promise<T> {

@@ -25,7 +25,7 @@ const nextConfig = {
   // that Windows refuses without admin rights, and Vercel does its own tracing.
   ...(process.env.NEXT_OUTPUT === 'standalone' ? { output: 'standalone' } : {}),
   // Workspace packages are consumed as TypeScript source.
-  transpilePackages: ['@tawla/shared', '@tawla/db', '@tawla/ui', '@tawla/pdf'],
+  transpilePackages: ['@ordery/shared', '@ordery/db', '@ordery/ui', '@ordery/pdf'],
   // Node-only packages that must stay out of the server bundle.
   serverExternalPackages: [
     'pg',
@@ -40,6 +40,7 @@ const nextConfig = {
   ],
   // Lint and type checks run as their own scripts (`pnpm lint`, `pnpm typecheck`).
   eslint: { ignoreDuringBuilds: true },
+  ...(process.env.ORDERY_BUILD_TYPECHECKED === '1' ? { typescript: { ignoreBuildErrors: true } } : {}),
   outputFileTracingRoot: root,
   outputFileTracingIncludes: {
     // PDFs: our fonts, and the standard-font metrics pdfkit loads with a dynamic require().
@@ -54,7 +55,8 @@ const nextConfig = {
     imageSizes: [64, 96, 200, 320],
   },
   experimental: {
-    optimizePackageImports: ['lucide-react', '@tawla/ui', '@tawla/shared'],
+    ...(process.env.NEXT_OUTPUT === 'standalone' ? { cpus: 1 } : {}),
+    optimizePackageImports: ['lucide-react', '@ordery/ui', '@ordery/shared'],
   },
   async headers() {
     return [

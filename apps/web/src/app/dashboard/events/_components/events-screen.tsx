@@ -12,7 +12,7 @@ import {
   toLocalDate,
   zonedTimeToUtc,
   type Locale,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import {
   Badge,
   Button,
@@ -42,7 +42,7 @@ import {
   TabsTrigger,
   Textarea,
   toast,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { BellRing, CalendarDays, MoreHorizontal, PartyPopper, Pencil, Plus, Repeat, Trash2, XCircle } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';

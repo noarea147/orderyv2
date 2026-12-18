@@ -5,7 +5,7 @@ import {
   orderItemName,
   orderOptionName,
   reorderChangeText,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
 import * as Notifications from 'expo-notifications';

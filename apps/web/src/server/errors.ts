@@ -1,7 +1,7 @@
-import { errorBody, type ApiErrorCode, type ErrorEnvelope } from '@tawla/shared';
+import { errorBody, type ApiErrorCode, type ErrorEnvelope } from '@ordery/shared';
 import type { ZodError } from 'zod';
 
-/** HTTP status of each error code of `@tawla/shared` `API_ERROR_CODES`. */
+/** HTTP status of each error code of `@ordery/shared` `API_ERROR_CODES`. */
 export const ERROR_STATUS: Record<ApiErrorCode, number> = {
   BAD_REQUEST: 400,
   VALIDATION_ERROR: 422,
@@ -100,7 +100,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 /**
  * Duck-typed on purpose: the monorepo holds several physical copies of zod 3 (web, shared,
- * zod-to-openapi), so `instanceof ZodError` is false for errors thrown by `@tawla/shared` schemas.
+ * zod-to-openapi), so `instanceof ZodError` is false for errors thrown by `@ordery/shared` schemas.
  */
 export function isZodError(error: unknown): error is ZodError {
   return (

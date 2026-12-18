@@ -21,8 +21,8 @@
       "environment": "production",
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://ordery-livid.vercel.app",
-        "EXPO_PUBLIC_APP_URL": "https://ordery-livid.vercel.app"
+        "EXPO_PUBLIC_API_URL": "https://ordery.tn",
+        "EXPO_PUBLIC_APP_URL": "https://ordery.tn"
       }
     }
   },

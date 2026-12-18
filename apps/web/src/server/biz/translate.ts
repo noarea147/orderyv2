@@ -2,8 +2,8 @@
  * "Auto-translate" of a whole menu: fills missing ar / en section and item names, descriptions,
  * variant and option names and option group names from French.
  */
-import { itemSearchText, prisma, readTranslations } from '@tawla/db';
-import type { Locale } from '@tawla/shared';
+import { itemSearchText, prisma, readTranslations } from '@ordery/db';
+import type { Locale } from '@ordery/shared';
 import { translateTexts } from './ai';
 import { touchVenueMenu } from './common';
 

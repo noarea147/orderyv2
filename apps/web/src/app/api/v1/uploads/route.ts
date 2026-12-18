@@ -1,4 +1,4 @@
-import { IMAGE_MAX_BYTES, imageVariantsSchema, uploadKindSchema } from '@tawla/shared';
+import { IMAGE_MAX_BYTES, imageVariantsSchema, uploadKindSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { ApiError, RATE_LIMITS, route } from '@/server/api';
 import { saveImage } from '@/server/images';

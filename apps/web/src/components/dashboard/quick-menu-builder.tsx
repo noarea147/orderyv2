@@ -1,8 +1,8 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { formatTND, type Locale } from '@tawla/shared';
-import { Button, FormField, Input, MoneyInput, NativeSelect, Skeleton } from '@tawla/ui';
+import { formatTND, type Locale } from '@ordery/shared';
+import { Button, FormField, Input, MoneyInput, NativeSelect, Skeleton } from '@ordery/ui';
 import { Plus } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';

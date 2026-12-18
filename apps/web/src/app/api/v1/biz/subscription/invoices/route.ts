@@ -1,4 +1,4 @@
-import { idSchema, paginationQuerySchema } from '@tawla/shared';
+import { idSchema, paginationQuerySchema } from '@ordery/shared';
 import { route } from '@/server/api';
 import { listInvoices, resolveBusiness } from '@/server/billing/service';
 

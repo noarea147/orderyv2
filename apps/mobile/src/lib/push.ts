@@ -1,3 +1,4 @@
+import { isRunningInExpoGo } from 'expo';
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
@@ -22,26 +23,32 @@ export function configureNotificationHandler(): void {
       shouldSetBadge: false,
     }),
   });
-  if (Platform.OS === 'android') {
+  if (Platform.OS === 'android' && !isRunningInExpoGo()) {
     void Notifications.setNotificationChannelAsync('default', {
       name: 'Ordery',
       importance: Notifications.AndroidImportance.HIGH,
-      lightColor: '#A5411D',
+      lightColor: '#FA6310',
     });
     void Notifications.setNotificationChannelAsync('orders', {
       name: 'Orders',
       importance: Notifications.AndroidImportance.MAX,
       vibrationPattern: [0, 250, 150, 250],
-      lightColor: '#A5411D',
+      lightColor: '#FA6310',
     });
   }
+}
+
+/** Android emulators with Google Play services can receive Expo push notifications. */
+export function canRegisterPush(platform: typeof Platform.OS, isDevice: boolean): boolean {
+  return platform === 'android' || isDevice;
 }
 
 /**
  * Registers the Expo push token with `POST /push-tokens` when notifications are allowed. With
  * `askPermission` the system question is shown first if it was never answered: call it at a moment
  * that explains itself (order placed, venue followed). Guests are asked too, for the local "order
- * ready" alert, but have no token to register. Returns null on simulators, on web and when declined.
+ * ready" alert, but have no token to register. Returns null on unsupported simulators, on web and
+ * when declined.
  */
 export async function registerForPush(askPermission = false): Promise<string | null> {
   if (Platform.OS === 'web') return null;
@@ -51,7 +58,7 @@ export async function registerForPush(askPermission = false): Promise<string | n
     if (!granted && askPermission && current.canAskAgain) {
       granted = (await Notifications.requestPermissionsAsync()).granted;
     }
-    if (!granted || !Device.isDevice || !authToken()) return null;
+    if (!granted || !canRegisterPush(Platform.OS, Device.isDevice) || !authToken()) return null;
     const projectId =
       (Constants.expoConfig?.extra as { eas?: { projectId?: string } } | undefined)?.eas
         ?.projectId ?? Constants.easConfig?.projectId;

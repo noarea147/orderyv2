@@ -2,7 +2,7 @@
  * Public venue profile (`GET /venues/:slug`) and menu (`GET /venues/:slug/menu`).
  * Draft / suspended venues are visible only to their owner, staff and admins (dashboard preview).
  */
-import { prisma, readImage, readTranslations, type Prisma } from '@tawla/db';
+import { prisma, readImage, readTranslations, type Prisma } from '@ordery/db';
 import {
   hasFeature,
   isMenuActive,
@@ -13,7 +13,7 @@ import {
   type PlanCode,
   type VenueDetail,
   type VenueMenuResponse,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import type { AuthContext } from '../auth/context';
 import { ApiError } from '../errors';
 import { CARD_SELECT, showBrandingOf, toCard } from './cards';

@@ -1,4 +1,4 @@
-import { slugSchema, venueMenuResponseSchema } from '@tawla/shared';
+import { slugSchema, venueMenuResponseSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { route } from '@/server/api';
 import { requestLocale } from '@/server/public/context';

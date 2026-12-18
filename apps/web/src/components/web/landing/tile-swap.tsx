@@ -1,10 +1,10 @@
 /**
  * Animated physical-menu board for the landing page. The tiles and the swap list come from the real
- * `priceToTiles` / `swapGuideDiff` of `@tawla/shared`, so the illustration is exactly what the Swap
+ * `priceToTiles` / `swapGuideDiff` of `@ordery/shared`, so the illustration is exactly what the Swap
  * Guide tells an owner. Pure CSS animation (no JS), static under `prefers-reduced-motion`.
  */
-import { computeSlotWidth, priceToTiles, swapGuideDiff } from '@tawla/shared';
-import { cn } from '@tawla/ui';
+import { computeSlotWidth, priceToTiles, swapGuideDiff } from '@ordery/shared';
+import { cn } from '@ordery/ui';
 import styles from './tile-swap.module.css';
 
 export interface TileSwapRow {

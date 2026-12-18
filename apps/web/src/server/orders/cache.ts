@@ -5,8 +5,8 @@
  * `revalidateVenueMenu()` — is visible on the next request. `revalidateVenueMenu()` drops the
  * entries right away (call it after menu changes when you can).
  */
-import { prisma } from '@tawla/db';
-import { isMenuActive, type Locale, type TimeHM, type VenueMenuResponse } from '@tawla/shared';
+import { prisma } from '@ordery/db';
+import { isMenuActive, type Locale, type TimeHM, type VenueMenuResponse } from '@ordery/shared';
 import { revalidateTag, unstable_cache } from 'next/cache';
 import { log } from '../logger';
 import { getVenueMenu } from '../public/venue';

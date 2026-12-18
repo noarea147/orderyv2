@@ -1,5 +1,5 @@
-import { hasDashboardAccess } from '@tawla/shared';
-import { Button } from '@tawla/ui';
+import { hasDashboardAccess } from '@ordery/shared';
+import { Button } from '@ordery/ui';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { LanguageSwitcher } from '@/components/language-switcher';
@@ -21,8 +21,8 @@ export async function SiteHeader() {
   const links = SITE_NAV.map((item) => ({ href: item.href, label: t(item.key) }));
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75">
-      <div className="container flex h-16 items-center gap-3">
+    <header className="sticky top-0 z-40 border-b border-black/5 bg-white/95 backdrop-blur">
+      <div className="container flex h-[4.5rem] items-center gap-3">
         <SiteMobileNav
           links={links}
           menuLabel={t('home')}

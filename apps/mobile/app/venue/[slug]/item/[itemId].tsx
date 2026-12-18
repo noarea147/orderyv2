@@ -1,4 +1,4 @@
-import { ALLERGEN_LABELS, type Allergen, ORDER_MAX_QTY_PER_ITEM, labelOf, optionGroupName, optionGroups, pickTranslation } from '@tawla/shared';
+import { ALLERGEN_LABELS, type Allergen, ORDER_MAX_QTY_PER_ITEM, labelOf, optionGroupName, optionGroups, pickTranslation } from '@ordery/shared';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
@@ -11,7 +11,7 @@ import { Icon } from '@/components/Icon';
 import { Text } from '@/components/Text';
 import { EmptyState, IconButton, Pill, Skeleton } from '@/components/ui';
 import { track } from '@/lib/analytics';
-import { lineTotal } from '@tawla/shared';
+import { lineTotal } from '@ordery/shared';
 import { addLine, cartStore, unitPrice, useCart } from '@/lib/cart';
 import { absoluteUrl } from '@/lib/config';
 import { money, tagLabel } from '@/lib/format';

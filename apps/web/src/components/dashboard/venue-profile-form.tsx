@@ -7,8 +7,8 @@ import {
   venueCreateSchema,
   type GovernorateCode,
   type Locale,
-} from '@tawla/shared';
-import { FormField, Input, NativeSelect, Textarea } from '@tawla/ui';
+} from '@ordery/shared';
+import { FormField, Input, NativeSelect, Textarea } from '@ordery/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 import { DEFAULT_CATALOG, catalogOptions } from '@/lib/catalog';

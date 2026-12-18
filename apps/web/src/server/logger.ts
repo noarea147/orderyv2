@@ -2,14 +2,14 @@ import pino, { type Logger } from 'pino';
 import { currentRequest } from './context';
 import { env } from './env';
 
-const globalForLogger = globalThis as typeof globalThis & { __tawlaLogger?: Logger };
+const globalForLogger = globalThis as typeof globalThis & { __orderyLogger?: Logger };
 
 /** Root structured logger (JSON lines on stdout; pipe through `pino-pretty` locally if you like). */
 export const logger: Logger =
-  globalForLogger.__tawlaLogger ??
+  globalForLogger.__orderyLogger ??
   pino({
     level: process.env.VITEST ? 'silent' : env.logLevel,
-    base: { app: 'tawla-web' },
+    base: { app: 'ordery-web' },
     timestamp: pino.stdTimeFunctions.isoTime,
     redact: {
       paths: [
@@ -25,7 +25,7 @@ export const logger: Logger =
       censor: '[redacted]',
     },
   });
-globalForLogger.__tawlaLogger = logger;
+globalForLogger.__orderyLogger = logger;
 
 /** Logger of the current request (carries `requestId`), or the root logger outside a request. */
 export function log(): Logger {

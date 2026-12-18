@@ -1,4 +1,4 @@
-import { paymentStatusSchema, physicalMenuStatusSchema } from '@tawla/shared';
+import { paymentStatusSchema, physicalMenuStatusSchema } from '@ordery/shared';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { requireRole } from '@/server/auth/session';

@@ -9,7 +9,7 @@ import {
   type Locale,
   type OrderStatus,
   type ReorderResponse,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import {
   Badge,
   Button,
@@ -22,7 +22,7 @@ import {
   buttonVariants,
   cn,
   toast,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { Check, ChefHat, CircleX, Clock, PartyPopper, Radio, ShoppingBag, UtensilsCrossed } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';

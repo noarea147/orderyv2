@@ -6,7 +6,7 @@
  * 10 minutes → `flagged` (`burst`). The venue's `avgRating` / `reviewCount` (visible reviews only)
  * are recomputed in the same transaction as every change.
  */
-import { prisma, readImageList, type Prisma, type ReviewStatus } from '@tawla/db';
+import { prisma, readImageList, type Prisma, type ReviewStatus } from '@ordery/db';
 import {
   REVIEW_BURST_LIMIT,
   REVIEW_BURST_WINDOW_MINUTES,
@@ -19,7 +19,7 @@ import {
   type ReviewListQuery,
   type ReviewSummary,
   type ReviewUpsertInput,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import type { AuthContext } from '../auth/context';
 import { ApiError } from '../errors';
 import { log } from '../logger';

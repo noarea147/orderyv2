@@ -1,7 +1,7 @@
 'use client';
 
-import { passwordSchema } from '@tawla/shared';
-import { Button, FormError, FormField, Input } from '@tawla/ui';
+import { passwordSchema } from '@ordery/shared';
+import { Button, FormError, FormField, Input } from '@ordery/ui';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';

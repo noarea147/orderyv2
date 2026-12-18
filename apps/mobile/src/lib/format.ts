@@ -15,7 +15,7 @@ import {
   formatTND,
   labelOf,
   priceLevelSymbols,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import type { TFunction } from 'i18next';
 
 export function money(millimes: number, locale: string): string {

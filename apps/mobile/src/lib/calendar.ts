@@ -1,4 +1,4 @@
-import type { EventDto } from '@tawla/shared';
+import type { EventDto } from '@ordery/shared';
 import * as Calendar from 'expo-calendar/legacy';
 import { Platform } from 'react-native';
 

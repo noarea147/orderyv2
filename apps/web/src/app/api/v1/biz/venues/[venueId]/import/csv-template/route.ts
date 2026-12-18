@@ -1,4 +1,4 @@
-import { idSchema } from '@tawla/shared';
+import { idSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { requireVenueAccess, route } from '@/server/api';
 import { csvTemplate } from '@/server/biz/import';
@@ -16,7 +16,7 @@ export const GET = route({
     return new Response(csvTemplate(), {
       headers: {
         'content-type': 'text/csv; charset=utf-8',
-        'content-disposition': 'attachment; filename="tawla-menu-template.csv"',
+        'content-disposition': 'attachment; filename="ordery-menu-template.csv"',
         'cache-control': 'private, max-age=3600',
       },
     });

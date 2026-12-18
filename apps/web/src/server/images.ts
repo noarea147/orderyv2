@@ -3,7 +3,7 @@
  * WebP renditions — thumb 200, card 600, full 1400 px wide.
  */
 import { randomBytes } from 'node:crypto';
-import { IMAGE_MAX_BYTES, IMAGE_SIZES, type ImageVariants } from '@tawla/shared';
+import { IMAGE_MAX_BYTES, IMAGE_SIZES, type ImageVariants } from '@ordery/shared';
 import { ApiError } from './errors';
 import { getStorage, type Storage } from './storage';
 

@@ -4,7 +4,7 @@
  * limits) and re-priced; what differs from the original order is reported so the customer is told.
  * Nothing is written: the customer still reviews the cart and checks out through `POST /orders`.
  */
-import { prisma, readOrderOptions, readTranslations } from '@tawla/db';
+import { prisma, readOrderOptions, readTranslations } from '@ordery/db';
 import {
   ORDER_MAX_QTY_PER_ITEM,
   isMenuActive,
@@ -15,7 +15,7 @@ import {
   type ReorderResponse,
   type TimeHM,
   type Translations,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import { ApiError } from '../errors';
 import { loadCatalog } from './create';
 import type { OrderRow } from './dto';

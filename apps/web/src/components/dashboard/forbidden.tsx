@@ -1,4 +1,4 @@
-import { EmptyState } from '@tawla/ui';
+import { EmptyState } from '@ordery/ui';
 import { Lock } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 

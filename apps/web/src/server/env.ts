@@ -78,7 +78,7 @@ export const env = {
     return {
       endpoint: str('S3_ENDPOINT'),
       region: str('S3_REGION', 'auto'),
-      bucket: str('S3_BUCKET', 'tawla'),
+      bucket: str('S3_BUCKET', 'ordery'),
       accessKeyId: str('S3_ACCESS_KEY_ID'),
       secretAccessKey: str('S3_SECRET_ACCESS_KEY'),
       forcePathStyle: bool('S3_FORCE_PATH_STYLE', true),
@@ -182,7 +182,7 @@ export const env = {
   get anthropicApiKey(): string {
     return str('ANTHROPIC_API_KEY');
   },
-  /** Time mocking (`x-tawla-now` header / `TEST_NOW`): never in production unless `E2E=1`. */
+  /** Time mocking (`x-ordery-now` header / `TEST_NOW`): never in production unless `E2E=1`. */
   get timeMockAllowed(): boolean {
     if (process.env.E2E === '1') return true;
     if (process.env.NODE_ENV === 'production') return false;
@@ -209,7 +209,7 @@ const DEV_SECRETS = new Set([DEV_AUTH_SECRET, 'dev-konnect-webhook-secret', 'dev
  */
 export function productionConfigProblems(source: NodeJS.ProcessEnv = process.env): string[] {
   if (source.NODE_ENV !== 'production' || source.E2E === '1') return [];
-  // A local production build (`pnpm --filter @tawla/web start`, smoke crawl) is not a deployment:
+  // A local production build (`pnpm --filter @ordery/web start`, smoke crawl) is not a deployment:
   // its public URL is explicitly localhost. Mock payments stay off there anyway (`paymentMock`).
   const appUrl = source.NEXT_PUBLIC_APP_URL;
   if (appUrl && isLocalUrl(appUrl)) return [];

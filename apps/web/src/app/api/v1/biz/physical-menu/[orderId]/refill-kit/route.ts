@@ -1,4 +1,4 @@
-import { idSchema, refillKitSchema, toLocale } from '@tawla/shared';
+import { idSchema, refillKitSchema, toLocale } from '@ordery/shared';
 import { z } from 'zod';
 import { RATE_LIMITS, route } from '@/server/api';
 import { orderRefillKit } from '@/server/physical-menu/swap';

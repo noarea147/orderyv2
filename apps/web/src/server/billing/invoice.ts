@@ -1,7 +1,7 @@
 /** PDF invoice of a platform payment (plan, boost, banner, physical menu). */
-import { prisma } from '@tawla/db';
-import { renderInvoicePdf } from '@tawla/pdf';
-import { APP_NAME, createTranslator, formatTunisianPhone, type Locale } from '@tawla/shared';
+import { prisma } from '@ordery/db';
+import { renderInvoicePdf } from '@ordery/pdf';
+import { APP_NAME, createTranslator, formatTunisianPhone, type Locale } from '@ordery/shared';
 import { hasInvoice, invoiceLabelText } from '@/lib/invoice-label';
 import type { AuthContext } from '../auth/context';
 import { env } from '../env';

@@ -10,6 +10,22 @@ import { i18n } from '@/lib/i18n';
 import { card } from './fixtures';
 
 const mockNativeMap = jest.fn((_props: object) => null);
+const mockLibreMap = jest.fn((_props: object) => null);
+const mockLibreMarker = jest.fn((_props: { onPress?: () => void }) => null);
+jest.mock('@maplibre/maplibre-react-native', () => {
+  return {
+    Map: (props: { children?: React.ReactNode }) => {
+      mockLibreMap(props);
+      return props.children ?? null;
+    },
+    Camera: () => null,
+    Marker: (props: { children?: React.ReactNode; onPress?: () => void }) => {
+      mockLibreMarker(props);
+      return props.children ?? null;
+    },
+    UserLocation: () => null,
+  };
+});
 jest.mock('react-native-maps', () => ({
   __esModule: true,
   default: (props: { children?: unknown }) => {
@@ -34,15 +50,18 @@ describe('maps in an Android build without a Google Maps key', () => {
     Platform.OS = os;
   });
 
-  it('lists the venues instead of mounting the native map, which would crash the app', async () => {
+  it('renders the no-key map and selects a venue when its pin is tapped', async () => {
+    const onSelect = jest.fn();
     await render(
       <I18nextProvider i18n={i18n}>
-        <VenueMap venues={[card()]} initialRegion={regionAround(36.8, 10.1)} onSelect={jest.fn()} />
+        <VenueMap venues={[card()]} initialRegion={regionAround(36.8, 10.1)} onSelect={onSelect} testID="fallback-map" />
         <MiniMap lat={36.8} lng={10.1} title="Café" />
       </I18nextProvider>,
     );
-    expect(screen.getByText('Café El Marsa')).toBeTruthy();
-    expect(screen.getByText(/map is not available/)).toBeTruthy();
+    expect(mockLibreMap).toHaveBeenCalledWith(expect.objectContaining({ testID: 'fallback-map' }));
+    expect(mockLibreMap.mock.calls[0]?.[0]).toHaveProperty('mapStyle', 'https://tiles.openfreemap.org/styles/liberty');
+    mockLibreMarker.mock.calls[0]?.[0].onPress?.();
+    expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ name: 'Café El Marsa' }));
     expect(mockNativeMap).not.toHaveBeenCalled();
   });
 });

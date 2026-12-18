@@ -1,6 +1,6 @@
 /** Physical menu templates: DTOs, layout parsing and the generated SVG previews. */
-import { prisma, type PhysicalMenuTemplate } from '@tawla/db';
-import type { PdfTemplate, SizeInput } from '@tawla/pdf';
+import { prisma, type PhysicalMenuTemplate } from '@ordery/db';
+import type { PdfTemplate, SizeInput } from '@ordery/pdf';
 import {
   PAPER_SIZES_MM,
   templateLayoutSchema,
@@ -8,7 +8,7 @@ import {
   type PhysicalMenuMaterial,
   type PhysicalMenuSize,
   type TemplateLayout,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import { ApiError } from '../errors';
 
 export interface TemplateDto {
@@ -68,7 +68,7 @@ export async function loadTemplate(id: string, options: { activeOnly?: boolean }
   return row;
 }
 
-/** `SizeInput` of `@tawla/pdf` for an order's size. */
+/** `SizeInput` of `@ordery/pdf` for an order's size. */
 export function sizeInputOf(size: string, customSizeMm: unknown): SizeInput {
   if (size === 'custom') {
     const c = customSizeMm as { width?: unknown; height?: unknown } | null | undefined;

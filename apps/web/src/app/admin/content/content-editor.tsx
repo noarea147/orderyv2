@@ -1,6 +1,6 @@
 'use client';
 
-import { GOVERNORATES, type Labels } from '@tawla/shared';
+import { GOVERNORATES, type Labels } from '@ordery/shared';
 import {
   Badge,
   Button,
@@ -28,7 +28,7 @@ import {
   TabsList,
   TabsTrigger,
   toast,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';

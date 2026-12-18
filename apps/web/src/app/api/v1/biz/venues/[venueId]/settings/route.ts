@@ -1,5 +1,5 @@
-import { prisma } from '@tawla/db';
-import { idSchema, venueSettingsSchema } from '@tawla/shared';
+import { prisma } from '@ordery/db';
+import { idSchema, venueSettingsSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { assertPlanFeature, audit, diffOf, requireVenueAccess, route } from '@/server/api';
 import { toSettingsDto } from '@/server/biz/venues';

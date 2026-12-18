@@ -1,7 +1,7 @@
 'use client';
 
-import { APP_NAME } from '@tawla/shared/constants';
-import { Button, FormError } from '@tawla/ui';
+import { APP_NAME } from '@ordery/shared/constants';
+import { Button, FormError } from '@ordery/ui';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';

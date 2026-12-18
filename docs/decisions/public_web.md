@@ -44,7 +44,5 @@
   `deleteAccount` (`server/public/account.ts`); change both together. Signed-in visitors delete there (inline
   confirmation step, then `DELETE /api/v1/me` with `{ confirm: true }`); signed-out visitors get
   `/login?next=/account/delete`. Owners of a business get the existing `owns_business` refusal.
-- **Support address**: no support/contact address existed under the new brand (the legal pages still say
-  `legal@tawla.tn`, from the old name), so the page uses `SUPPORT_EMAIL = 'support@ordery.app'`
-  (`packages/shared/src/constants/domain.ts`) for people who cannot sign in. The mailbox must exist before
-  the URL is given to Google Play; the legal pages' address should move to the same domain.
+- **Support address**. The account deletion and legal pages use `info@ordery.tn`.
+  Verify that the mailbox receives messages before submitting the deletion URL to Google Play.

@@ -2,7 +2,7 @@
  * Dashboard home ("today's snapshot") and small read models the dashboard UI needs that the
  * business API does not already expose: price history of an item and the physical-menu sync state.
  */
-import { prisma } from '@tawla/db';
+import { prisma } from '@ordery/db';
 import {
   ORDER_ACTIVE_STATUSES,
   PHYSICAL_MENU_SYNC_STATUSES,
@@ -10,8 +10,8 @@ import {
   localDayBounds,
   toLocalDate,
   type Actor,
-} from '@tawla/shared';
-import { can } from '@tawla/shared';
+} from '@ordery/shared';
+import { can } from '@ordery/shared';
 import { venueChecklist, type Checklist } from '@/server/biz/venues';
 import { ON_BOARD_WHERE } from '@/server/orders/dto';
 import { getBusinessPlan } from '@/server/plan';

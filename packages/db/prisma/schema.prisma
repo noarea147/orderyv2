@@ -1,12 +1,12 @@
-// Tawla — database schema (PostgreSQL 16).
+// Ordery — database schema (PostgreSQL 16).
 //
 // Conventions
 //   * Money is ALWAYS an Int in millimes (1 DT = 1000 millimes). Never Float/Decimal.
-//   * Timestamps are stored in UTC; opening-hours logic runs in Africa/Tunis (see @tawla/shared/time).
+//   * Timestamps are stored in UTC; opening-hours logic runs in Africa/Tunis (see @ordery/shared/time).
 //   * Translated text is Json `{ fr, ar?, en? }`; images are Json `{ thumb, card, full }`.
-//   * Enum values are the snake_case codes of @tawla/shared (a test keeps both in sync).
+//   * Enum values are the snake_case codes of @ordery/shared (a test keeps both in sync).
 //   * Catalog codes that the admin can extend (venue types, amenities, tags, allergens, governorates)
-//     are plain strings / string arrays validated by zod in @tawla/shared.
+//     are plain strings / string arrays validated by zod in @ordery/shared.
 
 generator client {
   provider               = "prisma-client"
@@ -235,6 +235,8 @@ enum PushPlatform {
 // ─────────────────────────────────────────────────────────────────────────────
 
 model User {
+  loyaltyPass LoyaltyPass?
+  loyaltyCards LoyaltyCard[]
   id                  String    @id @default(cuid())
   name                String
   email               String    @unique
@@ -358,7 +360,7 @@ model Plan {
   /// Translations `{ fr, ar, en }`.
   name                 Json
   priceMillimesMonthly Int
-  /// `PlanLimits` of @tawla/shared (read with `resolvePlanLimits`).
+  /// `PlanLimits` of @ordery/shared (read with `resolvePlanLimits`).
   limits               Json
   active               Boolean  @default(true)
   sortOrder            Int      @default(0)
@@ -417,6 +419,7 @@ model Subscription {
 }
 
 model Venue {
+  loyaltyProgram LoyaltyProgram?
   id                 String      @id @default(cuid())
   businessId         String
   slug               String      @unique
@@ -463,7 +466,7 @@ model Venue {
   themeColor                  String   @default("#0F766E")
   resetAvailabilityAtMidnight Boolean  @default(false)
 
-  /// Normalized `name neighborhood city` for text search (see `venueSearchText` in @tawla/db).
+  /// Normalized `name neighborhood city` for text search (see `venueSearchText` in @ordery/db).
   searchText String @default("")
 
   /// Last menu edit: "Menu last updated X days ago" + ranking recency.
@@ -661,7 +664,7 @@ model MenuItem {
   /// When it was last marked sold out (cleared when available); the midnight reset relies on it.
   soldOutAt     DateTime?
   order         Int      @default(0)
-  /// Normalized `fr ar en` names for item search (see `normalizeText` in @tawla/shared).
+  /// Normalized `fr ar en` names for item search (see `normalizeText` in @ordery/shared).
   searchText    String   @default("")
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
@@ -773,7 +776,7 @@ model Event {
   /// First occurrence.
   startsAt      DateTime
   endsAt        DateTime
-  /// Optional RFC 5545 RRULE (see @tawla/shared/rrule).
+  /// Optional RFC 5545 RRULE (see @ordery/shared/rrule).
   rrule         String?
   category      EventCategory
   priceMillimes Int?
@@ -1034,7 +1037,7 @@ model Boost {
   scopeKind      AreaScopeKind
   governorate    String
   neighborhood   String?
-  /// `areaScopeKey()` of @tawla/shared (`gov:tunis` / `hood:tunis:la marsa`): the cap bucket.
+  /// `areaScopeKey()` of @ordery/shared (`gov:tunis` / `hood:tunis:la marsa`): the cap bucket.
   scopeKey       String
   startsAt       DateTime
   endsAt         DateTime
@@ -1106,7 +1109,7 @@ model PhysicalMenuTemplate {
   materials         String[]
   basePriceMillimes Int
   previewImage      String?
-  /// `TemplateLayout` of @tawla/shared: columns, capacity, orientation, tileMm, qr mode…
+  /// `TemplateLayout` of @ordery/shared: columns, capacity, orientation, tileMm, qr mode…
   layout            Json
   active            Boolean            @default(true)
   sortOrder         Int                @default(0)
@@ -1142,7 +1145,7 @@ model PhysicalMenuOrder {
   headroom        Boolean               @default(false)
   /// Snapshot of the slots at order time: `[{ slotIndex, itemId, variantId, label, printedMillimes, tiles }]`.
   digitSlots      Json                  @default("[]")
-  /// `DigitKit` of @tawla/shared (needed / spares / total) — for refill kits: the tiles ordered.
+  /// `DigitKit` of @ordery/shared (needed / spares / total) — for refill kits: the tiles ordered.
   digitKit        Json?
   /// Spare tiles the owner currently holds (`TileCounts`), decremented by "mark synced".
   spareInventory  Json?
@@ -1152,7 +1155,7 @@ model PhysicalMenuOrder {
   priceMillimes   Int
   /// `computePhysicalMenuPrice()` breakdown.
   priceBreakdown  Json?
-  /// `ShippingAddress` of @tawla/shared.
+  /// `ShippingAddress` of @ordery/shared.
   shippingAddress Json?
   paymentMethod   PaymentMethod?
   paymentStatus   PaymentStatus?
@@ -1191,7 +1194,7 @@ model PhysicalMenuSlot {
   /// Item (and variant) label at print time, translations `{ fr, ar, en }`.
   label               Json
   printedMillimes     Int
-  /// Tiles currently in the slot, e.g. `_4,500` (see @tawla/shared/physical-menu).
+  /// Tiles currently in the slot, e.g. `_4,500` (see @ordery/shared/physical-menu).
   currentTiles        String
   syncedAt            DateTime?
 
@@ -1261,7 +1264,7 @@ model AuditLog {
   @@index([actorId, createdAt])
 }
 
-/// Admin-editable key/value configuration (see `PLATFORM_CONFIG_KEYS` in @tawla/db).
+/// Admin-editable key/value configuration (see `PLATFORM_CONFIG_KEYS` in @ordery/db).
 /// One row per image stored by `POST /uploads`: who uploaded it. An image can only be attached to
 /// a record by its uploader (or a member of the same venue), and only such files are ever deleted.
 model Upload {
@@ -1282,7 +1285,7 @@ model PlatformConfig {
   updatedAt DateTime @updatedAt
 }
 
-/// Admin-editable neighborhood suggestions (seeded from @tawla/shared `NEIGHBORHOODS`).
+/// Admin-editable neighborhood suggestions (seeded from @ordery/shared `NEIGHBORHOODS`).
 model Neighborhood {
   id          String  @id @default(cuid())
   governorate String
@@ -1322,4 +1325,31 @@ model RateLimitBucket {
   updatedAt DateTime @updatedAt
 
   @@index([resetAt])
+}
+
+model LoyaltyProgram {
+  venueId String @id
+  visits Int
+  reward String
+  venue Venue @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  cards LoyaltyCard[]
+}
+
+model LoyaltyCard {
+  venueId String
+  userId String
+  balance Int @default(0)
+  program LoyaltyProgram @relation(fields: [venueId], references: [venueId], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([venueId, userId])
+  @@index([userId])
+}
+
+model LoyaltyPass {
+  userId String @id
+  token String @unique
+  expiresAt DateTime
+  result Json?
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

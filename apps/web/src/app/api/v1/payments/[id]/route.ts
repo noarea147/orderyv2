@@ -1,5 +1,5 @@
-import { prisma } from '@tawla/db';
-import { idSchema, paymentDtoSchema } from '@tawla/shared';
+import { prisma } from '@ordery/db';
+import { idSchema, paymentDtoSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { ApiError, route } from '@/server/api';
 import { assertPaymentAccess, reconcilePayment, toPaymentDto } from '@/server/payments';

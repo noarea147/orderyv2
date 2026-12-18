@@ -9,12 +9,17 @@ const config = getDefaultConfig(projectRoot);
 
 // Watch the whole repo so edits in packages/shared hot-reload.
 config.watchFolders = [workspaceRoot];
+// Generated web bundles are outside the mobile dependency graph.
+config.resolver.blockList = [
+  ...[].concat(config.resolver.blockList ?? []),
+  /[\\/]apps[\\/]web[\\/]\.next[^\\/]*([\\/]|$)/,
+];
 // Resolve from the app first, then the hoisted root node_modules.
 config.resolver.nodeModulesPaths = [
   path.resolve(projectRoot, 'node_modules'),
   path.resolve(workspaceRoot, 'node_modules'),
 ];
-// @tawla/shared is consumed as TypeScript source through its `exports` / `react-native` fields.
+// @ordery/shared is consumed as TypeScript source through its `exports` / `react-native` fields.
 config.resolver.unstable_enablePackageExports = true;
 
 module.exports = config;

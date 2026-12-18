@@ -1,4 +1,4 @@
-import type { QrContext } from '@tawla/shared';
+import type { QrContext } from '@ordery/shared';
 
 import { STORAGE_KEYS } from './storage';
 import { createStore, useStore } from './store';

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { ACCOUNTS, DEMO_VENUE, apiJson, baseUrl, mockNow, nowHeader, openInstant, originHeaders, signIn } from './support/flow';
 
 test('forgot password: link from the login page, email, new password, used once', async ({ page, browser }) => {
-  const email = `reset-${Date.now()}@tawla.test`;
+  const email = `reset-${Date.now()}@ordery.test`;
   const signUp = await page.request.post('/api/v1/auth/sign-up/email', {
     data: { name: 'Rania', email, password: 'old-password-1', locale: 'fr' },
     headers: originHeaders(),
@@ -52,7 +52,7 @@ test('order again from the QR order page: names in the customer language, change
 }) => {
   const at = await openInstant(request, DEMO_VENUE.slug);
   await mockNow(page.context(), at);
-  await page.context().addCookies([{ name: 'tawla_locale', value: 'en', url: baseUrl() }]);
+  await page.context().addCookies([{ name: 'ordery_locale', value: 'en', url: baseUrl() }]);
 
   const order = await apiJson<{ id: string; accessToken: string }>(request, 'POST', '/orders', {
     status: 201,
@@ -119,7 +119,7 @@ test('the venue form lists what the admin catalog holds', async ({ page, browser
   });
   try {
     await signIn(page, ACCOUNTS.owner1);
-    await page.context().addCookies([{ name: 'tawla_venue', value: DEMO_VENUE.id, url: baseUrl() }]);
+    await page.context().addCookies([{ name: 'ordery_venue', value: DEMO_VENUE.id, url: baseUrl() }]);
     await page.goto('/dashboard/settings');
     await expect(page.locator('datalist option[value="Quartier E2E"]')).toHaveCount(1);
   } finally {

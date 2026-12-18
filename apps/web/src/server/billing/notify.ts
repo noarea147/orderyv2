@@ -1,6 +1,6 @@
 /** Owner notifications of the growth area (boosts, banners, subscription), in the owner's locale. */
-import { prisma, type NotificationType } from '@tawla/db';
-import { createTranslator } from '@tawla/shared';
+import { prisma, type NotificationType } from '@ordery/db';
+import { createTranslator } from '@ordery/shared';
 import { env } from '../env';
 import { log } from '../logger';
 import { notify } from '../notifications';

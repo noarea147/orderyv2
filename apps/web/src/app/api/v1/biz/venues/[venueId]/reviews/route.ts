@@ -1,5 +1,5 @@
-import { prisma, type Prisma } from '@tawla/db';
-import { bizReviewListQuerySchema, idSchema, reviewStatusSchema } from '@tawla/shared';
+import { prisma, type Prisma } from '@ordery/db';
+import { bizReviewListQuerySchema, idSchema, reviewStatusSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { paginate, prismaCursor, requireVenueAccess, route } from '@/server/api';
 import { reviewInclude, toBizReviewDto } from '@/server/biz/reviews';

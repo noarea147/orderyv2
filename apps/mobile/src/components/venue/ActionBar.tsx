@@ -1,5 +1,5 @@
-import type { VenueDetail } from '@tawla/shared';
-import { directionsUrl } from '@tawla/shared';
+import type { VenueDetail } from '@ordery/shared';
+import { directionsUrl } from '@ordery/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Alert, Linking, Platform, Pressable, ScrollView, Share, StyleSheet } from 'react-native';

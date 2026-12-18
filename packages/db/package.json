@@ -1,5 +1,5 @@
 {
-  "name": "@tawla/db",
+  "name": "@ordery/db",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -33,7 +33,7 @@
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
-    "@tawla/shared": "workspace:*",
+    "@ordery/shared": "workspace:*",
     "pg": "^8.13.1"
   },
   "devDependencies": {

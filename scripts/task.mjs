@@ -6,7 +6,7 @@
  *
  * Turborepo ships a native binary. On Windows machines without the Microsoft Visual C++
  * runtime (vcruntime140.dll) it cannot start (exit code 0xC0000135). In that case — or when
- * TAWLA_NO_TURBO=1 — the same task runs with `pnpm -r`, which respects the dependency order
+ * ORDERY_NO_TURBO=1 — the same task runs with `pnpm -r`, which respects the dependency order
  * of the workspace (no caching, but identical results).
  */
 import { spawnSync } from 'node:child_process';
@@ -59,7 +59,7 @@ function run(command, args) {
   return res.status ?? 1;
 }
 
-const bin = process.env.TAWLA_NO_TURBO === '1' ? null : turboBin();
+const bin = process.env.ORDERY_NO_TURBO === '1' ? null : turboBin();
 if (bin && turboWorks(bin)) {
   const res = spawnSync(process.execPath, [bin, 'run', task, ...rest], {
     cwd: root,
@@ -68,9 +68,9 @@ if (bin && turboWorks(bin)) {
   process.exit(res.status ?? 1);
 }
 
-if (process.env.TAWLA_NO_TURBO !== '1') {
+if (process.env.ORDERY_NO_TURBO !== '1') {
   console.warn(
-    `[tawla] turbo is not usable on this machine (missing native runtime?) — running "${task}" with pnpm -r instead.`,
+    `[ordery] turbo is not usable on this machine (missing native runtime?) — running "${task}" with pnpm -r instead.`,
   );
 }
 const persistent = task === 'dev';

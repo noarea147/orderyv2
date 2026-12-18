@@ -3,8 +3,8 @@
  * keyed on a trusted client IP, abandoned online checkouts out of the stats, partial refunds,
  * local "today" for review visit dates, daily jobs scheduling, option group translations.
  */
-import { prisma } from '@tawla/db';
-import { SEED_MAIN_VENUE } from '@tawla/db/seed-constants';
+import { prisma } from '@ordery/db';
+import { SEED_MAIN_VENUE } from '@ordery/db/seed-constants';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { POST as createRoute } from '@/app/api/v1/orders/route';
 import { POST as unavailableRoute } from '@/app/api/v1/biz/orders/[orderId]/items/[orderItemId]/unavailable/route';
@@ -68,7 +68,7 @@ afterAll(() => {
 function place(paymentMethod: 'cash' | 'konnect', at = MORNING) {
   return call<OrderView & ErrorBody>(createRoute, '/api/v1/orders', {
     method: 'POST',
-    headers: { 'x-tawla-now': at, origin: ORIGIN },
+    headers: { 'x-ordery-now': at, origin: ORIGIN },
     body: {
       venueId: VENUE,
       type: 'dine_in',
@@ -83,7 +83,7 @@ function place(paymentMethod: 'cash' | 'konnect', at = MORNING) {
 describe('production configuration fails closed', () => {
   const prod = {
     NODE_ENV: 'production',
-    NEXT_PUBLIC_APP_URL: 'https://tawla.tn',
+    NEXT_PUBLIC_APP_URL: 'https://ordery.app',
   } as NodeJS.ProcessEnv;
 
   it('refuses dev secrets and mock payments in production, but not in dev or the e2e build', () => {
@@ -190,18 +190,18 @@ describe('client IP for rate limits', () => {
     }
   });
 
-  it('hands Better Auth the trusted IP only (a client-sent x-tawla-client-ip is replaced)', async () => {
+  it('hands Better Auth the trusted IP only (a client-sent x-ordery-client-ip is replaced)', async () => {
     const request = new Request(`${ORIGIN}/api/v1/auth/sign-in/email`, {
       method: 'POST',
       headers: {
         'x-forwarded-for': '6.6.6.6, 203.0.113.9',
-        'x-tawla-client-ip': '6.6.6.6',
+        'x-ordery-client-ip': '6.6.6.6',
         'content-type': 'application/json',
       },
       body: JSON.stringify({ a: 1 }),
     });
     const forwarded = withTrustedClientIp(request);
-    expect(forwarded.headers.get('x-tawla-client-ip')).toBe('203.0.113.9');
+    expect(forwarded.headers.get('x-ordery-client-ip')).toBe('203.0.113.9');
     expect(await forwarded.json()).toEqual({ a: 1 });
   });
 });

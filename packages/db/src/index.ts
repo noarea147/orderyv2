@@ -1,7 +1,7 @@
 /**
- * @tawla/db — Prisma client, generated types and small data helpers.
+ * @ordery/db — Prisma client, generated types and small data helpers.
  *
- *   import { prisma, Prisma, type Venue, OrderStatus } from '@tawla/db';
+ *   import { prisma, Prisma, type Venue, OrderStatus } from '@ordery/db';
  */
 export { prisma, createPrismaClient, PrismaClient, DEFAULT_DATABASE_URL } from './client';
 export type { CreatePrismaOptions } from './client';

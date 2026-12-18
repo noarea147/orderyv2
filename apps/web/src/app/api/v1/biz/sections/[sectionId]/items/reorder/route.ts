@@ -1,4 +1,4 @@
-import { idSchema, menuReorderSchema } from '@tawla/shared';
+import { idSchema, menuReorderSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { audit, route } from '@/server/api';
 import { requireAccessTo } from '@/server/biz/common';

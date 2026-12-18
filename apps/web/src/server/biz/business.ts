@@ -1,6 +1,6 @@
 /** Business DTO (dashboard). */
-import { readTranslations, type Business, type Plan, type Subscription } from '@tawla/db';
-import { resolvePlanLimits } from '@tawla/shared';
+import { readTranslations, type Business, type Plan, type Subscription } from '@ordery/db';
+import { resolvePlanLimits } from '@ordery/shared';
 
 export function toBusinessDto(
   business: Business & {

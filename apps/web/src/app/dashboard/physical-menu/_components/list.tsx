@@ -1,6 +1,6 @@
 'use client';
 
-import type { Locale } from '@tawla/shared';
+import type { Locale } from '@ordery/shared';
 import {
   Badge,
   Button,
@@ -11,7 +11,7 @@ import {
   Skeleton,
   buttonVariants,
   cn,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeftRight, FileText, Package, Plus } from 'lucide-react';
 import Link from 'next/link';

@@ -1,8 +1,8 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { EVENT_CATEGORY_LABELS, addDaysToLocalDate, formatTimeHM, labelOf, toLocalDate, type Locale } from '@tawla/shared';
-import { Badge, Button, ErrorState, Skeleton, Tabs, TabsList, TabsTrigger, cn } from '@tawla/ui';
+import { EVENT_CATEGORY_LABELS, addDaysToLocalDate, formatTimeHM, labelOf, toLocalDate, type Locale } from '@ordery/shared';
+import { Badge, Button, ErrorState, Skeleton, Tabs, TabsList, TabsTrigger, cn } from '@ordery/ui';
 import { ChevronLeft, ChevronRight, Moon } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';

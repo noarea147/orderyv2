@@ -1,4 +1,4 @@
-import { toLocalDate } from '@tawla/shared';
+import { toLocalDate } from '@ordery/shared';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { Forbidden } from '@/components/dashboard/forbidden';

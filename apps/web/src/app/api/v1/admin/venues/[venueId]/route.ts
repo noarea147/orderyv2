@@ -1,4 +1,4 @@
-import { adminVenueUpdateSchema, idSchema, venueUpdateSchema } from '@tawla/shared';
+import { adminVenueUpdateSchema, idSchema, venueUpdateSchema } from '@ordery/shared';
 import { z } from 'zod';
 import { authorize, route } from '@/server/api';
 import { adminVenueOverview, updateAdminVenue } from '@/server/admin/venues';

@@ -1,7 +1,7 @@
 'use client';
 
-import { emailSchema } from '@tawla/shared';
-import { Button, FormError, FormField, Input } from '@tawla/ui';
+import { emailSchema } from '@ordery/shared';
+import { Button, FormError, FormField, Input } from '@ordery/ui';
 import { useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 import { authClient } from '@/lib/auth-client';

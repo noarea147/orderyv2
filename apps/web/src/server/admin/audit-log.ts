@@ -1,5 +1,5 @@
 /** Audit log viewer (spec §10): filters by actor, action prefix, entity, entity id and date range. */
-import { prisma, type Prisma } from '@tawla/db';
+import { prisma, type Prisma } from '@ordery/db';
 import { decodeCursor, encodeCursor } from '../pagination';
 
 export interface AuditRow {

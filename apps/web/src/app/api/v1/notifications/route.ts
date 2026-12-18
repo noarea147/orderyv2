@@ -1,4 +1,4 @@
-import { notificationListQuerySchema } from '@tawla/shared';
+import { notificationListQuerySchema } from '@ordery/shared';
 import { route } from '@/server/api';
 import { listNotifications } from '@/server/public/inbox';
 

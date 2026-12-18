@@ -1,6 +1,6 @@
 /** Live sponsored banners for public feeds: `home_top` (home feed) and `search_inline` (search results). */
-import { type BannerPlacement, prisma, readImage } from '@tawla/db';
-import { scopeCoversLocation, type BannerDto } from '@tawla/shared';
+import { type BannerPlacement, prisma, readImage } from '@ordery/db';
+import { scopeCoversLocation, type BannerDto } from '@ordery/shared';
 import type { Area } from './context';
 
 /**

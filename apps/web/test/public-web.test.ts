@@ -2,8 +2,8 @@
  * Public web (`(site)` pages): JSON-LD builder, SEO listing params, explore query parsing.
  * Pure tests first, then the same builders against the seeded venue.
  */
-import { SEED_MAIN_VENUE } from '@tawla/db/seed-constants';
-import type { MenuDto, VenueDetail } from '@tawla/shared';
+import { SEED_MAIN_VENUE } from '@ordery/db/seed-constants';
+import type { MenuDto, VenueDetail } from '@ordery/shared';
 import { describe, expect, it } from 'vitest';
 import { normalizeExploreParams, toggleCsv, activeFilterCount } from '@/components/web/explore/params';
 import { getVenueDetail, getVenueMenu } from '@/server/public/venue';
@@ -25,7 +25,7 @@ import {
 } from '@/server/web/listing';
 
 const SEED_NOW = new Date('2026-11-18T09:30:00.000Z');
-const URL_BASE = 'https://tawla.tn/v/cafe-test';
+const URL_BASE = 'https://ordery.app/v/cafe-test';
 
 function venueFixture(overrides: Partial<VenueDetail> = {}): VenueDetail {
   return {
@@ -176,7 +176,7 @@ describe('JSON-LD builder', () => {
       aggregateRating: { '@type': 'AggregateRating', ratingValue: 4.4, reviewCount: 12, bestRating: 5 },
       sameAs: ['https://instagram.com/cafetest'],
     });
-    expect(doc.image).toEqual(['https://tawla.tn/c-1400.webp', 'https://img/p-1400']);
+    expect(doc.image).toEqual(['https://ordery.app/c-1400.webp', 'https://img/p-1400']);
     const menu = doc.hasMenu as { hasMenuSection: { name: string; hasMenuItem: Record<string, unknown>[] }[] };
     expect(menu.hasMenuSection[0]!.name).toBe('Cafés');
     expect(menu.hasMenuSection[0]!.hasMenuItem[0]).toMatchObject({
@@ -296,7 +296,7 @@ describe('with the seeded database', () => {
   it('builds the JSON-LD of the seeded main venue', async () => {
     const venue = await getVenueDetail(SEED_MAIN_VENUE.slug, { auth: null, now: SEED_NOW });
     const menu = await getVenueMenu(venue.id, { now: SEED_NOW, locale: 'fr', menuUpdatedAt: null });
-    const doc = buildVenueJsonLd({ venue, menus: menu.menus, url: `https://tawla.tn/v/${venue.slug}`, locale: 'fr' });
+    const doc = buildVenueJsonLd({ venue, menus: menu.menus, url: `https://ordery.app/v/${venue.slug}`, locale: 'fr' });
     expect(['CafeOrCoffeeShop', 'Restaurant', 'Bakery']).toContain(doc['@type']);
     expect(doc.name).toBe(venue.name);
     expect(Array.isArray(doc.openingHoursSpecification)).toBe(true);

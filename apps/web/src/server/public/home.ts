@@ -3,10 +3,10 @@
  *
  * banner (live sponsored `home_top` banner for the area) · featured (live `featured_home`
  * boosts covering the area, all flagged sponsored) · open now near you · events this week
- * (`event_highlight` boosts first) · top rated in the area (Bayesian average) · new on Tawla.
+ * (`event_highlight` boosts first) · top rated in the area (Bayesian average) · new on Ordery.
  * Sponsored placements served are counted as impressions server-side.
  */
-import { type Prisma, prisma } from '@tawla/db';
+import { type Prisma, prisma } from '@ordery/db';
 import {
   bayesianAverage,
   boundingBox,
@@ -17,7 +17,7 @@ import {
   type LatLng,
   type Locale,
   type VenueCard,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import { liveBanner } from './banners';
 import { boostsForArea, liveBoosts, recordImpressions } from './boosts';
 import { loadCardRows, toCard, type CardRow } from './cards';

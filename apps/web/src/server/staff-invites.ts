@@ -1,5 +1,5 @@
 /** Staff invitation lookup + acceptance (the invite link is `/invite/<token>`). */
-import { prisma, type StaffRole } from '@tawla/db';
+import { prisma, type StaffRole } from '@ordery/db';
 import type { AuthUser } from './auth/context';
 import { audit } from './audit';
 import { now as clockNow } from './clock';
@@ -12,7 +12,7 @@ export interface InviteInfo {
   state: InviteState;
   role: StaffRole;
   venue: { id: string; name: string; slug: string };
-  /** Masked recipient (`n•••@tawla.local`, `+216 •• ••• 456`), to show who it was meant for. */
+  /** Masked recipient (`n•••@ordery.local`, `+216 •• ••• 456`), to show who it was meant for. */
   recipient: string | null;
   expiresAt: string;
 }

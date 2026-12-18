@@ -1,6 +1,6 @@
 'use client';
 
-import { ORDER_BOARD_COLUMNS, orderItemName, type Locale, type OrderStatus } from '@tawla/shared';
+import { ORDER_BOARD_COLUMNS, orderItemName, type Locale, type OrderStatus } from '@ordery/shared';
 import {
   Button,
   Dialog,
@@ -17,7 +17,7 @@ import {
   Textarea,
   cn,
   toast,
-} from '@tawla/ui';
+} from '@ordery/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bell, BellOff, BellRing, Lock, Radio, ReceiptText, Volume2, VolumeX } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -31,6 +31,7 @@ import type { ServiceRequestDto } from '@/server/orders/service-requests';
 import { overdueOrders, useOrderAlerts, useReminder } from './alerts';
 import { formatMoney } from './format';
 import { OrderCard } from './order-card';
+import { Station } from './station';
 import type { OrdersScreenProps } from './orders-screen';
 
 const REASON_PRESETS = ['busy', 'closingSoon', 'outOfStock', 'kitchenClosed'] as const;
@@ -39,7 +40,7 @@ type BoardEvent =
   | { type?: string; order?: OrderView; at?: string }
   | { request?: ServiceRequestDto; at?: string };
 
-export function OrderBoard({ venueId, venueName, permissions, features }: OrdersScreenProps) {
+export function OrderBoard({ venueId, venueSlug, station, venueName, permissions, features }: OrdersScreenProps) {
   const t = useTranslations('dashboard.orders');
   const to = useTranslations('ordering.board');
   const tr = useTranslations();
@@ -55,6 +56,7 @@ export function OrderBoard({ venueId, venueName, permissions, features }: Orders
   const [unavailable, setUnavailable] = useState<{ order: OrderView; itemId: string } | null>(null);
   const unavailableLine = unavailable?.order.items.find((i) => i.id === unavailable.itemId);
   const known = useRef<Set<string> | null>(null);
+  const ready = useRef<Set<string> | null>(null);
   const knownRequests = useRef<Set<string> | null>(null);
 
   const board = useQuery({
@@ -88,23 +90,34 @@ export function OrderBoard({ venueId, venueName, permissions, features }: Orders
     (order: OrderView) => {
       highlight(order.id);
       const where = order.table ? t('table', { table: order.table.label }) : t('pickupFor', { name: order.customerName ?? '' });
-      alerts.alert(`${t('newOrder')} ${order.number}`, `${where} · ${formatMoney(order.totalMillimes, locale)}`);
+      alerts.alert(`${t('newOrder')} ${order.number}`, station === 'prep' ? venueName : `${where} · ${formatMoney(order.totalMillimes, locale)}`);
     },
-    [alerts, highlight, locale, t],
+    [alerts, highlight, locale, t, station, venueName],
   );
 
   const notifyRequest = useCallback(
     (request: ServiceRequestDto) => {
+      if (station === 'prep') return;
       const label = request.table?.label ?? '';
       alerts.alert(request.type === 'bill' ? to('billRequest', { table: label }) : to('waiterCall', { table: label }), venueName);
     },
-    [alerts, to, venueName],
+    [alerts, to, venueName, station],
   );
 
   // Orders and table calls that appear through polling (SSE down, or the event was published in
   // another server instance than the one holding our stream) also ring once.
   useEffect(() => {
     if (!board.data) return;
+    if (station === 'waiter') {
+      const current = board.data.orders.filter(o => o.status === 'ready' && o.table);
+      const previous = ready.current;
+      if (previous) for (const order of current) {
+        if (previous.has(order.id)) continue;
+        alerts.alert(t('columns.ready'), `${order.table?.label} · ${order.number}`);
+        if (alerts.soundOn) navigator.vibrate?.([150, 80, 150]);
+      }
+      ready.current = new Set(current.map(o => o.id));
+    }
     const ids = new Set(board.data.orders.map((o) => o.id));
     if (known.current) {
       for (const order of board.data.orders) {
@@ -119,7 +132,7 @@ export function OrderBoard({ venueId, venueName, permissions, features }: Orders
       }
     }
     knownRequests.current = requestIds;
-  }, [board.data, notifyNew, notifyRequest]);
+  }, [board.data, notifyNew, notifyRequest, station, alerts, t]);
 
   const upsertOrder = useCallback(
     (order: OrderView) => {
@@ -223,7 +236,7 @@ export function OrderBoard({ venueId, venueName, permissions, features }: Orders
       </div>
     );
   }
-  if (board.isError || !board.data) {
+  if (!board.data) {
     return <ErrorState title={tr('errors.generic')} action={<Button onClick={() => board.refetch()}>{tr('common.retry')}</Button>} />;
   }
 
@@ -235,7 +248,14 @@ export function OrderBoard({ venueId, venueName, permissions, features }: Orders
   return (
     <div className="space-y-4">
       <PendingTitle count={pendingCount} />
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl border bg-card p-4">
+      {board.isError && (
+        <div role="alert" className="flex items-center justify-between rounded-xl bg-warning/20 p-3">
+          {t('reconnecting')}
+          <Button variant="outline" onClick={() => board.refetch()}>{tr('common.retry')}</Button>
+        </div>
+      )}
+      <div className={cn("flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl border bg-card", station ? "p-2" : "p-4")}>
+        {!station && <>
         <ToggleRow
           id="accept-orders"
           label={t('acceptOrders')}
@@ -257,7 +277,8 @@ export function OrderBoard({ venueId, venueName, permissions, features }: Orders
           disabled={!permissions.settings || !data.settings.acceptOrders}
           onChange={(v) => updateSetting('acceptPickup', v)}
         />
-        <div className="ms-auto flex flex-wrap items-center gap-2">
+        </>}
+        <div className={cn("flex flex-wrap items-center gap-2", station ? "w-full justify-end [&>span]:me-auto" : "ms-auto")}>
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground" aria-live="polite">
             <Radio className={cn('size-3.5', stream === 'live' ? 'text-success' : 'text-warning')} aria-hidden />
             {stream === 'live' ? t('live') : t('reconnecting')}
@@ -278,10 +299,10 @@ export function OrderBoard({ venueId, venueName, permissions, features }: Orders
             </span>
           ) : null}
         </div>
-        <p className="w-full text-sm text-muted-foreground">
+        {!station && <p className="w-full text-sm text-muted-foreground">
           {to('today', { count: data.today.orders, revenue: formatMoney(data.today.revenueMillimes, locale) })}
           {!permissions.settings ? ` · ${to('settingsReadOnly')}` : ''}
-        </p>
+        </p>}
         {!data.settings.acceptOrders ? (
           <p className="w-full rounded-lg bg-warning/20 px-3 py-2 text-sm font-medium" role="status">
             {to('paused')}
@@ -289,7 +310,7 @@ export function OrderBoard({ venueId, venueName, permissions, features }: Orders
         ) : null}
       </div>
 
-      {data.serviceRequests.length > 0 ? (
+      {station !== 'prep' && data.serviceRequests.length > 0 ? (
         <section aria-labelledby="service-lane" className="rounded-2xl border border-secondary/30 bg-secondary/5 p-4">
           <h2 id="service-lane" className="mb-3 flex items-center gap-2 font-semibold">
             <BellRing className="size-4" aria-hidden />
@@ -320,7 +341,7 @@ export function OrderBoard({ venueId, venueName, permissions, features }: Orders
                     </p>
                   </div>
                   {request.status === 'open' ? (
-                    <Button type="button" size="sm" onClick={() => acknowledge(request)}>
+                    <Button type="button" size={station ? 'lg' : 'sm'} onClick={() => acknowledge(request)}>
                       {to('acknowledge')}
                     </Button>
                   ) : null}
@@ -331,7 +352,14 @@ export function OrderBoard({ venueId, venueName, permissions, features }: Orders
         </section>
       ) : null}
 
-      <div className="-mx-4 overflow-x-auto px-4 pb-2">
+      {station ? (
+        <Station mode={station} venueSlug={venueSlug} venueName={venueName} data={data} now={serverNow}
+          busy={busy} fresh={fresh} onStatus={setStatus}
+          onReject={(order, mode) => { setReason(''); setRejecting({ order, mode }); }}
+          onUnavailable={(order, itemId) => setUnavailable({ order, itemId })}
+          onMarkPaid={order => run(order.id, () => api.post<OrderView>(`/biz/orders/${order.id}/mark-paid`))}
+        />
+      ) : <div className="-mx-4 overflow-x-auto px-4 pb-2">
         <div className="grid auto-cols-[minmax(17rem,1fr)] grid-flow-col gap-4">
           {ORDER_BOARD_COLUMNS.map((column) => {
             const orders = data.orders
@@ -380,7 +408,7 @@ export function OrderBoard({ venueId, venueName, permissions, features }: Orders
             );
           })}
         </div>
-      </div>
+      </div>}
 
       <Dialog open={rejecting !== null} onOpenChange={(open) => !open && setRejecting(null)}>
         <DialogContent className="max-w-md">

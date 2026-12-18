@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge, Button, Card, CardContent, Checkbox, EmptyState, ErrorState, Input, Skeleton, StarRating, toast } from '@tawla/ui';
+import { Badge, Button, Card, CardContent, Checkbox, EmptyState, ErrorState, Input, Skeleton, StarRating, toast } from '@ordery/ui';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Flag, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';

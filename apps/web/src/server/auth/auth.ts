@@ -3,11 +3,12 @@
  * mobile app, admin plugin for the role / ban fields only: its endpoints are off, see
  * `ADMIN_PLUGIN_PATHS`). Mounted at `/api/v1/auth/*`.
  *
- * Cookies on web (`tawla.session_token`), `Authorization: Bearer <token>` on mobile: the token is
+ * Cookies on web (`ordery.session_token`), `Authorization: Bearer <token>` on mobile: the token is
  * returned in the `set-auth-token` response header of every sign-in.
  */
-import { prisma } from '@tawla/db';
-import { APP_NAME, createTranslator, formatTunisianPhone, toLocale } from '@tawla/shared';
+import { phoneEmail } from '@/server/auth/phone-email';
+import { prisma } from '@ordery/db';
+import { APP_NAME, createTranslator, formatTunisianPhone, toLocale } from '@ordery/shared';
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { nextCookies } from 'better-auth/next-js';
@@ -20,7 +21,7 @@ import { CLIENT_IP_FORWARD_HEADER } from '../rate-limit';
 import { recordDevOtp } from './dev-otp';
 
 export const AUTH_BASE_PATH = '/api/v1/auth';
-export const AUTH_COOKIE_PREFIX = 'tawla';
+export const AUTH_COOKIE_PREFIX = 'ordery';
 /** Page that receives `?token=` (or `?error=INVALID_TOKEN`) from the emailed link. */
 export const RESET_PASSWORD_PATH = '/reset-password';
 
@@ -54,7 +55,7 @@ function createAuth() {
     basePath: AUTH_BASE_PATH,
     secret: env.authSecret,
     database: prismaAdapter(prisma, { provider: 'postgresql' }),
-    trustedOrigins: [env.appUrl, ...env.trustedOrigins, 'tawla://', 'exp://'],
+    trustedOrigins: [env.appUrl, ...env.trustedOrigins, 'ordery://', 'exp://'],
     emailAndPassword: {
       enabled: true,
       minPasswordLength: 8,
@@ -127,7 +128,7 @@ function createAuth() {
         sendPasswordResetOTP: ({ phoneNumber: phone, code }) => sendOtp(phone, code, 'reset'),
         // Phone-only accounts: verified numbers that have no user yet get one.
         signUpOnVerification: {
-          getTempEmail: (phone) => `${phone.replace(/\D/g, '')}@phone.tawla.local`,
+          getTempEmail: phoneEmail,
           getTempName: (phone) => formatTunisianPhone(phone),
         },
       }),
@@ -140,11 +141,11 @@ function createAuth() {
 
 export type Auth = ReturnType<typeof createAuth>;
 
-const globalForAuth = globalThis as typeof globalThis & { __tawlaAuth?: Auth };
+const globalForAuth = globalThis as typeof globalThis & { __orderyAuth?: Auth };
 
 /** Process-wide instance (cached across hot reloads). */
-export const auth: Auth = globalForAuth.__tawlaAuth ?? createAuth();
-if (!env.isProduction) globalForAuth.__tawlaAuth = auth;
+export const auth: Auth = globalForAuth.__orderyAuth ?? createAuth();
+if (!env.isProduction) globalForAuth.__orderyAuth = auth;
 
 export type AuthSession = typeof auth.$Infer.Session;
 export type SessionUser = AuthSession['user'];

@@ -1,4 +1,4 @@
-# Local infrastructure for Tawla: Postgres 16, MinIO (S3-compatible storage) and Mailpit (SMTP catcher).
+# Local infrastructure for Ordery: Postgres 16, MinIO (S3-compatible storage) and Mailpit (SMTP catcher).
 #   docker compose up -d
 # Host ports are overridable when the defaults are taken: POSTGRES_PORT, MINIO_PORT, MINIO_CONSOLE_PORT,
 # MAILPIT_SMTP_PORT, MAILPIT_UI_PORT (e.g. `POSTGRES_PORT=55432 docker compose up -d`).
@@ -8,16 +8,16 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: tawla
-      POSTGRES_PASSWORD: tawla
-      POSTGRES_DB: tawla
+      POSTGRES_USER: ordery
+      POSTGRES_PASSWORD: ordery
+      POSTGRES_DB: ordery
       TZ: UTC
     ports:
       - '${POSTGRES_PORT:-5432}:5432'
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U tawla -d tawla']
+      test: ['CMD-SHELL', 'pg_isready -U ordery -d ordery']
       interval: 5s
       timeout: 3s
       retries: 20
@@ -31,8 +31,8 @@ services:
     restart: unless-stopped
     command: server /data --console-address ":9001"
     environment:
-      MINIO_ROOT_USER: tawla
-      MINIO_ROOT_PASSWORD: tawla-secret
+      MINIO_ROOT_USER: ordery
+      MINIO_ROOT_PASSWORD: ordery-secret
     ports:
       - '${MINIO_PORT:-9000}:9000'
       - '${MINIO_CONSOLE_PORT:-9001}:9001'
@@ -52,10 +52,10 @@ services:
         condition: service_healthy
     entrypoint: >
       /bin/sh -c "
-      mc alias set local http://minio:9000 tawla tawla-secret &&
-      mc mb --ignore-existing local/tawla &&
-      mc anonymous set download local/tawla &&
-      echo 'bucket tawla ready'
+      mc alias set local http://minio:9000 ordery ordery-secret &&
+      mc mb --ignore-existing local/ordery &&
+      mc anonymous set download local/ordery &&
+      echo 'bucket ordery ready'
       "
 
   mailpit:

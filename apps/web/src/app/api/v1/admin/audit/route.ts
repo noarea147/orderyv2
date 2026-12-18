@@ -1,4 +1,4 @@
-import { idSchema, paginationQuerySchema } from '@tawla/shared';
+import { idSchema, paginationQuerySchema } from '@ordery/shared';
 import { z } from 'zod';
 import { authorize, route } from '@/server/api';
 import { listAuditLog } from '@/server/admin/audit-log';

@@ -4,12 +4,12 @@ import {
   type PhysicalMenuFormat,
   type PhysicalMenuSize,
   type PriceSlotFormat,
-} from '@tawla/shared';
+} from '@ordery/shared';
 import { clamp, resolveSizeMm, type SizeInput, type SizeMm } from './units';
 
 /**
  * Template layout config (`PhysicalMenuTemplate.layout`). Structurally compatible with
- * `TemplateLayout` from `@tawla/shared` — pass the parsed JSON as is.
+ * `TemplateLayout` from `@ordery/shared` — pass the parsed JSON as is.
  */
 export interface PdfTemplateLayout {
   /** Maximum number of columns (fewer are used when a column could not hold a price slot + text). */

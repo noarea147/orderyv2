@@ -1,6 +1,6 @@
 'use client';
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@tawla/ui';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@ordery/ui';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { trackWeb } from '@/lib/web-analytics';
 
