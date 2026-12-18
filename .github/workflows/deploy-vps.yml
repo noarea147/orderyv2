@@ -36,84 +36,25 @@ jobs:
             exit 1
           fi
 
-      - name: Prepare SSH and release archive
+      - name: Deploy the checked-out commit
         env:
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
           VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
-        run: |
-          install -d -m 700 ~/.ssh
-          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          chmod 600 ~/.ssh/known_hosts
-          git archive --format=tar HEAD | gzip -9 > "$RUNNER_TEMP/ordery-release.tgz"
-
-      - name: Upload source and release on VPS
-        env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
-          VPS_SSH_PORT: ${{ vars.VPS_SSH_PORT }}
         run: |
           set -euo pipefail
-          port="${VPS_SSH_PORT:-22}"
-          target="$VPS_USER@$VPS_HOST"
-          release="${{ github.sha }}"
-          scp -P "$port" "$RUNNER_TEMP/ordery-release.tgz" "$target:/tmp/ordery-$release.tgz"
-          ssh -p "$port" "$target" "RELEASE='$release' bash -s" <<'REMOTE'
-          set -euo pipefail
-          app=/opt/ordery
-          release_dir="$app/releases/$RELEASE"
-          archive="/tmp/ordery-$RELEASE.tgz"
-          mkdir -p "$release_dir"
-          tar -xzf "$archive" -C "$release_dir"
-          rm -f "$archive"
+          umask 077
+          key="$RUNNER_TEMP/ordery_key"
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$VPS_SSH_KEY" > "$key"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > "$RUNNER_TEMP/ordery_hosts"
+          git archive --format=tar.gz "$GITHUB_SHA" | ssh -T -i "$key" \
+            -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$RUNNER_TEMP/ordery_hosts" \
+            "$VPS_USER@$VPS_HOST" "deploy $GITHUB_SHA"
 
-          test -f "$app/.env"
-          test -f "$app/db.env"
-          test -f "$app/database.env"
-          test -f "$app/web.env"
-          image="ordery-web:$RELEASE"
-          docker buildx build --builder ordery-build --load \
-            --build-arg NEXT_PUBLIC_APP_URL=https://ordery.tn \
-            --build-arg APP_VERSION="$RELEASE" \
-            -f "$release_dir/apps/web/Dockerfile" \
-            -t "$image" "$release_dir"
-
-          compose_backup="$app/compose.yml.previous"
-          cp "$app/compose.yml" "$compose_backup"
-          cp "$release_dir/deploy/compose.shared.yml" "$app/compose.yml"
-          previous="$(sed -n 's/^WEB_IMAGE=//p' "$app/.env" | tail -n 1)"
-          if grep -q '^WEB_IMAGE=' "$app/.env"; then
-            sed -i "s|^WEB_IMAGE=.*|WEB_IMAGE=$image|" "$app/.env"
-          else
-            printf '\nWEB_IMAGE=%s\n' "$image" >> "$app/.env"
-          fi
-
-          rollback() {
-            echo 'Release health check failed. Restoring the previous image and compose file.' >&2
-            cp "$compose_backup" "$app/compose.yml"
-            if [ -n "$previous" ]; then
-              sed -i "s|^WEB_IMAGE=.*|WEB_IMAGE=$previous|" "$app/.env"
-            else
-              sed -i '/^WEB_IMAGE=/d' "$app/.env"
-            fi
-            (cd "$app" && docker compose up -d web) || true
-          }
-
-          if ! (cd "$app" && docker compose config -q && docker compose up -d web); then
-            rollback
-            exit 1
-          fi
-          for attempt in $(seq 1 30); do
-            if curl -fsS http://127.0.0.1:3220/api/health >/dev/null; then
-              echo "Ordery release $RELEASE is healthy on the VPS."
-              exit 0
-            fi
-            sleep 10
-          done
-          rollback
-          exit 1
-          REMOTE
-
-      - name: Verify public health endpoint
-        run: curl --fail --retry 6 --retry-delay 10 --retry-all-errors https://ordery.tn/api/health
+      - name: Verify public release
+        run: |
+          curl --fail --retry 6 --retry-delay 10 --retry-all-errors https://ordery.tn/api/health |
+            jq -e --arg sha "$GITHUB_SHA" '.status == "ok" and .db == true and .version == $sha'
