@@ -2,17 +2,20 @@ import { APP_NAME } from '@ordery/shared/constants';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { Logo } from '@/components/logo';
+import { getAndroidAppUrl } from '@/lib/store-link';
 
 /** Footer of the public site: tagline, product links, legal links, INPDP mention. */
 export async function SiteFooter() {
   const t = await getTranslations();
   const year = new Date().getFullYear();
+  const androidUrl = getAndroidAppUrl();
   const columns = [
     {
       title: t('nav.explore'),
       links: [
         { href: '/explore', label: t('landing.findCta') },
         { href: '/#app', label: t('landing.downloadApp') },
+        { href: androidUrl, label: 'Google Play', external: true },
       ],
     },
     {
@@ -47,12 +50,15 @@ export async function SiteFooter() {
             <ul className="space-y-2">
               {column.links.map((link) => (
                 <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-                  >
-                    {link.label}
-                  </Link>
+                  {'external' in link && link.external ? (
+                    <a href={link.href} target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+                      {link.label}
+                    </a>
+                  ) : (
+                    <Link href={link.href} className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+                      {link.label}
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>

@@ -5,7 +5,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { QR_SCAN_HEADER } from '@/i18n/config';
-import { storeLinkFor } from '@/lib/store-link';
+import { getAndroidAppUrl, storeLinkFor } from '@/lib/store-link';
 import { trackEvent } from '@/server/analytics';
 import { getSession } from '@/server/auth/session';
 import { serverNow } from '@/server/clock';
@@ -111,7 +111,7 @@ export default async function QrMenuPage({ params }: Props) {
 
   const appUrl = storeLinkFor(requestHeaders.get('user-agent'), {
     ios: process.env.NEXT_PUBLIC_IOS_APP_URL || null,
-    android: process.env.NEXT_PUBLIC_ANDROID_APP_URL || null,
+    android: getAndroidAppUrl(),
   });
 
   return (

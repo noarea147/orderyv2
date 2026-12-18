@@ -14,12 +14,14 @@ export function SiteMobileNav({
   loginLabel,
   signupLabel,
   signedIn,
+  appDownloadUrl,
 }: {
   links: { href: string; label: string }[];
   menuLabel: string;
   loginLabel: string;
   signupLabel: string;
   signedIn: boolean;
+  appDownloadUrl: string;
 }) {
   const [open, setOpen] = useState(false);
   const t = useTranslations('common');
@@ -50,6 +52,11 @@ export function SiteMobileNav({
             </Link>
           ))}
         </nav>
+        <Button asChild variant="outline" className="mt-4">
+          <a href={appDownloadUrl} target="_blank" rel="noopener noreferrer">
+            Google Play
+          </a>
+        </Button>
         {signedIn ? null : (
           <div className="mt-auto grid gap-2">
             <Button asChild variant="outline">

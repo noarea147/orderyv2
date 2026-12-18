@@ -6,7 +6,7 @@ import { contrastOn } from '@/app/(qr)/q/_components/store';
 import { cartLineLabels } from '@/app/(qr)/q/_components/types';
 import { GET as appleAssociation } from '@/app/.well-known/apple-app-site-association/route';
 import { GET as assetLinks } from '@/app/.well-known/assetlinks.json/route';
-import { storeLinkFor } from '@/lib/store-link';
+import { getAndroidAppUrl, GOOGLE_PLAY_APP_URL, storeLinkFor } from '@/lib/store-link';
 import { estimateReadyBy } from '@/server/orders/dto';
 import { allowedLocale, qrTokenFromPath, qrVenueLanguages } from '@/server/public/qr-locale';
 
@@ -53,6 +53,16 @@ describe('QR menu languages (dashboard setting)', () => {
 });
 
 describe('QR menu details', () => {
+  it('uses the public Google Play listing when no deployment override is set', () => {
+    vi.stubEnv('NEXT_PUBLIC_ANDROID_APP_URL', '');
+    expect(getAndroidAppUrl()).toBe(GOOGLE_PLAY_APP_URL);
+  });
+
+  it('prefers a configured Google Play listing URL', () => {
+    vi.stubEnv('NEXT_PUBLIC_ANDROID_APP_URL', 'https://play.google.com/store/apps/details?id=example');
+    expect(getAndroidAppUrl()).toBe('https://play.google.com/store/apps/details?id=example');
+  });
+
   it('picks dark text on mid-luminance theme colours', () => {
     expect(contrastOn('#CA8A04')).toBe('#1c1917');
     expect(contrastOn('#0891B2')).toBe('#1c1917');

@@ -13,6 +13,14 @@ test('landing page renders in French with the public shell', async ({ page }) =>
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.getByRole('banner')).toBeVisible();
   await expect(page.getByRole('contentinfo')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Get Ordery on Google Play' })).toHaveAttribute(
+    'href',
+    'https://play.google.com/store/apps/details?id=com.ordery.app',
+  );
+  await expect(page.getByRole('link', { name: 'Google Play' }).first()).toHaveAttribute(
+    'href',
+    'https://play.google.com/store/apps/details?id=com.ordery.app',
+  );
 });
 
 test('the dashboard sends guests to the login page', async ({ page }) => {

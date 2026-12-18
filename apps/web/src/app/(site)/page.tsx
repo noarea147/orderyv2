@@ -33,6 +33,7 @@ import { serverNow } from '@/server/clock';
 import { homeFeed } from '@/server/public/home';
 import { listingCombos, listingPath } from '@/server/web/listing';
 import { pageLocale } from '@/server/web/site';
+import { getAndroidAppUrl } from '@/lib/store-link';
 
 export const dynamic = 'force-dynamic';
 
@@ -117,7 +118,7 @@ export default async function LandingPage() {
   const heroCards = feed.topRated.slice(0, 2);
   const areaLinks = combos.filter((c) => c.neighborhood && (c.type === 'cafe' || c.type === 'restaurant')).slice(0, 14);
   const iosUrl = process.env.NEXT_PUBLIC_IOS_APP_URL || null;
-  const androidUrl = process.env.NEXT_PUBLIC_ANDROID_APP_URL || null;
+  const androidUrl = getAndroidAppUrl();
 
   const features = [
     { icon: UtensilsCrossed, title: t('landing.featureMenuTitle'), body: t('landing.featureMenuBody') },
@@ -164,6 +165,12 @@ export default async function LandingPage() {
                 <span className="max-sm:sr-only">{t('common.search')}</span>
               </Button>
             </form>
+            <Button asChild variant="outline" size="lg" className="border-orange-300 bg-white/80 text-orange-950 hover:bg-white">
+              <a href={androidUrl} target="_blank" rel="noopener noreferrer">
+                <Smartphone className="size-5" aria-hidden="true" />
+                Google Play
+              </a>
+            </Button>
             <ul className="flex flex-wrap gap-2" aria-label={t('web.landing.quickCategories')}>
               {quick.map((c) => (
                 <li key={c.href}>

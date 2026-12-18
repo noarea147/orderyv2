@@ -6,6 +6,7 @@ import { LanguageSwitcher } from '@/components/language-switcher';
 import { Logo } from '@/components/logo';
 import { UserMenu } from '@/components/user-menu';
 import { getSession } from '@/server/auth/session';
+import { getAndroidAppUrl } from '@/lib/store-link';
 import { SiteMobileNav } from './site-mobile-nav';
 
 export const SITE_NAV = [
@@ -19,6 +20,7 @@ export async function SiteHeader() {
   const t = await getTranslations('nav');
   const { user, actor, isAdmin } = await getSession();
   const links = SITE_NAV.map((item) => ({ href: item.href, label: t(item.key) }));
+  const androidUrl = getAndroidAppUrl();
 
   return (
     <header className="sticky top-0 z-40 border-b border-black/5 bg-white/95 backdrop-blur">
@@ -29,6 +31,7 @@ export async function SiteHeader() {
           loginLabel={t('login')}
           signupLabel={t('signup')}
           signedIn={Boolean(user)}
+          appDownloadUrl={androidUrl}
         />
         <Logo />
         <nav aria-label={t('home')} className="ms-6 hidden items-center gap-1 md:flex">
@@ -44,6 +47,11 @@ export async function SiteHeader() {
         </nav>
         <div className="ms-auto flex items-center gap-1.5">
           <LanguageSwitcher />
+          <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex">
+            <a href={androidUrl} target="_blank" rel="noopener noreferrer" aria-label="Get Ordery on Google Play">
+              Google Play
+            </a>
+          </Button>
           {user ? (
             <UserMenu
               user={{ name: user.name, email: user.email, avatar: user.avatar }}
