@@ -1,9 +1,7 @@
 name: Deploy to VPS
 
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
+  push:
     branches: [main]
 
 concurrency:
@@ -15,13 +13,12 @@ permissions:
 
 jobs:
   deploy:
-    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ github.sha }}
 
       - name: Validate deployment secrets
         env:
@@ -60,7 +57,7 @@ jobs:
           set -euo pipefail
           port="${VPS_SSH_PORT:-22}"
           target="$VPS_USER@$VPS_HOST"
-          release="${{ github.event.workflow_run.head_sha }}"
+          release="${{ github.sha }}"
           scp -P "$port" "$RUNNER_TEMP/ordery-release.tgz" "$target:/tmp/ordery-$release.tgz"
           ssh -p "$port" "$target" "RELEASE='$release' bash -s" <<'REMOTE'
           set -euo pipefail
