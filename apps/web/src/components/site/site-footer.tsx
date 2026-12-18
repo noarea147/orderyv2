@@ -1,21 +1,22 @@
 import { APP_NAME } from '@ordery/shared/constants';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { Logo } from '@/components/logo';
 import { getAndroidAppUrl } from '@/lib/store-link';
+import { GooglePlayBadge } from './google-play-badge';
 
 /** Footer of the public site: tagline, product links, legal links, INPDP mention. */
 export async function SiteFooter() {
-  const t = await getTranslations();
+  const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
   const year = new Date().getFullYear();
   const androidUrl = getAndroidAppUrl();
+  const badgeLocale = locale === 'ar' ? 'ar' : locale === 'fr' ? 'fr' : 'en';
   const columns = [
     {
       title: t('nav.explore'),
       links: [
         { href: '/explore', label: t('landing.findCta') },
         { href: '/#app', label: t('landing.downloadApp') },
-        { href: androidUrl, label: 'Google Play', external: true },
       ],
     },
     {
@@ -43,6 +44,7 @@ export async function SiteFooter() {
         <div className="space-y-3">
           <Logo />
           <p className="max-w-xs text-sm text-muted-foreground">{t('common.tagline')}</p>
+          <GooglePlayBadge locale={badgeLocale} href={androidUrl} className="h-10 w-auto" />
         </div>
         {columns.map((column) => (
           <nav key={column.title} aria-label={column.title} className="space-y-3">
@@ -50,15 +52,9 @@ export async function SiteFooter() {
             <ul className="space-y-2">
               {column.links.map((link) => (
                 <li key={link.href}>
-                  {'external' in link && link.external ? (
-                    <a href={link.href} target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
-                      {link.label}
-                    </a>
-                  ) : (
-                    <Link href={link.href} className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
-                      {link.label}
-                    </Link>
-                  )}
+                  <Link href={link.href} className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+                    {link.label}
+                  </Link>
                 </li>
               ))}
             </ul>

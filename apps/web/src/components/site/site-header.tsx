@@ -1,12 +1,13 @@
 import { hasDashboardAccess } from '@ordery/shared';
 import { Button } from '@ordery/ui';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { Logo } from '@/components/logo';
 import { UserMenu } from '@/components/user-menu';
 import { getSession } from '@/server/auth/session';
 import { getAndroidAppUrl } from '@/lib/store-link';
+import { GooglePlayBadge } from './google-play-badge';
 import { SiteMobileNav } from './site-mobile-nav';
 
 export const SITE_NAV = [
@@ -17,10 +18,11 @@ export const SITE_NAV = [
 
 /** Header of the public site: brand, main links, language switcher, account. */
 export async function SiteHeader() {
-  const t = await getTranslations('nav');
+  const [t, locale] = await Promise.all([getTranslations('nav'), getLocale()]);
   const { user, actor, isAdmin } = await getSession();
   const links = SITE_NAV.map((item) => ({ href: item.href, label: t(item.key) }));
   const androidUrl = getAndroidAppUrl();
+  const badgeLocale = locale === 'ar' ? 'ar' : locale === 'fr' ? 'fr' : 'en';
 
   return (
     <header className="sticky top-0 z-40 border-b border-black/5 bg-white/95 backdrop-blur">
@@ -31,6 +33,7 @@ export async function SiteHeader() {
           loginLabel={t('login')}
           signupLabel={t('signup')}
           signedIn={Boolean(user)}
+          badgeLocale={badgeLocale}
           appDownloadUrl={androidUrl}
         />
         <Logo />
@@ -47,11 +50,7 @@ export async function SiteHeader() {
         </nav>
         <div className="ms-auto flex items-center gap-1.5">
           <LanguageSwitcher />
-          <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex">
-            <a href={androidUrl} target="_blank" rel="noopener noreferrer" aria-label="Get Ordery on Google Play">
-              Google Play
-            </a>
-          </Button>
+          <GooglePlayBadge locale={badgeLocale} href={androidUrl} className="h-9 w-auto" linkClassName="hidden sm:inline-flex" />
           {user ? (
             <UserMenu
               user={{ name: user.name, email: user.email, avatar: user.avatar }}

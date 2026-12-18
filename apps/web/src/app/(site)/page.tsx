@@ -34,6 +34,7 @@ import { homeFeed } from '@/server/public/home';
 import { listingCombos, listingPath } from '@/server/web/listing';
 import { pageLocale } from '@/server/web/site';
 import { getAndroidAppUrl } from '@/lib/store-link';
+import { GooglePlayBadge } from '@/components/site/google-play-badge';
 
 export const dynamic = 'force-dynamic';
 
@@ -165,12 +166,7 @@ export default async function LandingPage() {
                 <span className="max-sm:sr-only">{t('common.search')}</span>
               </Button>
             </form>
-            <Button asChild variant="outline" size="lg" className="border-orange-300 bg-white/80 text-orange-950 hover:bg-white">
-              <a href={androidUrl} target="_blank" rel="noopener noreferrer">
-                <Smartphone className="size-5" aria-hidden="true" />
-                Google Play
-              </a>
-            </Button>
+            <GooglePlayBadge locale={locale} href={androidUrl} className="h-12 w-auto" />
             <ul className="flex flex-wrap gap-2" aria-label={t('web.landing.quickCategories')}>
               {quick.map((c) => (
                 <li key={c.href}>
@@ -311,14 +307,7 @@ export default async function LandingPage() {
                     </a>
                   </Button>
                 ) : null}
-                {androidUrl ? (
-                  <Button asChild size="lg" variant="secondary">
-                    <a href={androidUrl} rel="noopener noreferrer">
-                      <Smartphone className="size-5" aria-hidden="true" />
-                      Google Play
-                    </a>
-                  </Button>
-                ) : null}
+                {androidUrl ? <GooglePlayBadge locale={locale} href={androidUrl} className="h-12 w-auto" /> : null}
                 {!iosUrl && !androidUrl ? (
                   <Badge className="bg-white/15 px-4 py-2 text-sm text-white">{t('web.landing.appSoon')}</Badge>
                 ) : null}

@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Logo } from '@/components/logo';
+import { GooglePlayBadge } from './google-play-badge';
 
 /** Hamburger + drawer with the public navigation (below the `md` breakpoint). */
 export function SiteMobileNav({
@@ -15,6 +16,7 @@ export function SiteMobileNav({
   signupLabel,
   signedIn,
   appDownloadUrl,
+  badgeLocale,
 }: {
   links: { href: string; label: string }[];
   menuLabel: string;
@@ -22,6 +24,7 @@ export function SiteMobileNav({
   signupLabel: string;
   signedIn: boolean;
   appDownloadUrl: string;
+  badgeLocale: 'en' | 'fr' | 'ar';
 }) {
   const [open, setOpen] = useState(false);
   const t = useTranslations('common');
@@ -52,11 +55,9 @@ export function SiteMobileNav({
             </Link>
           ))}
         </nav>
-        <Button asChild variant="outline" className="mt-4">
-          <a href={appDownloadUrl} target="_blank" rel="noopener noreferrer">
-            Google Play
-          </a>
-        </Button>
+        <div className="mt-4 flex justify-center">
+          <GooglePlayBadge locale={badgeLocale} href={appDownloadUrl} className="h-12 w-auto" />
+        </div>
         {signedIn ? null : (
           <div className="mt-auto grid gap-2">
             <Button asChild variant="outline">
