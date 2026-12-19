@@ -8,11 +8,22 @@ cd /opt/ordery
 exec 9>/run/ordery-deploy.lock
 flock -n 9
 image="ordery-web:$release"
-# Stream the Git archive directly into BuildKit. Keep the host compose file operator-controlled.
-docker buildx build --builder ordery-build --load \
-  --build-arg NEXT_PUBLIC_APP_URL=https://ordery.tn \
-  --build-arg APP_VERSION="$release" \
-  -f apps/web/Dockerfile -t "$image" -
+# Only load a single Docker archive tagged for this Ordery commit.
+archive=$(mktemp /opt/ordery/release.XXXXXXXX)
+trap 'rm -f "$archive"' EXIT
+gzip -dc > "$archive"
+python3 - "$archive" "$image" <<'PY'
+import json, sys, tarfile
+with tarfile.open(sys.argv[1], "r:") as tar:
+    if sum(m.name == "manifest.json" for m in tar) != 1:
+        sys.exit("Missing or ambiguous Docker manifest")
+    manifest = json.load(tar.extractfile("manifest.json"))
+    expected = sys.argv[2]
+    if len(manifest) != 1 or manifest[0]["RepoTags"] not in ([expected], ["docker.io/library/" + expected]):
+        sys.exit("Unexpected image name")
+PY
+docker load -i "$archive"
+docker image inspect "$image" >/dev/null
 previous=$(sed -n 's/^WEB_IMAGE=//p' .env | tail -1)
 [[ $previous =~ ^ordery-web:[a-f0-9]+$ ]] || exit 1
 rollback() {

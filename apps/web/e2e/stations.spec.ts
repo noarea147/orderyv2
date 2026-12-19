@@ -1,4 +1,4 @@
-﻿import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import {
   ACCOUNTS,
   DEMO_VENUE,
@@ -346,8 +346,12 @@ test.describe('Service stations', () => {
       await expect(card(p, note)).toContainText('Unavailable');
       await expect(card(p, note)).toContainText(/6[.,]400/);
       await ticket(p, note).getByText('Collect cash').click();
-      await expect(p.locator('#counter-receipt')).not.toContainText('Tunisian lemonade');
-      await p.keyboard.press('Escape');
+      const receipt = p.locator('#counter-receipt');
+      await expect(receipt).toBeVisible();
+      await expect(receipt).toContainText('Cappuccino');
+      await expect(receipt).not.toContainText('Tunisian lemonade');
+      await p.getByRole('dialog').filter({ has: receipt }).press('Escape');
+      await expect(receipt).toBeHidden();
     } finally {
       const restored = await p.request.post(
         '/api/v1/biz/venues/' + DEMO_VENUE.id + '/availability',

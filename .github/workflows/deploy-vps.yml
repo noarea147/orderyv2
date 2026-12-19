@@ -36,6 +36,19 @@ jobs:
             exit 1
           fi
 
+      - uses: docker/setup-buildx-action@v3
+      - name: Build production image on GitHub
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          tags: ordery-web:${{ github.sha }}
+          build-args: |
+            NEXT_PUBLIC_APP_URL=https://ordery.tn
+            APP_VERSION=${{ github.sha }}
+          cache-from: type=gha
+          outputs: type=docker,dest=${{ runner.temp }}/ordery.tar
+
       - name: Deploy the checked-out commit
         env:
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
@@ -49,7 +62,7 @@ jobs:
           trap 'rm -f "$key"' EXIT
           printf '%s\n' "$VPS_SSH_KEY" > "$key"
           printf '%s\n' "$VPS_KNOWN_HOSTS" > "$RUNNER_TEMP/ordery_hosts"
-          git archive --format=tar.gz "$GITHUB_SHA" | ssh -T -i "$key" \
+          gzip -1c "$RUNNER_TEMP/ordery.tar" | ssh -T -i "$key" \
             -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
             -o UserKnownHostsFile="$RUNNER_TEMP/ordery_hosts" \
             "$VPS_USER@$VPS_HOST" "deploy $GITHUB_SHA"
