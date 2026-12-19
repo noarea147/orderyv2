@@ -36,5 +36,5 @@ trap rollback ERR
 sed -i "s|^WEB_IMAGE=.*|WEB_IMAGE=$image|" .env
 docker compose config -q
 docker compose up -d --no-build --wait --wait-timeout 240 web
-curl -fsS --retry 5 --retry-all-errors http://127.0.0.1:3220/api/health | grep -F "$release"
+curl -fsS --retry 5 http://127.0.0.1:3220/api/health | grep -F "$release"
 trap - ERR
