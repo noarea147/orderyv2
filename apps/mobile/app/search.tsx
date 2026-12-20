@@ -1,4 +1,4 @@
-import { AMENITIES, AMENITY_LABELS, VENUE_TYPES, VENUE_TYPE_LABELS, DEFAULT_MAP_CENTER, labelOf, type VenueCard } from '@ordery/shared';
+import { AMENITIES, AMENITY_LABELS, VENUE_TYPES, VENUE_TYPE_LABELS, DEFAULT_MAP_CENTER, labelOf } from '@ordery/shared';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
   FlatList,
+  Keyboard,
   Modal,
   Pressable,
   ScrollView,
@@ -185,7 +186,7 @@ export default function SearchScreen() {
   const [text, setText] = useState(filters.q);
   const [showFilters, setShowFilters] = useState(false);
   const [mode, setMode] = useState<'list' | 'map'>('list');
-  const [selected, setSelected] = useState<VenueCard | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [recent, setRecent] = useState<string[]>([]);
   const q = useDebounced(text.trim(), 350);
 
@@ -227,6 +228,10 @@ export default function SearchScreen() {
     return (results.data?.pages ?? []).flatMap((p) => p.items).filter((v) => (seen.has(v.id) ? false : (seen.add(v.id), true)));
   }, [results.data]);
   const total = results.data?.pages[0]?.total ?? 0;
+  const selected = items.find((item) => item.id === selectedId);
+  useEffect(() => {
+    setSelectedId(null);
+  }, [searchParams]);
   const banner = results.data?.pages[0]?.banner ?? null;
   const count = activeFilterCount(filters);
   const center = loc.origin ?? DEFAULT_MAP_CENTER;
@@ -255,13 +260,23 @@ export default function SearchScreen() {
         ) : null}
       </View>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.toolbar}>
+      <ScrollView
+        testID="search-filters"
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        style={styles.filterStrip}
+        contentContainerStyle={styles.toolbar}
+      >
         <Chip
           testID="open-filters"
           icon="options-outline"
           label={count ? t('filters.active', { count }) : t('filters.title')}
           selected={count > 0}
-          onPress={() => setShowFilters(true)}
+          onPress={() => {
+            Keyboard.dismiss();
+            setShowFilters(true);
+          }}
         />
         <Chip
           label={t('filters.openNow')}
@@ -288,7 +303,11 @@ export default function SearchScreen() {
             <Pressable
               key={m}
               testID={`view-${m}`}
-              onPress={() => setMode(m)}
+              onPress={() => {
+                Keyboard.dismiss();
+                setSelectedId(null);
+                setMode(m);
+              }}
               accessibilityRole="tab"
               accessibilityState={{ selected: mode === m }}
               style={[styles.segmentItem, mode === m && styles.segmentActive]}
@@ -308,9 +327,24 @@ export default function SearchScreen() {
             venues={items}
             initialRegion={regionAround(center.lat, center.lng, 0.12)}
             selectedId={selected?.id}
-            onSelect={setSelected}
+            onSelect={(venue) => setSelectedId(venue?.id ?? null)}
           />
-          {selected ? <VenuePreviewSheet venue={selected} onClose={() => setSelected(null)} /> : null}
+          {results.isError || results.hasNextPage ? (
+            <View style={styles.mapAction} pointerEvents="box-none">
+              <Button
+                testID="map-results-action"
+                size="sm"
+                variant="outline"
+                loading={results.isFetching}
+                label={t(results.isError ? 'common.retry' : 'common.loadMore')}
+                onPress={() => {
+                  if (results.isError && !results.isFetchNextPageError) void results.refetch();
+                  else void results.fetchNextPage();
+                }}
+              />
+            </View>
+          ) : null}
+          {selected ? <VenuePreviewSheet venue={selected} onClose={() => setSelectedId(null)} /> : null}
         </View>
       ) : (
         <FlatList
@@ -408,7 +442,9 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   input: { flex: 1, minHeight: 48, fontSize: 16, color: colors.foreground },
-  toolbar: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: spacing.sm },
+  filterStrip: { flexGrow: 0, flexShrink: 0 },
+  mapAction: { position: 'absolute', top: spacing.sm, start: 0, end: 0, alignItems: 'center' },
+  toolbar: { alignItems: 'center', paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, gap: spacing.sm },
   summary: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
   segment: { flexDirection: 'row', backgroundColor: colors.muted, borderRadius: radius.pill, padding: 3 },
   segmentItem: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, minHeight: 36, borderRadius: radius.pill },

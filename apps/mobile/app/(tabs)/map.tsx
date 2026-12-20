@@ -1,6 +1,6 @@
 import { DEFAULT_MAP_CENTER, type VenueCard } from '@ordery/shared';
 import { useQuery } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -25,6 +25,7 @@ export default function MapScreen() {
   );
   const [searched, setSearched] = useState<MapRegion>(initial);
   const [current, setCurrent] = useState<MapRegion>(initial);
+  const interacted = useRef(false);
   const [selected, setSelected] = useState<VenueCard | null>(null);
 
   const bbox = regionToBbox(searched);
@@ -38,7 +39,11 @@ export default function MapScreen() {
   const moved = regionToBbox(current) !== bbox;
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.muted }}>
+    <View
+      testID="map-viewport"
+      style={{ flex: 1, backgroundColor: colors.muted }}
+      onTouchStart={() => { interacted.current = true; }}
+    >
       <VenueMap
         testID="venue-map"
         venues={query.data?.items ?? []}
@@ -46,7 +51,15 @@ export default function MapScreen() {
         recenterTarget={coords ?? origin ?? DEFAULT_MAP_CENTER}
         selectedId={selected?.id}
         onSelect={setSelected}
-        onRegionChange={setCurrent}
+        onRegionChange={(region) => {
+          // Native maps can emit several layout and camera events before the first gesture.
+          if (!interacted.current) {
+            if (Math.abs(region.latitude - initial.latitude) > 0.01 ||
+                Math.abs(region.longitude - initial.longitude) > 0.01) return;
+            setSearched(region);
+          }
+          setCurrent(region);
+        }}
         showsUserLocation={permission === 'granted'}
       />
       <SafeAreaView edges={['top']} style={styles.top} pointerEvents="box-none">
@@ -57,13 +70,18 @@ export default function MapScreen() {
             icon="refresh"
             size="sm"
             variant="outline"
-            onPress={() => setSearched(current)}
+            onPress={() => {
+              setSelected(null);
+              setSearched(current);
+            }}
             style={styles.areaButton}
           />
         ) : query.isFetching ? (
           <View style={styles.status}>
             <ActivityIndicator color={colors.primary} />
           </View>
+        ) : query.isError ? (
+          <Button label={t('common.retry')} onPress={() => void query.refetch()} size="sm" variant="outline" />
         ) : query.data ? (
           <View style={styles.status}>
             <Text weight="700" style={{ fontSize: 13 }}>
