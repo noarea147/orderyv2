@@ -43,6 +43,7 @@ export default function MapScreen() {
         testID="venue-map"
         venues={query.data?.items ?? []}
         initialRegion={initial}
+        recenterTarget={coords ?? origin ?? DEFAULT_MAP_CENTER}
         selectedId={selected?.id}
         onSelect={setSelected}
         onRegionChange={setCurrent}

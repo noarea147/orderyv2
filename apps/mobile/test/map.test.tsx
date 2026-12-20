@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { I18nextProvider } from 'react-i18next';
 import { Platform } from 'react-native';
 
+import { pinIcon } from '@/components/map/MapControls';
 import { MiniMap } from '@/components/map/MiniMap';
 import { VenueMap } from '@/components/map/VenueMap';
 import { regionAround } from '@/components/map/types';
@@ -9,6 +10,8 @@ import { i18n } from '@/lib/i18n';
 
 import { card } from './fixtures';
 
+const mockCamera = { easeTo: jest.fn(), zoomTo: jest.fn() };
+const mockNativeCamera = { animateCamera: jest.fn(), animateToRegion: jest.fn() };
 const mockNativeMap = jest.fn((_props: object) => null);
 const mockLibreMap = jest.fn((_props: object) => null);
 const mockLibreMarker = jest.fn((_props: { onPress?: () => void }) => null);
@@ -18,7 +21,10 @@ jest.mock('@maplibre/maplibre-react-native', () => {
       mockLibreMap(props);
       return props.children ?? null;
     },
-    Camera: () => null,
+    Camera: ({ ref }: { ref: React.Ref<typeof mockCamera> }) => {
+      jest.requireActual('react').useImperativeHandle(ref, () => mockCamera);
+      return null;
+    },
     Marker: (props: { children?: React.ReactNode; onPress?: () => void }) => {
       mockLibreMarker(props);
       return props.children ?? null;
@@ -28,7 +34,8 @@ jest.mock('@maplibre/maplibre-react-native', () => {
 });
 jest.mock('react-native-maps', () => ({
   __esModule: true,
-  default: (props: { children?: unknown }) => {
+  default: (props: { children?: unknown; ref: React.Ref<typeof mockNativeCamera> }) => {
+    jest.requireActual('react').useImperativeHandle(props.ref, () => mockNativeCamera);
     mockNativeMap(props);
     return props.children ?? null;
   },
@@ -91,4 +98,46 @@ describe('native map pins', () => {
     expect(mockNativeMap).toHaveBeenCalled();
     expect(screen.getAllByTestId('sponsored-badge')).toHaveLength(1);
   });
+});
+
+it.each(['android', 'ios'] as const)('recenters and zooms on %s after a pan', async (os) => {
+  const previous = Platform.OS;
+  Platform.OS = os;
+  try {
+    const props = {
+      initialRegion: regionAround(36.8, 10.1),
+      recenterTarget: { lat: 36.88, lng: 10.32 },
+      venues: [card()],
+      onSelect: jest.fn(),
+    };
+    const view = await render(<VenueMap {...props} />);
+    if (os === 'android') {
+      const map = mockLibreMap.mock.calls.at(-1)?.[0] as { onRegionDidChange: (event: object) => void };
+      map.onRegionDidChange({ nativeEvent: { zoom: 10, center: [10, 36], bounds: [9, 35, 11, 37] } });
+    } else {
+      const map = mockNativeMap.mock.calls.at(-1)?.[0] as { onRegionChangeComplete: (region: typeof props.initialRegion) => void };
+      await fireEvent.press(screen.getByTestId('map-zoom-in'));
+      expect(mockNativeCamera.animateToRegion).toHaveBeenCalledWith(regionAround(36.8, 10.1, 0.03), 250);
+      await act(() => map.onRegionChangeComplete(regionAround(36, 10)));
+    }
+    await fireEvent.press(screen.getByTestId('map-zoom-out'));
+    await fireEvent.press(screen.getByTestId('map-recenter'));
+    if (os === 'android') {
+      expect(mockCamera.zoomTo).toHaveBeenCalledWith(9, { duration: 250 });
+      expect(mockCamera.easeTo).toHaveBeenCalledWith({ center: [10.32, 36.88], duration: 400 });
+    } else {
+      expect(mockNativeCamera.animateToRegion).toHaveBeenLastCalledWith(regionAround(36, 10, 0.12), 250);
+      expect(mockNativeCamera.animateCamera).toHaveBeenCalledWith({ center: { latitude: 36.88, longitude: 10.32 } }, { duration: 400 });
+    }
+    await view.rerender(<VenueMap {...props} selectedId="v1" />);
+    expect(screen.queryByTestId('map-recenter')).toBeNull();
+  } finally {
+    Platform.OS = previous;
+  }
+});
+
+it('distinguishes venue types and keeps highlighted stars', () => {
+  expect(pinIcon(card())).toBe('cafe');
+  expect(pinIcon(card({ types: ['restaurant'] }))).toBe('restaurant');
+  expect(pinIcon(card({ types: ['restaurant'], highlightedPin: true }))).toBe('star');
 });

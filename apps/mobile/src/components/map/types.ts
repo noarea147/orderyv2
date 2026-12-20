@@ -10,6 +10,7 @@ export interface MapRegion {
 export interface VenueMapProps {
   venues: VenueCard[];
   initialRegion: MapRegion;
+  recenterTarget?: { lat: number; lng: number };
   selectedId?: string | null;
   onSelect: (venue: VenueCard | null) => void;
   /** Called when the user stops moving the map. */

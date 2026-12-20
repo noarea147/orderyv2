@@ -11,6 +11,7 @@ import { colors } from '@/theme';
 import { Icon } from '../Icon';
 import { Text } from '../Text';
 import { SponsoredBadge } from '../ui';
+import { MapControls, pinIcon } from './MapControls';
 import { VenueMapList } from './VenueMapList';
 import type { MapRegion, VenueMapProps } from './types';
 import { MapLibreVenueMap } from './MapLibreVenueMap';
@@ -37,6 +38,7 @@ export function VenueMap(props: VenueMapProps) {
 function NativeVenueMap({
   venues,
   initialRegion,
+  recenterTarget,
   selectedId,
   onSelect,
   onRegionChange,
@@ -68,85 +70,102 @@ function NativeVenueMap({
     return index.getClusters([west, south, east, north], zoomOf(region));
   }, [index, region]);
 
+  const latitude = recenterTarget?.lat ?? initialRegion.latitude;
+  const longitude = recenterTarget?.lng ?? initialRegion.longitude;
   return (
-    <MapView
-      ref={ref}
-      testID={testID}
-      style={StyleSheet.absoluteFill}
-      initialRegion={initialRegion}
-      mapType={Platform.OS === 'android' ? 'none' : 'standard'}
-      showsUserLocation={showsUserLocation}
-      showsPointsOfInterests={false}
-      toolbarEnabled={false}
-      onPress={() => onSelect(null)}
-      onRegionChangeComplete={(r) => {
-        setRegion(r);
-        onRegionChange?.(r);
+    <MapControls
+      hidden={!!selectedId}
+      onRecenter={() => ref.current?.animateCamera({ center: { latitude, longitude } }, { duration: 400 })}
+      onZoom={(step) => {
+        const factor = 2 ** step;
+        ref.current?.animateToRegion({
+          ...region,
+          latitudeDelta: Math.min(170, region.latitudeDelta / factor),
+          longitudeDelta: Math.min(360, region.longitudeDelta / factor),
+        }, 250);
       }}
     >
-      {Platform.OS === 'android' ? (
-        <UrlTile urlTemplate="https://tile.openstreetmap.org/{z}/{x}/{y}.png" maximumZ={19} flipY={false} />
-      ) : null}
-      {clusters.map((c) => {
-        const [lng, lat] = c.geometry.coordinates as [number, number];
-        const props = c.properties as PointProps & { cluster?: boolean; point_count?: number; cluster_id?: number };
-        if (props.cluster) {
+      <MapView
+        ref={ref}
+        testID={testID}
+        style={StyleSheet.absoluteFill}
+        initialRegion={initialRegion}
+        mapType={Platform.OS === 'android' ? 'none' : 'standard'}
+        showsUserLocation={showsUserLocation}
+        showsMyLocationButton={false}
+        zoomControlEnabled={false}
+        showsPointsOfInterests={false}
+        toolbarEnabled={false}
+        onPress={() => onSelect(null)}
+        onRegionChangeComplete={(r) => {
+          setRegion(r);
+          onRegionChange?.(r);
+        }}
+      >
+        {Platform.OS === 'android' ? (
+          <UrlTile urlTemplate="https://tile.openstreetmap.org/{z}/{x}/{y}.png" maximumZ={19} flipY={false} />
+        ) : null}
+        {clusters.map((c) => {
+          const [lng, lat] = c.geometry.coordinates as [number, number];
+          const props = c.properties as PointProps & { cluster?: boolean; point_count?: number; cluster_id?: number };
+          if (props.cluster) {
+            return (
+              <Marker
+                key={`c-${props.cluster_id}`}
+                coordinate={{ latitude: lat, longitude: lng }}
+                tracksViewChanges={false}
+                onPress={() => {
+                  const zoom = Math.min(index.getClusterExpansionZoom(props.cluster_id as number), 18);
+                  const delta = 360 / 2 ** zoom;
+                  ref.current?.animateToRegion({
+                    latitude: lat,
+                    longitude: lng,
+                    latitudeDelta: delta,
+                    longitudeDelta: delta,
+                  });
+                }}
+              >
+                <View style={styles.cluster}>
+                  <Text weight="800" style={{ color: '#fff', fontSize: 14 }}>
+                    {props.point_count}
+                  </Text>
+                </View>
+              </Marker>
+            );
+          }
+          const v = props.venue;
+          const highlighted = !!v.highlightedPin;
+          const selected = v.id === selectedId;
           return (
             <Marker
-              key={`c-${props.cluster_id}`}
-              coordinate={{ latitude: lat, longitude: lng }}
-              tracksViewChanges={false}
-              onPress={() => {
-                const zoom = Math.min(index.getClusterExpansionZoom(props.cluster_id as number), 18);
-                const delta = 360 / 2 ** zoom;
-                ref.current?.animateToRegion({
-                  latitude: lat,
-                  longitude: lng,
-                  latitudeDelta: delta,
-                  longitudeDelta: delta,
-                });
+              key={v.id}
+              identifier={v.id}
+              coordinate={{ latitude: v.lat, longitude: v.lng }}
+              tracksViewChanges={selected}
+              zIndex={highlighted ? 10 : selected ? 20 : 1}
+              onPress={(e) => {
+                e.stopPropagation();
+                onSelect(v);
               }}
+              accessibilityLabel={highlighted ? `${v.name} — ${sponsoredLabel}` : v.name}
             >
-              <View style={styles.cluster}>
-                <Text weight="800" style={{ color: '#fff', fontSize: 14 }}>
-                  {props.point_count}
-                </Text>
+              <View style={styles.pinWrap}>
+                <View
+                  style={[
+                    styles.pin,
+                    highlighted && styles.pinBoosted,
+                    selected && styles.pinSelected,
+                  ]}
+                >
+                  <Icon name={pinIcon(v)} size={highlighted ? 16 : 14} color="#fff" />
+                </View>
+                {highlighted ? <SponsoredBadge style={styles.pinBadge} /> : null}
               </View>
             </Marker>
           );
-        }
-        const v = props.venue;
-        const highlighted = !!v.highlightedPin;
-        const selected = v.id === selectedId;
-        return (
-          <Marker
-            key={v.id}
-            identifier={v.id}
-            coordinate={{ latitude: v.lat, longitude: v.lng }}
-            tracksViewChanges={selected}
-            zIndex={highlighted ? 10 : selected ? 20 : 1}
-            onPress={(e) => {
-              e.stopPropagation();
-              onSelect(v);
-            }}
-            accessibilityLabel={highlighted ? `${v.name} — ${sponsoredLabel}` : v.name}
-          >
-            <View style={styles.pinWrap}>
-              <View
-                style={[
-                  styles.pin,
-                  highlighted && styles.pinBoosted,
-                  selected && styles.pinSelected,
-                ]}
-              >
-                <Icon name={highlighted ? 'star' : 'cafe'} size={highlighted ? 16 : 14} color="#fff" />
-              </View>
-              {highlighted ? <SponsoredBadge style={styles.pinBadge} /> : null}
-            </View>
-          </Marker>
-        );
-      })}
-    </MapView>
+        })}
+      </MapView>
+    </MapControls>
   );
 }
 
