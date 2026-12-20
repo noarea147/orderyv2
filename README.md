@@ -189,7 +189,8 @@ real deployment must set it. Comments and defaults are in [`.env.example`](./.en
 | **Sign-in** | | |
 | `BETTER_AUTH_SECRET` | signs sessions, at least 32 random characters | **required** |
 | `BETTER_AUTH_URL` | same as `NEXT_PUBLIC_APP_URL` | **required** |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google button, hidden when empty | optional |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Website Google sign-in | optional |
+| `GOOGLE_ANDROID_CLIENT_ID` | Additional Google ID-token audience for the Android app | optional |
 | `OTP_DRIVER` | `console` is the only driver: no SMS gateway yet | — |
 | **Files** | | |
 | `STORAGE_DRIVER` | `local`, `s3` or `blob` (Vercel Blob) | `blob` or `s3` on Vercel, `s3` on Fly |
@@ -227,6 +228,7 @@ real deployment must set it. Comments and defaults are in [`.env.example`](./.en
 | `EXPO_PUBLIC_API_URL` | address of the API; a LAN address for a real phone | **required** |
 | `EXPO_PUBLIC_APP_URL` | address of the site in links and universal links | **required** |
 | `EXPO_PUBLIC_APP_SCHEME` | deep-link scheme (`ordery`) | optional |
+| `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | Google server OAuth client used to obtain ID tokens in the Android app | required for native Google sign-in |
 | `EAS_PROJECT_ID` | push tokens on real builds | **required** for push |
 | `GOOGLE_MAPS_ANDROID_API_KEY` | Android maps; lists are shown without it | recommended |
 | `NEXT_PUBLIC_IOS_APP_URL`, `NEXT_PUBLIC_ANDROID_APP_URL` | store pages linked by the site (**build time**) | once published |

@@ -101,6 +101,11 @@ export const endpoints = {
     authRequest<{ user?: { id: string } }>('/sign-in/email', { email, password }),
   signUp: (name: string, email: string, password: string, locale: string) =>
     authRequest<{ user?: { id: string } }>('/sign-up/email', { name, email, password, locale }),
+  signInGoogle: (idToken: string) =>
+    authRequest<{ user?: { id: string } }>('/sign-in/social', {
+      provider: 'google',
+      idToken: { token: idToken },
+    }),
   sendOtp: (phoneNumber: string) =>
     authRequest<{ status?: boolean }>('/phone-number/send-otp', { phoneNumber }),
   verifyOtp: (phoneNumber: string, code: string) =>

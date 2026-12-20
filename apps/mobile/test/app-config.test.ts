@@ -48,4 +48,9 @@ describe('app.config', () => {
     const c = load({});
     expect(c.android?.googleServicesFile).toBe('./google-services.json');
   });
+
+  it('passes the Google web OAuth client ID to the native app without exposing a secret', () => {
+    const c = load({ EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: 'web-client.apps.googleusercontent.com' });
+    expect(c.extra?.googleWebClientId).toBe('web-client.apps.googleusercontent.com');
+  });
 });

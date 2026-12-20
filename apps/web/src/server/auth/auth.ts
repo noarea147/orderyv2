@@ -101,7 +101,12 @@ function createAuth() {
       sendVerificationEmail: async ({ user, url }) => sendConfirmation(user, url),
     },
     socialProviders: env.googleEnabled
-      ? { google: { clientId: env.googleClientId, clientSecret: env.googleClientSecret } }
+      ? {
+          google: {
+            clientId: [env.googleClientId, env.googleAndroidClientId].filter(Boolean),
+            clientSecret: env.googleClientSecret,
+          },
+        }
       : {},
     account: {
       accountLinking: { enabled: true, trustedProviders: ['google'] },

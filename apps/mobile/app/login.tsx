@@ -1,6 +1,8 @@
 import { normalizeTunisianPhone } from '@ordery/shared';
 import { type Href, router, useLocalSearchParams } from 'expo-router';
+import { GoogleSignin, isErrorWithCode, statusCodes } from '@react-native-google-signin/google-signin';
 import * as WebBrowser from 'expo-web-browser';
+import Svg, { Path } from 'react-native-svg';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
@@ -10,7 +12,7 @@ import { BrandLogo } from '@/components/BrandLogo';
 import { Button } from '@/components/Button';
 import { Text } from '@/components/Text';
 import { useAuth } from '@/lib/auth';
-import { APP_URL } from '@/lib/config';
+import { APP_URL, GOOGLE_WEB_CLIENT_ID } from '@/lib/config';
 import { TAP, colors, radius, spacing } from '@/theme';
 
 type Mode = 'login' | 'signup' | 'phone';
@@ -56,6 +58,29 @@ export default function LoginScreen() {
 
   const normalizedPhone = normalizeTunisianPhone(phone);
 
+  const continueWithGoogle = async () => {
+    if (busy || !GOOGLE_WEB_CLIENT_ID) return;
+    setBusy(true);
+    setError(null);
+    try {
+      GoogleSignin.configure({ webClientId: GOOGLE_WEB_CLIENT_ID });
+      await GoogleSignin.hasPlayServices();
+      const result = await GoogleSignin.signIn();
+      if (result.type !== 'success') return;
+      const idToken = result.data.idToken;
+      if (!idToken) throw new Error('Google did not return an ID token');
+      await auth.signInGoogle(idToken);
+      done();
+    } catch (e) {
+      if (isErrorWithCode(e) && e.code === statusCodes.SIGN_IN_CANCELLED) return;
+      if (isApiError(e) && e.status === 429) setError(t('errors.rateLimited'));
+      else if (isApiError(e) && e.status === 0) setError(t('errors.network'));
+      else setError(t('errors.generic'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.background }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ padding: spacing.xl, gap: spacing.md }} keyboardShouldPersistTaps="handled">
@@ -72,6 +97,33 @@ export default function LoginScreen() {
             </Pressable>
           ))}
         </View>
+
+        {mode !== 'phone' && GOOGLE_WEB_CLIENT_ID ? (
+          <>
+            <Pressable
+              testID="auth-google"
+              onPress={() => void continueWithGoogle()}
+              disabled={busy}
+              accessibilityRole="button"
+              accessibilityLabel={t('auth.continueWithGoogle')}
+              accessibilityState={{ disabled: busy, busy }}
+              style={({ pressed }) => [styles.googleButton, pressed && !busy && { backgroundColor: '#F8FAFF' }, busy && { opacity: 0.6 }]}
+            >
+              <Svg width={18} height={18} viewBox="0 0 48 48" accessibilityElementsHidden>
+                <Path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11c-.5 2.5-1.9 4.6-4 6v5h6.5c3.8-3.5 6.1-8.7 6.1-14.7z" />
+                <Path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.5-5c-1.8 1.2-4.1 1.9-7 1.9-5.4 0-10-3.7-11.7-8.7h-6.7v5.2A20 20 0 0024 44z" />
+                <Path fill="#FBBC05" d="M12.3 27.4a12 12 0 010-7.2V15H5.6a20 20 0 000 17.6z" />
+                <Path fill="#EA4335" d="M24 7.8c3 0 5.7 1 7.8 3l5.8-5.8A19.4 19.4 0 0024 0 20 20 0 005.6 15l6.7 5.2C14 13.2 18.6 7.8 24 7.8z" />
+              </Svg>
+              <Text weight="600" style={styles.googleLabel}>{t('auth.continueWithGoogle')}</Text>
+            </Pressable>
+            <View style={styles.divider} accessibilityElementsHidden>
+              <View style={styles.dividerLine} />
+              <Text variant="caption">{t('common.or')}</Text>
+              <View style={styles.dividerLine} />
+            </View>
+          </>
+        ) : null}
 
         {mode === 'signup' ? (
           <TextInput testID="auth-name" value={name} onChangeText={setName} placeholder={t('auth.name')} placeholderTextColor={colors.mutedForeground} style={styles.input} autoComplete="name" accessibilityLabel={t('auth.name')} />
@@ -129,4 +181,8 @@ const styles = StyleSheet.create({
   segItem: { flex: 1, minHeight: TAP - 4, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill },
   segActive: { backgroundColor: colors.primary },
   input: { minHeight: TAP + 6, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: spacing.md, fontSize: 16, color: colors.foreground, backgroundColor: colors.card },
+  googleButton: { minHeight: TAP, borderWidth: 1, borderColor: '#747775', borderRadius: radius.pill, backgroundColor: '#FFFFFF', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, paddingHorizontal: spacing.md },
+  googleLabel: { color: '#3C4043', fontSize: 14, fontWeight: '500' },
+  divider: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginVertical: spacing.xs },
+  dividerLine: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border, flex: 1 },
 });

@@ -25,6 +25,7 @@ interface AuthValue {
   me: Me | null;
   isSignedIn: boolean;
   signIn: (email: string, password: string) => Promise<void>;
+  signInGoogle: (idToken: string) => Promise<void>;
   signUp: (name: string, email: string, password: string) => Promise<void>;
   sendOtp: (phone: string) => Promise<void>;
   verifyOtp: (phone: string, code: string) => Promise<void>;
@@ -102,6 +103,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isSignedIn: !!token,
       signIn: async (email, password) => {
         const { token: t } = await endpoints.signIn(email.trim(), password);
+        await finish(t);
+      },
+      signInGoogle: async (idToken) => {
+        const { token: t } = await endpoints.signInGoogle(idToken);
         await finish(t);
       },
       signUp: async (name, email, password) => {

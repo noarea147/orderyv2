@@ -45,6 +45,9 @@ export const env = {
   get googleClientId(): string {
     return str('GOOGLE_CLIENT_ID');
   },
+  get googleAndroidClientId(): string {
+    return str('GOOGLE_ANDROID_CLIENT_ID');
+  },
   get googleClientSecret(): string {
     return str('GOOGLE_CLIENT_SECRET');
   },

@@ -21,6 +21,7 @@
     "@maplibre/maplibre-react-native": "^11.5.2",
     "@ordery/shared": "workspace:*",
     "@react-native-async-storage/async-storage": "2.2.0",
+    "@react-native-google-signin/google-signin": "^17.0.0",
     "@tanstack/query-async-storage-persister": "^5.62.11",
     "@tanstack/react-query": "^5.62.11",
     "@tanstack/react-query-persist-client": "^5.62.11",
@@ -52,6 +53,7 @@
     "react-native-maps": "1.29.11",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.31.0",
+    "react-native-svg": "^15.16.2",
     "react-native-web": "~0.21.4",
     "supercluster": "^8.0.1",
     "zod": "~3.24.2"

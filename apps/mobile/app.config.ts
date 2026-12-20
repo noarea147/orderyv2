@@ -92,6 +92,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   plugins: [
     './plugins/with-workmanager-r8',
     '@maplibre/maplibre-react-native',
+    '@react-native-google-signin/google-signin',
     'expo-router',
     [
       'expo-splash-screen',
@@ -141,6 +142,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   extra: {
     apiUrl,
     appUrl,
+    googleWebClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || '',
     androidMaps: !!androidMapsKey,
     // EAS project @noarea147/ordery (not a secret). EAS_PROJECT_ID overrides it for another account.
     eas: { projectId: process.env.EAS_PROJECT_ID || 'fb3782e4-7a19-4a26-8bf4-ba94d21551e3' },

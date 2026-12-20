@@ -48,6 +48,7 @@ Demo table QR: `ordery://q/seedtable00000000000T1` (Café Jasmin du Lac, table T
 | `EXPO_PUBLIC_API_URL` | Origin of the web API (no `/api/v1`). Default `http://localhost:3000`. |
 | `EXPO_PUBLIC_APP_URL` | Public web origin: share links (`/v/<slug>`), "List your café", universal / app links host. Default `NEXT_PUBLIC_APP_URL`. |
 | `EXPO_PUBLIC_APP_SCHEME` | Deep-link scheme (default `ordery`). |
+| `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | Google web OAuth client ID used as the Android sign-in server audience. The Android OAuth client must also match `com.ordery.app` and the build's signing SHA-1 in Google Cloud. |
 | `EAS_PROJECT_ID` | Needed for Expo push tokens on real builds. |
 | `GOOGLE_MAPS_ANDROID_API_KEY` | "Maps SDK for Android" key for Android builds. Empty = lists instead of maps. |
 | `EXPO_BASE_URL` | Optional sub-path for the web build. |
