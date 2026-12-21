@@ -172,7 +172,7 @@ function CurrentPlan({ data, businessId, canManage }: { data: BillingOverview; b
           </p>
         ) : null}
       </CardContent>
-      {canManage ? (
+      {canManage && !sub?.adminTrial ? (
         <CardFooter className="flex flex-wrap gap-2">
           {data.pendingPayment ? (
             <Button disabled={busy} onClick={() => void run(async () => void (await startPayment(data.pendingPayment!.paymentId, '/dashboard/billing')))}>

@@ -28,7 +28,7 @@ import {
 import { ExternalLink, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { ChecklistCard } from '@/components/dashboard/checklist-card';
 import { dashKeys, useDashMutation, useErrorMessage, useVenue } from '@/components/dashboard/hooks';
@@ -115,6 +115,7 @@ function PublishSection({ venue, canPublish }: { venue: BizVenueDto; canPublish:
   const t = useTranslations('dashboard');
   const tc = useTranslations('common');
   const router = useRouter();
+  const pathname = usePathname();
   const checklist = useQuery({
     queryKey: dashKeys.checklist(venue.id),
     queryFn: () => api.get<ChecklistDto>(`/biz/venues/${venue.id}/checklist`),
@@ -154,7 +155,10 @@ function PublishSection({ venue, canPublish }: { venue: BizVenueDto; canPublish:
         ) : null}
       </div>
       {venue.status === 'suspended' ? <p className="text-sm text-destructive">{t('overview.suspendedBanner')}</p> : null}
-      {checklist.data && checklist.data.score < 100 ? <ChecklistCard checklist={checklist.data} className="shadow-none" /> : null}
+      {checklist.data && checklist.data.score < 100 ? <ChecklistCard checklist={pathname.startsWith('/admin/') ? {
+        ...checklist.data,
+        items: checklist.data.items.map(item => ({ ...item, href: item.href.replace('/dashboard/', pathname + '?tab=') })),
+      } : checklist.data} className="shadow-none" /> : null}
     </Section>
   );
 }
@@ -250,6 +254,7 @@ function PhotosSection({ venue }: { venue: BizVenueDto }) {
 // ── Ordering ────────────────────────────────────────────────────────────────
 
 function OrderingSection({ venueId, settings, orderingFeature }: { venueId: string; settings: SettingsDto; orderingFeature: boolean }) {
+  const inAdmin = usePathname().startsWith('/admin/');
   const t = useTranslations('dashboard');
   const tc = useTranslations('common');
   const [value, setValue] = useState(settings);
@@ -282,7 +287,7 @@ function OrderingSection({ venueId, settings, orderingFeature }: { venueId: stri
       {!orderingFeature ? (
         <p className="flex flex-wrap items-center gap-2 rounded-xl border border-warning bg-warning/10 p-3 text-sm font-semibold">
           {t('orders.planRequired')}
-          <Link href="/dashboard/billing" className="underline">
+          <Link href={inAdmin ? '#premium' : '/dashboard/billing'} className="underline">
             {t('ui.upgrade')}
           </Link>
         </p>

@@ -1,4 +1,26 @@
 {
+  "merchantSetup": {
+    "create": "Créer un établissement",
+    "manage": "Gérer",
+    "draft": "Créez un brouillon. Ajoutez le menu et les horaires, puis publiez et invitez le propriétaire quand vous le souhaitez.",
+    "email": "E-mail du propriétaire",
+    "validation": "Vérifiez les champs indiqués et saisissez un numéro de téléphone.",
+    "send": "Envoyer par e-mail",
+    "copy": "Copier un nouveau lien",
+    "copied": "Nouveau lien copié.",
+    "sent": "Invitation envoyée.",
+    "failed": "Échec de l’envoi. Copiez un nouveau lien.",
+    "subject": "Gérez {name} sur Ordery",
+    "intro": "Connectez-vous avec l’adresse invitée ou créez un compte et choisissez un mot de passe. Confirmez ensuite la reprise de l’établissement.",
+    "accept": "Accepter la gestion",
+    "expiry": "Ce lien à usage unique expire après 48 heures. Chaque nouveau lien remplace le précédent.",
+    "invalid": "Vérifiez que vous utilisez l’adresse invitée. Si le lien a expiré ou a déjà servi, demandez-en un nouveau.",
+    "trial": "Un mois de Premium offert",
+    "free": "Activez Premium pendant un mois. Retour automatique à la formule gratuite, sans frais.",
+    "paid": "Abonnement payant protégé. Essai indisponible.",
+    "until": "Retour à la formule gratuite le {date}. Désactivez pour arrêter l’essai maintenant.",
+    "all": "S’applique aux {count} établissements."
+  },
   "accountSettings": {
     "phone": "Téléphone de contact (facultatif)",
     "loginPhone": "Numéro de connexion",

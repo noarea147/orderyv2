@@ -81,6 +81,7 @@ export async function listAdminUsers(query: {
   const q = query.q?.trim();
   const digits = q?.replace(/\D/g, '') ?? '';
   const where: Prisma.UserWhereInput = {
+    NOT: { email: { endsWith: '@pending.ordery.invalid' } },
     ...(query.role ? { role: query.role } : {}),
     ...(query.banned !== undefined ? { banned: query.banned } : {}),
     ...(query.kind === 'owner' ? { businesses: { some: {} } } : {}),

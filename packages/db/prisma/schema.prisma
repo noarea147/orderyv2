@@ -374,6 +374,10 @@ model Plan {
 }
 
 model Business {
+  // A pending business has no merchant access until the invited account accepts.
+  pendingOwnerEmail String?
+  ownerInviteHash String? @unique
+  ownerInviteExpiresAt DateTime?
   id          String   @id @default(cuid())
   ownerId     String
   legalName   String
@@ -399,6 +403,7 @@ model Business {
 }
 
 model Subscription {
+  adminTrial Boolean @default(false)
   id                 String             @id @default(cuid())
   /// One current subscription row per business.
   businessId         String             @unique

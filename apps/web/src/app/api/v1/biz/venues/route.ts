@@ -1,12 +1,8 @@
 import { prisma } from '@ordery/db';
 import { venueCreateSchema } from '@ordery/shared';
-import { ApiError, assertPlanLimit, audit, requireBusinessAccess, route } from '@/server/api';
-import {
-  toBizVenueDto,
-  generateVenueSlug,
-  uniqueQrToken,
-  venueSearchText,
-} from '@/server/biz/venues';
+import { ApiError, requireBusinessAccess, route } from '@/server/api';
+import { toBizVenueDto } from '@/server/biz/venues';
+import { createDraftVenue } from '@/server/biz/create-draft';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -40,39 +36,7 @@ export const POST = route({
       });
     }
     const business = await requireBusinessAccess(auth, businessId, 'venue:create');
-    const venue = await prisma.$transaction(async (tx) => {
-      await assertPlanLimit(business.id, 'venues', { db: tx });
-      const slug = await generateVenueSlug(body.name, body.neighborhood, tx);
-      const created = await tx.venue.create({
-        data: {
-          businessId: business.id,
-          slug,
-          name: body.name,
-          types: body.types,
-          description: body.description ?? undefined,
-          governorate: body.governorate,
-          city: body.city,
-          neighborhood: body.neighborhood,
-          address: body.address,
-          lat: body.lat,
-          lng: body.lng,
-          phone: body.phone ?? null,
-          whatsapp: body.whatsapp ?? null,
-          instagram: body.instagram ?? null,
-          facebook: body.facebook ?? null,
-          amenities: body.amenities,
-          qrToken: await uniqueQrToken(tx),
-          searchText: venueSearchText(body),
-          status: 'draft',
-          createdAt: now,
-        },
-      });
-      await tx.menu.create({
-        data: { venueId: created.id, name: 'Menu', isDefault: true, order: 0 },
-      });
-      await audit(user, 'venue.create', 'venue', created.id, { name: body.name, slug }, tx);
-      return created;
-    });
+    const venue = await prisma.$transaction((tx) => createDraftVenue(tx, business.id, body, user, now));
     return toBizVenueDto(venue, 'owner');
   },
 });

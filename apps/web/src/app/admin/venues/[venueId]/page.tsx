@@ -66,6 +66,7 @@ export default async function AdminVenuePage({ params }: { params: Promise<{ ven
             {venue.business.displayName} · <span className="ltr-nums">{venue.business.owner.email}</span> · {t(`plans.names.${venue.business.planCode}`)}
           </p>
         </div>
+        <Link className="rounded-xl bg-primary px-4 py-2 font-semibold text-primary-foreground" href={`/admin/venues/${venue.id}/manage`}>{(await getTranslations('merchantSetup'))('manage')}</Link>
         <VenueAdminActions venue={venue} />
       </div>
 

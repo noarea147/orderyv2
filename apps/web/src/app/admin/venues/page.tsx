@@ -1,3 +1,5 @@
+import Link from 'next/link';
+import { Button } from '@ordery/ui';
 import { getTranslations } from 'next-intl/server';
 import { requireRole } from '@/server/auth/session';
 import { VenuesAdmin } from './venues-admin';
@@ -16,6 +18,7 @@ export default async function AdminVenuesPage({
         <h1 className="page-title">{t('nav.venues')}</h1>
         <p className="page-subtitle">{t('venues.subtitle')}</p>
       </div>
+      <Button asChild><Link href="/admin/venues/new">{(await getTranslations('merchantSetup'))('create')}</Link></Button>
       <VenuesAdmin initial={{ status: one(sp.status), verified: one(sp.verified), q: one(sp.q) }} />
     </div>
   );

@@ -1,4 +1,26 @@
 {
+  "merchantSetup": {
+    "create": "Create business",
+    "manage": "Manage",
+    "draft": "Start with a draft. Add the menu and hours, then publish and invite the owner when ready.",
+    "email": "Owner email",
+    "validation": "Check the highlighted fields and enter a phone number.",
+    "send": "Email invitation",
+    "copy": "Copy new link",
+    "copied": "New link copied.",
+    "sent": "Invitation sent.",
+    "failed": "Email delivery failed. Copy a new link instead.",
+    "subject": "Manage {name} on Ordery",
+    "intro": "Use the invited email to sign in or create an account and choose a password. Then accept ownership.",
+    "accept": "Accept ownership",
+    "expiry": "This single-use link expires in 48 hours. Each new link replaces the previous one.",
+    "invalid": "Check that you are using the invited email. If the link has expired or was used, request a new one.",
+    "trial": "One free month of Premium",
+    "free": "Activate Premium for one month. The business returns to Free automatically, with no charge.",
+    "paid": "Paid plan protected. Trials are unavailable.",
+    "until": "Returns to Free on {date}. Turn off to end the trial now.",
+    "all": "Applies to all {count} locations."
+  },
   "accountSettings": {
     "phone": "Contact number (optional)",
     "loginPhone": "Sign-in number",

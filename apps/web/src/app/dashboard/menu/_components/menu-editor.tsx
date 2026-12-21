@@ -101,11 +101,12 @@ export interface MenuEditorProps {
   venueId: string;
   permissions: MenuEditorPermissions;
   resetAtMidnight: boolean;
+  inAdmin?: boolean;
 }
 
 type SheetState = { item: ItemDto | null; sectionId: string } | null;
 
-export function MenuEditor({ venueId, permissions, resetAtMidnight: initialReset }: MenuEditorProps) {
+export function MenuEditor({ inAdmin, venueId, permissions, resetAtMidnight: initialReset }: MenuEditorProps) {
   const t = useTranslations('dashboard');
   const tc = useTranslations('common');
   const locale = useLocale() as Locale;
@@ -299,13 +300,13 @@ export function MenuEditor({ venueId, permissions, resetAtMidnight: initialReset
       {itemsLimitReached ? (
         <p role="status" className="flex flex-wrap items-center gap-2 rounded-xl border border-warning bg-warning/10 p-3 text-sm font-semibold">
           {t('menuEditor.limitReached', { limit: usage.items.limit ?? 0 })}
-          <Link href="/dashboard/billing" className="underline">
+          <Link href={inAdmin ? '#premium' : '/dashboard/billing'} className="underline">
             {t('ui.upgrade')}
           </Link>
         </p>
       ) : null}
 
-      {physical.data && physical.data.menusOutOfSync > 0 ? (
+      {!inAdmin && physical.data && physical.data.menusOutOfSync > 0 ? (
         <Link
           href={physical.data.firstOrderId ? `/dashboard/physical-menu/${physical.data.firstOrderId}/swap-guide` : '/dashboard/physical-menu'}
           className="flex items-center gap-3 rounded-xl border border-warning bg-warning/10 p-3 text-sm font-semibold hover:bg-warning/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"

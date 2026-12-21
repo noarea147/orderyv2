@@ -39,6 +39,7 @@ interface VenuePage {
 
 export function VenuesAdmin({ initial }: { initial: { status?: string; verified?: string; q?: string } }) {
   const t = useTranslations('admin');
+  const setup = useTranslations('merchantSetup');
   const tc = useTranslations('common');
   const fmt = useGrowthFormat();
   const onError = useErrorToast();
@@ -183,6 +184,7 @@ export function VenuesAdmin({ initial }: { initial: { status?: string; verified?
                             {t('venues.suspend')}
                           </Button>
                         )}
+                        <Button size="sm" asChild><Link href={`/admin/venues/${v.id}/manage`}>{setup('manage')}</Link></Button>
                         <Button size="sm" variant="outline" asChild>
                           <Link href={`/admin/venues/${v.id}`}>{t('venues.impersonate')}</Link>
                         </Button>

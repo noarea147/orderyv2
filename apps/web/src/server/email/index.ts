@@ -56,7 +56,7 @@ export class ConsoleEmailDriver implements EmailDriver {
   readonly name = 'console';
   async send(message: EmailMessage & { from: string }): Promise<{ id?: string }> {
     log().info(
-      { to: message.to, subject: message.subject, preview: (message.text ?? '').slice(0, 280) },
+      { to: message.to, subject: message.subject, preview: message.text?.includes('/claim-business/') ? '[invitation]' : (message.text ?? '').slice(0, 280) },
       'email (console driver, see /dev/mailbox)',
     );
     return {};

@@ -216,6 +216,7 @@ export interface BillingOverview {
     currentPeriodStart: string;
     currentPeriodEnd: string;
     cancelAtPeriodEnd: boolean;
+    adminTrial: boolean;
     pendingPlanCode: PlanCode | null;
     /** Paid plan: the renewal can be paid now (past due, or within 7 days of the end). */
     renewalDue: boolean;
@@ -283,13 +284,14 @@ export async function billingOverview(businessId: string, now: Date): Promise<Bi
           currentPeriodStart: sub.currentPeriodStart.toISOString(),
           currentPeriodEnd: sub.currentPeriodEnd.toISOString(),
           cancelAtPeriodEnd: sub.cancelAtPeriodEnd,
+          adminTrial: sub.adminTrial,
           pendingPlanCode: sub.pendingPlanCode,
           renewalDue,
           graceEndsAt: sub.status === 'past_due' ? new Date(sub.currentPeriodEnd.getTime() + GRACE_DAYS * DAY_MS).toISOString() : null,
         }
       : null,
     usage,
-    plans: options,
+    plans: sub?.adminTrial ? options.map(p => ({ ...p, canSwitch: false })) : options,
     freeMonthlyBoost: { days: perk.days, available: perk.available },
     pendingPayment: pending
       ? { paymentId: pending.id, plan: String(pendingMeta.plan ?? ''), amountMillimes: pending.amountMillimes }
@@ -327,6 +329,7 @@ async function applyPlan(
       currentPeriodStart: periodStart,
       currentPeriodEnd: periodEnd,
       cancelAtPeriodEnd: false,
+      adminTrial: false,
       pendingPlanCode: null,
     },
   });
@@ -337,6 +340,36 @@ async function enforceFeatures(tx: Prisma.TransactionClient, businessId: string,
   if (!limits.features.ordering) {
     await tx.venue.updateMany({ where: { businessId, acceptOrders: true }, data: { acceptOrders: false } });
   }
+}
+
+/** Complimentary access is never renewable or credited as a paid period. */
+export async function setAdminTrial(businessId: string, enabled: boolean, auth: AuthContext, now: Date) {
+  return prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM "Business" WHERE id = ${businessId} FOR UPDATE`;
+    const business = await tx.business.findUnique({
+      where: { id: businessId }, include: { plan: true, subscription: true },
+    });
+    if (!business) throw new ApiError('NOT_FOUND');
+    const sub = business.subscription;
+    const eligible = enabled
+      ? business.plan.code === 'free' && !sub?.pendingPlanCode && !sub?.adminTrial
+      : business.plan.code === 'premium' && sub?.adminTrial;
+    if (!eligible || (sub && sub.planId !== business.planId) || await tx.payment.findFirst({
+      where: { businessId, purpose: 'subscription', status: 'pending', createdAt: { gt: new Date(now.getTime() - DAY_MS) } },
+    })) throw new ApiError('CONFLICT', 'Subscription cannot be replaced.');
+    const code = enabled ? 'premium' : 'free';
+    const plan = await tx.plan.findFirstOrThrow({ where: { code, active: true } });
+    await applyPlan(tx, businessId, plan, now);
+    if (enabled) {
+      await tx.subscription.update({ where: { businessId }, data: {
+        adminTrial: true, currentPeriodEnd: addMonth(now), pendingPlanCode: 'free', cancelAtPeriodEnd: true,
+      } });
+    } else {
+      await enforceFeatures(tx, businessId, resolvePlanLimits('free', plan.limits));
+    }
+    await audit(auth, 'admin.business.trial', 'business', businessId, { enabled }, tx);
+    return { code, expiresAt: enabled ? addMonth(now) : null };
+  });
 }
 
 /** Upgrade, downgrade, cancellation (target `free`) or resume (target = current plan). */
@@ -352,6 +385,7 @@ export async function changePlan(
   const sub = business.subscription;
   const current = business.plan;
 
+  if (sub?.adminTrial) throw new ApiError('CONFLICT', 'A complimentary month is active.');
   if (plan.id === current.id) {
     if (sub?.pendingPlanCode) {
       await prisma.subscription.update({ where: { businessId }, data: { pendingPlanCode: null, cancelAtPeriodEnd: false } });
@@ -538,7 +572,13 @@ export async function runSubscriptionRenewals(now: Date): Promise<{ switched: nu
         const target = await prisma.plan.findUnique({ where: { code: sub.pendingPlanCode } });
         if (!target) continue;
         const unpaid = target.priceMillimesMonthly > 0;
-        await prisma.$transaction(async (tx) => {
+        const applied = await prisma.$transaction(async (tx) => {
+          if (sub.adminTrial) {
+            await tx.$queryRaw`SELECT id FROM "Business" WHERE id = ${sub.businessId} FOR UPDATE`;
+            if (!await tx.subscription.findFirst({ where: {
+              id: sub.id, adminTrial: true, currentPeriodEnd: sub.currentPeriodEnd, pendingPlanCode: 'free',
+            } })) return false;
+          }
           if (unpaid) {
             // The old period is over and nobody paid the new plan yet: it starts past due, and the
             // renewal payment opens its first month (or the grace period ends on `free`).
@@ -551,7 +591,9 @@ export async function runSubscriptionRenewals(now: Date): Promise<{ switched: nu
             await applyPlan(tx, sub.businessId, target, sub.currentPeriodEnd);
           }
           await enforceFeatures(tx, sub.businessId, resolvePlanLimits(target.code, target.limits));
+          return true;
         });
+        if (!applied) continue;
         switched += 1;
         if (unpaid) {
           pastDue += 1;
