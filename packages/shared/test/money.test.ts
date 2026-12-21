@@ -12,7 +12,7 @@ import {
   parseTND,
   parseTNDOrThrow,
   percentOf,
-  priceLevelSymbols,
+  priceLevelLabel,
   roundToMillimes,
   sumMillimes,
   toTNDInput,
@@ -186,12 +186,18 @@ describe('priceLevel', () => {
     expect(derivePriceLevel([drinks, mains, grills])).toBe(4);
   });
 
-  it('override wins; symbols', () => {
+  it('override wins', () => {
     expect(effectivePriceLevel(2, null)).toBe(2);
     expect(effectivePriceLevel(2, 4)).toBe(4);
     expect(effectivePriceLevel(null, undefined)).toBeNull();
     expect(effectivePriceLevel(7, null)).toBeNull();
-    expect(priceLevelSymbols(3)).toBe('DT DT DT');
-    expect(priceLevelSymbols(null)).toBe('');
+  });
+
+  it('names each price tier in the active language', () => {
+    expect([1, 2, 3, 4].map(n => priceLevelLabel(n))).toEqual(['Économique', 'Modéré', 'Élevé', 'Très élevé']);
+    expect(priceLevelLabel(2, 'en')).toBe('Moderate');
+    expect(priceLevelLabel(4, 'ar')).toBe('مرتفع جدًا');
+    expect(priceLevelLabel(5)).toBe('');
+    expect(priceLevelLabel(null)).toBe('');
   });
 });

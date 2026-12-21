@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { LOCALES, priceLevelSymbols, readableTextOn, type Locale } from '@ordery/shared';
+import { LOCALES, priceLevelLabel, readableTextOn, type Locale } from '@ordery/shared';
 import {
   Badge,
   Button,
@@ -407,12 +407,12 @@ function DisplaySection({ venue, canOverridePrice }: { venue: BizVenueDto; canOv
             <NativeSelect value={level} onChange={(e) => setLevel(e.target.value)}>
               <option value="auto">
                 {t('settings.priceLevelAuto', {
-                  level: venue.priceLevelDerived ? priceLevelSymbols(venue.priceLevelDerived as 1 | 2 | 3 | 4, locale) : '—',
+                  level: priceLevelLabel(venue.priceLevelDerived, locale) || '—',
                 })}
               </option>
               {[1, 2, 3, 4].map((n) => (
                 <option key={n} value={String(n)}>
-                  {priceLevelSymbols(n as 1 | 2 | 3 | 4, locale)}
+                  {priceLevelLabel(n, locale)}
                 </option>
               ))}
             </NativeSelect>

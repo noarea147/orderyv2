@@ -1,6 +1,6 @@
 'use client';
 
-import { AMENITIES, AMENITY_LABELS, GOVERNORATES, VENUE_TYPES, VENUE_TYPE_LABELS, labelOf } from '@ordery/shared';
+import { AMENITIES, AMENITY_LABELS, GOVERNORATES, VENUE_TYPES, VENUE_TYPE_LABELS, labelOf, priceLevelLabel } from '@ordery/shared';
 import {
   Button,
   Checkbox,
@@ -171,7 +171,7 @@ export function VenueAdminActions({ venue }: { venue: Venue }) {
                   <option value="">{t('venues.automatic')}</option>
                   {[1, 2, 3, 4].map((n) => (
                     <option key={n} value={n}>
-                      {'DT'.repeat(n).replace(/(DT)/g, '$1 ').trim()}
+                      {priceLevelLabel(n, fmt.locale)}
                     </option>
                   ))}
                 </NativeSelect>

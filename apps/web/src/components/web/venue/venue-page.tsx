@@ -9,7 +9,7 @@ import {
   governorateName,
   localWeekday,
   pickTranslation,
-  priceLevelSymbols,
+  priceLevelLabel,
   toLocalDate,
   truncate,
   type Locale,
@@ -184,7 +184,7 @@ export async function VenuePage({
             <p className="text-muted-foreground">
               {typeLabels(venue.types, locale, 4)}
               {venue.priceLevel ? (
-                <span className="ltr-nums ms-2 font-semibold text-foreground">· {priceLevelSymbols(venue.priceLevel, locale)}</span>
+                <span className="ms-2 font-semibold text-foreground">· {priceLevelLabel(venue.priceLevel, locale)}</span>
               ) : null}
               <span className="ms-2">· {hoodName}, {venue.city}</span>
             </p>

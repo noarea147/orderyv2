@@ -7,7 +7,7 @@ import {
   SCHEMA_ORG_TYPE,
   governorateName,
   pickTranslation,
-  priceLevelSymbols,
+  priceLevelLabel,
   type Locale,
   type MenuDto,
   type VenueDetail,
@@ -189,7 +189,7 @@ export function buildVenueJsonLd({ venue, menus, url, locale }: VenueJsonLdInput
       addressCountry: 'TN',
     },
     geo: { '@type': 'GeoCoordinates', latitude: venue.lat, longitude: venue.lng },
-    ...(venue.priceLevel ? { priceRange: priceLevelSymbols(venue.priceLevel, 'fr') } : {}),
+    ...(venue.priceLevel ? { priceRange: priceLevelLabel(venue.priceLevel, 'fr') } : {}),
     currenciesAccepted: 'TND',
     ...(hours.length ? { openingHoursSpecification: hours } : {}),
     ...(venue.reviewCount > 0

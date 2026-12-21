@@ -1,4 +1,4 @@
-/** Price level (1–4 "DT" symbols) derived from the median item price per section. */
+/** Price level (1–4) derived from the median item price per section. */
 import type { PriceLevel } from './constants/domain';
 import { medianMillimes, type Millimes } from './money';
 
@@ -47,12 +47,15 @@ export function effectivePriceLevel(
   return null;
 }
 
-/** `2` → `"DT DT"`; used as the compact price indicator. */
-export function priceLevelSymbols(
-  level: PriceLevel | number | null | undefined,
-  locale: string = 'fr',
-): string {
-  if (!level || level < 1) return '';
-  const symbol = locale === 'ar' ? 'د.ت' : 'DT';
-  return Array.from({ length: Math.min(4, Math.floor(level)) }, () => symbol).join(' ');
+const priceLabels = {
+  fr: { 1: 'Économique', 2: 'Modéré', 3: 'Élevé', 4: 'Très élevé' },
+  en: { 1: 'Budget', 2: 'Moderate', 3: 'Expensive', 4: 'Very expensive' },
+  ar: { 1: 'اقتصادي', 2: 'متوسط', 3: 'مرتفع', 4: 'مرتفع جدًا' },
+} as const;
+
+/** A price category is distinct from an amount in dinars. */
+export function priceLevelLabel(level: number | null | undefined, locale = 'fr'): string {
+  const valid = effectivePriceLevel(level, null);
+  const labels = priceLabels[locale === 'ar' || locale === 'en' ? locale : 'fr'];
+  return valid ? labels[valid] : '';
 }

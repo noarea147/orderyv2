@@ -3,7 +3,7 @@
 import {
   formatDistance,
   formatTND,
-  priceLevelSymbols,
+  priceLevelLabel,
   type Locale,
   type VenueCard as VenueCardDto,
 } from '@ordery/shared';
@@ -94,8 +94,8 @@ export function VenueCard({ venue, layout = 'grid', priority, selected, onHover,
         <p className="truncate text-sm text-muted-foreground">
           {typeLabels(venue.types, locale, 2)}
           {venue.priceLevel ? (
-            <span className="ltr-nums ms-1.5 font-semibold text-foreground/80">
-              · {priceLevelSymbols(venue.priceLevel, locale)}
+            <span className="ms-1.5 font-semibold text-foreground/80">
+              · {priceLevelLabel(venue.priceLevel, locale)}
             </span>
           ) : null}
         </p>

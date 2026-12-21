@@ -170,7 +170,7 @@ describe('JSON-LD builder', () => {
       name: 'Café Test',
       url: URL_BASE,
       telephone: '+21671000000',
-      priceRange: 'DT DT',
+      priceRange: 'Modéré',
       address: { '@type': 'PostalAddress', addressRegion: 'Tunis', addressCountry: 'TN', streetAddress: '12 rue du Maroc' },
       geo: { '@type': 'GeoCoordinates', latitude: 36.878, longitude: 10.324 },
       aggregateRating: { '@type': 'AggregateRating', ratingValue: 4.4, reviewCount: 12, bestRating: 5 },

@@ -5,7 +5,7 @@ import {
   GOVERNORATES,
   VENUE_TYPES,
   isGovernorateCode,
-  priceLevelSymbols,
+  priceLevelLabel,
   type Locale,
 } from '@ordery/shared';
 import { Button, Label, NativeSelect, Switch, cn } from '@ordery/ui';
@@ -145,7 +145,7 @@ export function ExploreFilters({ params, onChange, onLocate, locating, hasLocati
               pressed={prices.includes(level)}
               onClick={() => onChange({ priceLevel: toggleCsv(params.priceLevel, level) })}
             >
-              <span className="ltr-nums">{priceLevelSymbols(Number(level), locale)}</span>
+              <span>{priceLevelLabel(Number(level), locale)}</span>
             </Chip>
           ))}
         </div>

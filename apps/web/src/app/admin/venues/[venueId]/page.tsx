@@ -1,4 +1,4 @@
-import { AMENITY_LABELS, VENUE_TYPE_LABELS, formatTND, labelOf, type Amenity, type VenueType } from '@ordery/shared';
+import { AMENITY_LABELS, VENUE_TYPE_LABELS, formatTND, labelOf, priceLevelLabel, type Amenity, type VenueType } from '@ordery/shared';
 import { Badge, Card, CardContent, CardHeader, CardTitle, EmptyState } from '@ordery/ui';
 import { BadgeCheck, Eye } from 'lucide-react';
 import Link from 'next/link';
@@ -114,7 +114,7 @@ export default async function AdminVenuePage({ params }: { params: Promise<{ ven
               {[venue.instagram, venue.facebook].filter(Boolean).join(' · ') || '—'}
             </Field>
             <Field label={t('owner.priceLevel')}>
-              {venue.priceLevelOverride ?? venue.priceLevel ?? '—'}
+              {priceLevelLabel(venue.priceLevelOverride ?? venue.priceLevel, locale) || '—'}
               {venue.priceLevelOverride ? ` (${t('owner.override')})` : ''}
             </Field>
             <Field label={t('owner.ordering')}>

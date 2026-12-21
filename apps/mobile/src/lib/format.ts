@@ -14,7 +14,7 @@ import {
   formatDistance,
   formatTND,
   labelOf,
-  priceLevelSymbols,
+  priceLevelLabel,
 } from '@ordery/shared';
 import type { TFunction } from 'i18next';
 
@@ -45,7 +45,7 @@ export function categoryLabel(c: string, locale: string): string {
 }
 
 export function priceLevelText(level: number | null | undefined, locale: string): string {
-  return priceLevelSymbols(level ?? null, locale);
+  return priceLevelLabel(level ?? null, locale);
 }
 
 /** "Open · closes 01:00" for a card or a detail (uses the server label when present). */
